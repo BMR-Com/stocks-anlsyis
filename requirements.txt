@@ -4,3 +4,5 @@ numpy
 lxml
 requests
 pyarrow
+xlrd
+openpyxl

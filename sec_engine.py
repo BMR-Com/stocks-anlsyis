@@ -638,7 +638,9 @@ def yf_extras(tk, t):
             "sharesShortPreviousMonthDate", "dateShortInterest", "shortPercentOfFloat", "sharesPercentSharesOut", "shortRatio", "heldPercentInsiders",
             "heldPercentInstitutions", "targetMeanPrice", "targetMedianPrice", "targetHighPrice", "targetLowPrice", "recommendationKey",
             "recommendationMean", "numberOfAnalystOpinions", "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "financialCurrency", "currency",
-            "earningsTimestamp", "earningsTimestampStart", "forwardEps", "trailingEps", "revenueGrowth", "earningsGrowth", "quoteType"]
+            "earningsTimestamp", "earningsTimestampStart", "forwardEps", "trailingEps", "revenueGrowth", "earningsGrowth", "quoteType",
+            "totalDebt", "totalCash", "ebitda", "totalRevenue", "operatingMargins", "grossMargins", "debtToEquity", "returnOnEquity",
+            "bookValue", "impliedSharesOutstanding", "previousClose", "regularMarketPrice", "twoHundredDayAverage", "fiftyDayAverage"]
     out["info"] = {k: info.get(k) for k in keep if info.get(k) is not None}
     if info.get("longBusinessSummary"):
         out["info"]["summary"] = info["longBusinessSummary"][:900]
@@ -676,6 +678,15 @@ def yf_extras(tk, t):
             out["recs"] = json.loads(rec.head(4).to_json(orient="records"))
     except Exception:
         pass
+    # analyst consensus (revenue and EPS for this and next fiscal year) feeds the valuation layer's first-year growth
+    for attr, key in (("revenue_estimate", "rev_est"), ("earnings_estimate", "eps_est")):
+        try:
+            df = getattr(tk, attr)
+            if df is not None and not df.empty:
+                out[key] = {str(i): {c: (None if v != v else float(v)) for c, v in r.items() if isinstance(v, (int, float))}
+                            for i, r in df.iterrows()}
+        except Exception:
+            pass
     # short-interest snapshots accumulate into a history (FINRA history comes from short_engine.py)
     prev = jload(OUT / "yf" / f"{t}.json", {}) or {}
     hist = prev.get("si_hist", [])
