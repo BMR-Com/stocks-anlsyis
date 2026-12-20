@@ -34,6 +34,7 @@ jobs:
     env:
       SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
       SEC_FORCE: ${{ github.event.inputs.force || '0' }}
+      SEC_UNIVERSE: ${{ github.event_name == 'push' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - name: Catch-up check

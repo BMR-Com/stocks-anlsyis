@@ -142,6 +142,8 @@ def yf_market_caps(tickers):
                 if not s or "." in s and not s.startswith("BRK"):
                     continue
                 s = s.replace(".", "-")
+                if "-" in s and s not in AI + SEED:
+                    continue  # preferred shares and second share classes (WFC-PC, BRK-A)
                 if qd.get("quoteType", "EQUITY") != "EQUITY":
                     continue
                 if qd.get("exchange") not in ("NMS", "NGM", "NCM", "NYQ", "ASE", "PCX", "BTS", "NAS", "NYS"):
@@ -173,7 +175,7 @@ def build_universe(sec_map):
     if not weekly:
         log_step("universe", kept=len(prev), refreshed=False)
         return list(prev.values())
-    cand = list(dict.fromkeys(AI + SEED + list(prev)))
+    cand = list(dict.fromkeys(AI + SEED + [t for t in prev if not ("-" in t and t not in AI + SEED)]))
     caps, meta = yf_market_caps(cand)
     if len(caps) < 30:  # Yahoo down: keep last week's list
         LOG["errors"].append(f"market caps only for {len(caps)} names; universe kept as is")
@@ -183,6 +185,8 @@ def build_universe(sec_map):
         mc = caps.get(t)
         is_ai = t in AI
         was = t in prev
+        if t in ("GOOG", "BRK-A"):
+            continue  # same company as GOOGL / BRK-B
         if not (is_ai or (mc and mc >= MCAP_MIN) or (was and mc and mc >= 0.9 * MCAP_MIN)):
             continue
         cik = sec_map.get(t, {}).get("cik")
@@ -196,7 +200,7 @@ def build_universe(sec_map):
     pref = set(AI + SEED)
     seen, ded = {}, []
     for u in sorted(out, key=lambda u: (u["t"] not in pref, -(u.get("mcap") or 0))):
-        k = u.get("cik") or u["t"]
+        k = u.get("cik") or re.sub(r"[^A-Z]", "", re.sub(r"\b(CLASS|CL|SERIES) [A-C]\b", "", (u.get("n") or u["t"]).upper()))
         if k in seen:
             continue
         seen[k] = 1
@@ -781,6 +785,11 @@ def main():
         u["cik"] = u.get("cik") or m.get("cik")
         u["n"] = u.get("n") or m.get("n")
     jdump(OUT / "universe.json", {"updated": NOW, "mcap_min": MCAP_MIN, "companies": uni})
+    keep = {u["t"] for u in uni}
+    for sub_dir in ("fin", "filings", "yf", "short", "13f"):
+        for p in (OUT / sub_dir).glob("*.json"):
+            if not p.name.startswith("_") and p.stem not in keep:
+                p.unlink()
 
     try:
         import yfinance as yf
