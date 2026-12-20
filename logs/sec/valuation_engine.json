@@ -1,10 +1,8 @@
 {
- "run": "2026-12-20T14:01Z",
+ "run": "2026-12-20T14:07Z",
  "errors": [],
  "n": 204,
- "unmapped_geo": {
-  "Non Us": 2
- },
+ "unmapped_geo": {},
  "industry_map": {
   "AAPL": "Electronics (Consumer & Office)",
   "GOOGL": "Software (Internet)",
@@ -215,7 +213,7 @@
   "rf": 0.04979000091552734,
   "mature_erp": 0.0446,
   "countries": 178,
-  "regions": 20,
+  "regions": 10,
   "industries": 96
  }
 }

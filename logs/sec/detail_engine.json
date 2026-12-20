@@ -1,7 +1,2048 @@
 {
- "run": "2026-12-20T14:01Z",
- "done": [],
- "skipped": 204,
+ "run": "2026-12-20T14:02Z",
+ "done": [
+  {
+   "t": "AAPL",
+   "facts": 92,
+   "seg": 5,
+   "prod": 6,
+   "geo": 3,
+   "conc": 4,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "GOOGL",
+   "facts": 99,
+   "seg": 2,
+   "prod": 0,
+   "geo": 4,
+   "conc": 6,
+   "sup": 2,
+   "cus": 2
+  },
+  {
+   "t": "NVDA",
+   "facts": 80,
+   "seg": 2,
+   "prod": 7,
+   "geo": 4,
+   "conc": 7,
+   "sup": 3,
+   "cus": 4
+  },
+  {
+   "t": "MSFT",
+   "facts": 82,
+   "seg": 3,
+   "prod": 12,
+   "geo": 2,
+   "conc": 0,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "AMZN",
+   "facts": 78,
+   "seg": 3,
+   "prod": 9,
+   "geo": 5,
+   "conc": 0,
+   "sup": 3,
+   "cus": 1
+  },
+  {
+   "t": "SPCX",
+   "facts": null,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ANT",
+   "facts": null,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "AVGO",
+   "facts": 86,
+   "seg": 2,
+   "prod": 2,
+   "geo": 7,
+   "conc": 2,
+   "sup": 4,
+   "cus": 3
+  },
+  {
+   "t": "TSM",
+   "facts": 104,
+   "seg": 0,
+   "prod": 6,
+   "geo": 6,
+   "conc": 0,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "META",
+   "facts": 60,
+   "seg": 2,
+   "prod": 0,
+   "geo": 5,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "TSLA",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "BRK-B",
+   "facts": 204,
+   "seg": 7,
+   "prod": 11,
+   "geo": 0,
+   "conc": 4,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "LLY",
+   "facts": 133,
+   "seg": 0,
+   "prod": 3,
+   "geo": 6,
+   "conc": 2,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "WMT",
+   "facts": 111,
+   "seg": 3,
+   "prod": 0,
+   "geo": 2,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SKHY",
+   "facts": null,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "MU",
+   "facts": 89,
+   "seg": 4,
+   "prod": 3,
+   "geo": 8,
+   "conc": 1,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "AMD",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "JPM",
+   "facts": 46,
+   "seg": 3,
+   "prod": 0,
+   "geo": 5,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "V",
+   "facts": 42,
+   "seg": 0,
+   "prod": 5,
+   "geo": 2,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "XOM",
+   "facts": null,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "JNJ",
+   "facts": 507,
+   "seg": 2,
+   "prod": 0,
+   "geo": 5,
+   "conc": 3,
+   "sup": 3,
+   "cus": 3
+  },
+  {
+   "t": "MA",
+   "facts": 27,
+   "seg": 0,
+   "prod": 2,
+   "geo": 2,
+   "conc": 0,
+   "sup": 0,
+   "cus": 2
+  },
+  {
+   "t": "ASML",
+   "facts": 95,
+   "seg": 0,
+   "prod": 9,
+   "geo": 9,
+   "conc": 2,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "CSCO",
+   "facts": 80,
+   "seg": 3,
+   "prod": 9,
+   "geo": 0,
+   "conc": 2,
+   "sup": 4,
+   "cus": 2
+  },
+  {
+   "t": "ABBV",
+   "facts": 261,
+   "seg": 0,
+   "prod": 0,
+   "geo": 12,
+   "conc": 1,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "PLTR",
+   "facts": 57,
+   "seg": 2,
+   "prod": 0,
+   "geo": 0,
+   "conc": 11,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "COST",
+   "facts": 51,
+   "seg": 3,
+   "prod": 6,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 2
+  },
+  {
+   "t": "PG",
+   "facts": 74,
+   "seg": 5,
+   "prod": 0,
+   "geo": 2,
+   "conc": 3,
+   "sup": 4,
+   "cus": 3
+  },
+  {
+   "t": "KO",
+   "facts": 103,
+   "seg": 5,
+   "prod": 2,
+   "geo": 2,
+   "conc": 1,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "PANW",
+   "facts": 48,
+   "seg": 0,
+   "prod": 4,
+   "geo": 5,
+   "conc": 3,
+   "sup": 2,
+   "cus": 2
+  },
+  {
+   "t": "CVX",
+   "facts": 126,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ORCL",
+   "facts": 81,
+   "seg": 3,
+   "prod": 6,
+   "geo": 8,
+   "conc": 0,
+   "sup": 2,
+   "cus": 1
+  },
+  {
+   "t": "GE",
+   "facts": 111,
+   "seg": 2,
+   "prod": 2,
+   "geo": 6,
+   "conc": 2,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "MRK",
+   "facts": 390,
+   "seg": 2,
+   "prod": 0,
+   "geo": 8,
+   "conc": 3,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "HD",
+   "facts": 176,
+   "seg": 0,
+   "prod": 2,
+   "geo": 2,
+   "conc": 20,
+   "sup": 0,
+   "cus": 2
+  },
+  {
+   "t": "BAC",
+   "facts": 28,
+   "seg": 0,
+   "prod": 0,
+   "geo": 5,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "INTC",
+   "facts": 85,
+   "seg": 4,
+   "prod": 0,
+   "geo": 5,
+   "conc": 5,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "UNH",
+   "facts": 162,
+   "seg": 5,
+   "prod": 2,
+   "geo": 0,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ANET",
+   "facts": 35,
+   "seg": 0,
+   "prod": 2,
+   "geo": 4,
+   "conc": 3,
+   "sup": 4,
+   "cus": 3
+  },
+  {
+   "t": "PM",
+   "facts": 101,
+   "seg": 4,
+   "prod": 2,
+   "geo": 0,
+   "conc": 5,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "NVS",
+   "facts": 344,
+   "seg": 0,
+   "prod": 2,
+   "geo": 11,
+   "conc": 0,
+   "sup": 2,
+   "cus": 3
+  },
+  {
+   "t": "TXN",
+   "facts": 77,
+   "seg": 2,
+   "prod": 0,
+   "geo": 0,
+   "conc": 9,
+   "sup": 1,
+   "cus": 3
+  },
+  {
+   "t": "RTX",
+   "facts": 389,
+   "seg": 3,
+   "prod": 2,
+   "geo": 5,
+   "conc": 0,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "AZN",
+   "facts": 706,
+   "seg": 0,
+   "prod": 8,
+   "geo": 0,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "TMO",
+   "facts": 186,
+   "seg": 4,
+   "prod": 4,
+   "geo": 6,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "CRWD",
+   "facts": 35,
+   "seg": 0,
+   "prod": 2,
+   "geo": 4,
+   "conc": 1,
+   "sup": 2,
+   "cus": 2
+  },
+  {
+   "t": "MS",
+   "facts": 37,
+   "seg": 3,
+   "prod": 0,
+   "geo": 3,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SHEL",
+   "facts": 93,
+   "seg": 6,
+   "prod": 8,
+   "geo": 5,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "IBM",
+   "facts": 135,
+   "seg": 4,
+   "prod": 3,
+   "geo": 3,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "CAT",
+   "facts": 219,
+   "seg": 5,
+   "prod": 2,
+   "geo": 6,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "HSBC",
+   "facts": 23,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "AMAT",
+   "facts": 76,
+   "seg": 2,
+   "prod": 0,
+   "geo": 8,
+   "conc": 7,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "AMGN",
+   "facts": 216,
+   "seg": 0,
+   "prod": 0,
+   "geo": 2,
+   "conc": 5,
+   "sup": 4,
+   "cus": 2
+  },
+  {
+   "t": "NFLX",
+   "facts": 39,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "LRCX",
+   "facts": 66,
+   "seg": 0,
+   "prod": 2,
+   "geo": 7,
+   "conc": 12,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "RY",
+   "facts": 26,
+   "seg": 0,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "TM",
+   "facts": 102,
+   "seg": 2,
+   "prod": 7,
+   "geo": 0,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "GS",
+   "facts": 30,
+   "seg": 3,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "WFC",
+   "facts": 175,
+   "seg": 4,
+   "prod": 6,
+   "geo": 0,
+   "conc": 5,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SAP",
+   "facts": 236,
+   "seg": 0,
+   "prod": 0,
+   "geo": 9,
+   "conc": 0,
+   "sup": 0,
+   "cus": 3
+  },
+  {
+   "t": "LIN",
+   "facts": 187,
+   "seg": 4,
+   "prod": 0,
+   "geo": 8,
+   "conc": 6,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "DELL",
+   "facts": 83,
+   "seg": 2,
+   "prod": 2,
+   "geo": 2,
+   "conc": 1,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "DIS",
+   "facts": 206,
+   "seg": 3,
+   "prod": 11,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "GEV",
+   "facts": 135,
+   "seg": 3,
+   "prod": 2,
+   "geo": 6,
+   "conc": 0,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "SHOP",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "MUFG",
+   "facts": 177,
+   "seg": 0,
+   "prod": 11,
+   "geo": 5,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ARM",
+   "facts": 109,
+   "seg": 0,
+   "prod": 2,
+   "geo": 6,
+   "conc": 8,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "BABA",
+   "facts": 113,
+   "seg": 4,
+   "prod": 6,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 2
+  },
+  {
+   "t": "VZ",
+   "facts": 138,
+   "seg": 2,
+   "prod": 9,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "AXP",
+   "facts": 67,
+   "seg": 4,
+   "prod": 0,
+   "geo": 4,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "MCD",
+   "facts": 30,
+   "seg": 2,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "KLAC",
+   "facts": 129,
+   "seg": 3,
+   "prod": 7,
+   "geo": 7,
+   "conc": 16,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "GILD",
+   "facts": 307,
+   "seg": 0,
+   "prod": 0,
+   "geo": 3,
+   "conc": 4,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "APH",
+   "facts": 138,
+   "seg": 3,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "PEP",
+   "facts": 85,
+   "seg": 6,
+   "prod": 0,
+   "geo": 8,
+   "conc": 1,
+   "sup": 1,
+   "cus": 2
+  },
+  {
+   "t": "BHP",
+   "facts": 119,
+   "seg": 0,
+   "prod": 0,
+   "geo": 9,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "WELL",
+   "facts": 116,
+   "seg": 0,
+   "prod": 0,
+   "geo": 3,
+   "conc": 20,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "C",
+   "facts": 47,
+   "seg": 5,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ABT",
+   "facts": 261,
+   "seg": 4,
+   "prod": 0,
+   "geo": 8,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "QCOM",
+   "facts": 80,
+   "seg": 2,
+   "prod": 0,
+   "geo": 0,
+   "conc": 7,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "TTE",
+   "facts": 63,
+   "seg": 6,
+   "prod": 0,
+   "geo": 5,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ADI",
+   "facts": 69,
+   "seg": 0,
+   "prod": 4,
+   "geo": 7,
+   "conc": 2,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "TMUS",
+   "facts": 36,
+   "seg": 0,
+   "prod": 8,
+   "geo": 0,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "TD",
+   "facts": 22,
+   "seg": 4,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "NEE",
+   "facts": 15,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "BLK",
+   "facts": 169,
+   "seg": 0,
+   "prod": 7,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "NVO",
+   "facts": 681,
+   "seg": 2,
+   "prod": 0,
+   "geo": 6,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "DE",
+   "facts": 278,
+   "seg": 4,
+   "prod": 2,
+   "geo": 6,
+   "conc": 2,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "UNP",
+   "facts": 39,
+   "seg": 0,
+   "prod": 2,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "DHR",
+   "facts": 156,
+   "seg": 3,
+   "prod": 2,
+   "geo": 4,
+   "conc": 2,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "APP",
+   "facts": 18,
+   "seg": 0,
+   "prod": 0,
+   "geo": 2,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SCHW",
+   "facts": 112,
+   "seg": 2,
+   "prod": 10,
+   "geo": 0,
+   "conc": 6,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "T",
+   "facts": 267,
+   "seg": 2,
+   "prod": 8,
+   "geo": 5,
+   "conc": 0,
+   "sup": 2,
+   "cus": 1
+  },
+  {
+   "t": "MRVL",
+   "facts": 73,
+   "seg": 0,
+   "prod": 2,
+   "geo": 4,
+   "conc": 11,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "SAN",
+   "facts": 15,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "COP",
+   "facts": 114,
+   "seg": 7,
+   "prod": 0,
+   "geo": 2,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "TJX",
+   "facts": 34,
+   "seg": 4,
+   "prod": 0,
+   "geo": 0,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SONY",
+   "facts": 183,
+   "seg": 0,
+   "prod": 0,
+   "geo": 6,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "HDB",
+   "facts": 56,
+   "seg": 4,
+   "prod": 0,
+   "geo": 0,
+   "conc": 17,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "BUD",
+   "facts": 92,
+   "seg": 2,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "PFE",
+   "facts": 220,
+   "seg": 0,
+   "prod": 4,
+   "geo": 3,
+   "conc": 7,
+   "sup": 2,
+   "cus": 2
+  },
+  {
+   "t": "ISRG",
+   "facts": 63,
+   "seg": 0,
+   "prod": 4,
+   "geo": 2,
+   "conc": 3,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "STX",
+   "facts": 37,
+   "seg": 0,
+   "prod": 0,
+   "geo": 4,
+   "conc": 3,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "FTNT",
+   "facts": 64,
+   "seg": 0,
+   "prod": 4,
+   "geo": 5,
+   "conc": 6,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "LMT",
+   "facts": 300,
+   "seg": 4,
+   "prod": 2,
+   "geo": 5,
+   "conc": 0,
+   "sup": 4,
+   "cus": 2
+  },
+  {
+   "t": "UL",
+   "facts": 92,
+   "seg": 4,
+   "prod": 2,
+   "geo": 9,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "WDC",
+   "facts": 56,
+   "seg": 0,
+   "prod": 3,
+   "geo": 6,
+   "conc": 6,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "SMFG",
+   "facts": 6,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "CB",
+   "facts": 22,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 4,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "NET",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SPGI",
+   "facts": 391,
+   "seg": 5,
+   "prod": 6,
+   "geo": 4,
+   "conc": 10,
+   "sup": 1,
+   "cus": 1
+  },
+  {
+   "t": "VRTX",
+   "facts": 71,
+   "seg": 0,
+   "prod": 7,
+   "geo": 4,
+   "conc": 6,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "IBN",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ACN",
+   "facts": 92,
+   "seg": 3,
+   "prod": 2,
+   "geo": 0,
+   "conc": 5,
+   "sup": 1,
+   "cus": 2
+  },
+  {
+   "t": "PGR",
+   "facts": 9,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ETN",
+   "facts": 103,
+   "seg": 5,
+   "prod": 0,
+   "geo": 5,
+   "conc": 0,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "UBS",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "MO",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "CRM",
+   "facts": 52,
+   "seg": 0,
+   "prod": 7,
+   "geo": 3,
+   "conc": 4,
+   "sup": 3,
+   "cus": 1
+  },
+  {
+   "t": "PLD",
+   "facts": 128,
+   "seg": 2,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "RIO",
+   "facts": 121,
+   "seg": 0,
+   "prod": 7,
+   "geo": 10,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "PDD",
+   "facts": 49,
+   "seg": 0,
+   "prod": 2,
+   "geo": 0,
+   "conc": 5,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "BA",
+   "facts": 149,
+   "seg": 3,
+   "prod": 2,
+   "geo": 9,
+   "conc": 1,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "SNY",
+   "facts": 233,
+   "seg": 2,
+   "prod": 0,
+   "geo": 6,
+   "conc": 0,
+   "sup": 2,
+   "cus": 4
+  },
+  {
+   "t": "SPOT",
+   "facts": 30,
+   "seg": 2,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ADP",
+   "facts": 149,
+   "seg": 2,
+   "prod": 8,
+   "geo": 4,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "LOW",
+   "facts": 114,
+   "seg": 0,
+   "prod": 0,
+   "geo": 2,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "MCK",
+   "facts": 38,
+   "seg": 4,
+   "prod": 0,
+   "geo": 0,
+   "conc": 8,
+   "sup": 1,
+   "cus": 4
+  },
+  {
+   "t": "UBER",
+   "facts": 48,
+   "seg": 3,
+   "prod": 0,
+   "geo": 6,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "BTI",
+   "facts": 177,
+   "seg": 2,
+   "prod": 4,
+   "geo": 2,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "BBVA",
+   "facts": 3,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SCCO",
+   "facts": 395,
+   "seg": 3,
+   "prod": 5,
+   "geo": 14,
+   "conc": 4,
+   "sup": 0,
+   "cus": 4
+  },
+  {
+   "t": "SBUX",
+   "facts": 84,
+   "seg": 3,
+   "prod": 6,
+   "geo": 3,
+   "conc": 5,
+   "sup": 1,
+   "cus": 3
+  },
+  {
+   "t": "PH",
+   "facts": 75,
+   "seg": 2,
+   "prod": 0,
+   "geo": 6,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "MDT",
+   "facts": 150,
+   "seg": 7,
+   "prod": 0,
+   "geo": 5,
+   "conc": 0,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "BKNG",
+   "facts": 42,
+   "seg": 0,
+   "prod": 3,
+   "geo": 3,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "BMY",
+   "facts": 147,
+   "seg": 0,
+   "prod": 0,
+   "geo": 3,
+   "conc": 4,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "CME",
+   "facts": 72,
+   "seg": 0,
+   "prod": 3,
+   "geo": 0,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SYK",
+   "facts": 167,
+   "seg": 3,
+   "prod": 0,
+   "geo": 5,
+   "conc": 1,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "NEM",
+   "facts": 453,
+   "seg": 0,
+   "prod": 2,
+   "geo": 9,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ABNB",
+   "facts": 36,
+   "seg": 0,
+   "prod": 0,
+   "geo": 6,
+   "conc": 0,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "MFG",
+   "facts": 54,
+   "seg": 0,
+   "prod": 9,
+   "geo": 5,
+   "conc": 0,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "BP",
+   "facts": 69,
+   "seg": 0,
+   "prod": 4,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SO",
+   "facts": 567,
+   "seg": 5,
+   "prod": 0,
+   "geo": 0,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "REGN",
+   "facts": 80,
+   "seg": 0,
+   "prod": 5,
+   "geo": 0,
+   "conc": 3,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "ENB",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SNDK",
+   "facts": 60,
+   "seg": 0,
+   "prod": 3,
+   "geo": 6,
+   "conc": 6,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "SNOW",
+   "facts": 45,
+   "seg": 0,
+   "prod": 2,
+   "geo": 4,
+   "conc": 3,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "EQIX",
+   "facts": 103,
+   "seg": 3,
+   "prod": 6,
+   "geo": 0,
+   "conc": 0,
+   "sup": 1,
+   "cus": 1
+  },
+  {
+   "t": "PBR",
+   "facts": 148,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 3,
+   "cus": 0
+  },
+  {
+   "t": "MAR",
+   "facts": 99,
+   "seg": 4,
+   "prod": 3,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "COF",
+   "facts": 80,
+   "seg": 3,
+   "prod": 3,
+   "geo": 0,
+   "conc": 1,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "HCA",
+   "facts": 33,
+   "seg": 3,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "CVS",
+   "facts": 81,
+   "seg": 3,
+   "prod": 2,
+   "geo": 0,
+   "conc": 1,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "BMO",
+   "facts": 22,
+   "seg": 4,
+   "prod": 0,
+   "geo": 3,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "CEG",
+   "facts": 60,
+   "seg": 5,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SNPS",
+   "facts": 79,
+   "seg": 2,
+   "prod": 4,
+   "geo": 5,
+   "conc": 5,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "CDNS",
+   "facts": 42,
+   "seg": 0,
+   "prod": 2,
+   "geo": 8,
+   "conc": 0,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "NOW",
+   "facts": 28,
+   "seg": 0,
+   "prod": 2,
+   "geo": 3,
+   "conc": 2,
+   "sup": 0,
+   "cus": 4
+  },
+  {
+   "t": "ADBE",
+   "facts": 66,
+   "seg": 3,
+   "prod": 3,
+   "geo": 5,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "MPWR",
+   "facts": 79,
+   "seg": 0,
+   "prod": 0,
+   "geo": 8,
+   "conc": 7,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "VRT",
+   "facts": 154,
+   "seg": 3,
+   "prod": 2,
+   "geo": 5,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "DDOG",
+   "facts": 22,
+   "seg": 0,
+   "prod": 0,
+   "geo": 3,
+   "conc": 2,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "INTU",
+   "facts": 72,
+   "seg": 3,
+   "prod": 2,
+   "geo": 0,
+   "conc": 1,
+   "sup": 2,
+   "cus": 1
+  },
+  {
+   "t": "NXPI",
+   "facts": 54,
+   "seg": 0,
+   "prod": 0,
+   "geo": 9,
+   "conc": 1,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "DLR",
+   "facts": 45,
+   "seg": 0,
+   "prod": 2,
+   "geo": 2,
+   "conc": 0,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "HPE",
+   "facts": 103,
+   "seg": 10,
+   "prod": 2,
+   "geo": 5,
+   "conc": 1,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "LITE",
+   "facts": 106,
+   "seg": 2,
+   "prod": 0,
+   "geo": 11,
+   "conc": 18,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "COHR",
+   "facts": 53,
+   "seg": 2,
+   "prod": 0,
+   "geo": 5,
+   "conc": 2,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "VST",
+   "facts": 315,
+   "seg": 5,
+   "prod": 10,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ZS",
+   "facts": 63,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 10,
+   "sup": 2,
+   "cus": 2
+  },
+  {
+   "t": "ALAB",
+   "facts": 58,
+   "seg": 0,
+   "prod": 0,
+   "geo": 5,
+   "conc": 10,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "CIEN",
+   "facts": 220,
+   "seg": 4,
+   "prod": 2,
+   "geo": 4,
+   "conc": 2,
+   "sup": 3,
+   "cus": 2
+  },
+  {
+   "t": "WDAY",
+   "facts": 24,
+   "seg": 0,
+   "prod": 2,
+   "geo": 2,
+   "conc": 0,
+   "sup": 0,
+   "cus": 3
+  },
+  {
+   "t": "NTAP",
+   "facts": 90,
+   "seg": 4,
+   "prod": 5,
+   "geo": 4,
+   "conc": 3,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "TER",
+   "facts": 192,
+   "seg": 3,
+   "prod": 2,
+   "geo": 14,
+   "conc": 0,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "MCHP",
+   "facts": 58,
+   "seg": 2,
+   "prod": 3,
+   "geo": 0,
+   "conc": 6,
+   "sup": 4,
+   "cus": 4
+  },
+  {
+   "t": "CRWV",
+   "facts": 28,
+   "seg": 0,
+   "prod": 0,
+   "geo": 2,
+   "conc": 4,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "NBIS",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "ON",
+   "facts": 166,
+   "seg": 3,
+   "prod": 0,
+   "geo": 5,
+   "conc": 7,
+   "sup": 2,
+   "cus": 2
+  },
+  {
+   "t": "HPQ",
+   "facts": 87,
+   "seg": 3,
+   "prod": 2,
+   "geo": 5,
+   "conc": 4,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "ENTG",
+   "facts": 138,
+   "seg": 2,
+   "prod": 5,
+   "geo": 7,
+   "conc": 0,
+   "sup": 2,
+   "cus": 3
+  },
+  {
+   "t": "NRG",
+   "facts": 219,
+   "seg": 5,
+   "prod": 5,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 2
+  },
+  {
+   "t": "GFS",
+   "facts": 48,
+   "seg": 0,
+   "prod": 2,
+   "geo": 3,
+   "conc": 0,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "MDB",
+   "facts": 42,
+   "seg": 0,
+   "prod": 4,
+   "geo": 3,
+   "conc": 2,
+   "sup": 0,
+   "cus": 4
+  },
+  {
+   "t": "CRDO",
+   "facts": 36,
+   "seg": 0,
+   "prod": 0,
+   "geo": 5,
+   "conc": 5,
+   "sup": 4,
+   "cus": 1
+  },
+  {
+   "t": "TLN",
+   "facts": 67,
+   "seg": 0,
+   "prod": 4,
+   "geo": 0,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "SMCI",
+   "facts": 88,
+   "seg": 0,
+   "prod": 2,
+   "geo": 4,
+   "conc": 7,
+   "sup": 4,
+   "cus": 3
+  },
+  {
+   "t": "IONQ",
+   "facts": 38,
+   "seg": 0,
+   "prod": 2,
+   "geo": 3,
+   "conc": 3,
+   "sup": 1,
+   "cus": 1
+  },
+  {
+   "t": "TEM",
+   "facts": 38,
+   "seg": 0,
+   "prod": 5,
+   "geo": 0,
+   "conc": 0,
+   "sup": 4,
+   "cus": 0
+  },
+  {
+   "t": "AMKR",
+   "facts": 58,
+   "seg": 0,
+   "prod": 2,
+   "geo": 5,
+   "conc": 7,
+   "sup": 1,
+   "cus": 2
+  },
+  {
+   "t": "IREN",
+   "facts": 36,
+   "seg": 2,
+   "prod": 2,
+   "geo": 2,
+   "conc": 1,
+   "sup": 4,
+   "cus": 3
+  },
+  {
+   "t": "WULF",
+   "facts": 25,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 1,
+   "sup": 2,
+   "cus": 1
+  },
+  {
+   "t": "PATH",
+   "facts": 47,
+   "seg": 0,
+   "prod": 3,
+   "geo": 3,
+   "conc": 6,
+   "sup": 0,
+   "cus": 1
+  },
+  {
+   "t": "RGTI",
+   "facts": 42,
+   "seg": 0,
+   "prod": 2,
+   "geo": 0,
+   "conc": 7,
+   "sup": 1,
+   "cus": 1
+  },
+  {
+   "t": "OKLO",
+   "facts": 3,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "QBTS",
+   "facts": 37,
+   "seg": 0,
+   "prod": 2,
+   "geo": 6,
+   "conc": 1,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "CORZ",
+   "facts": 0,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 0,
+   "sup": 0,
+   "cus": 0
+  },
+  {
+   "t": "APLD",
+   "facts": 64,
+   "seg": 2,
+   "prod": 0,
+   "geo": 0,
+   "conc": 4,
+   "sup": 2,
+   "cus": 2
+  },
+  {
+   "t": "CIFR",
+   "facts": 23,
+   "seg": 0,
+   "prod": 0,
+   "geo": 0,
+   "conc": 1,
+   "sup": 1,
+   "cus": 0
+  },
+  {
+   "t": "SOUN",
+   "facts": 80,
+   "seg": 0,
+   "prod": 2,
+   "geo": 5,
+   "conc": 6,
+   "sup": 0,
+   "cus": 4
+  },
+  {
+   "t": "SMR",
+   "facts": 24,
+   "seg": 0,
+   "prod": 3,
+   "geo": 0,
+   "conc": 0,
+   "sup": 2,
+   "cus": 0
+  },
+  {
+   "t": "BBAI",
+   "facts": 84,
+   "seg": 0,
+   "prod": 2,
+   "geo": 0,
+   "conc": 8,
+   "sup": 1,
+   "cus": 1
+  },
+  {
+   "t": "AI",
+   "facts": 56,
+   "seg": 0,
+   "prod": 5,
+   "geo": 4,
+   "conc": 4,
+   "sup": 0,
+   "cus": 1
+  }
+ ],
+ "skipped": 0,
  "errors": [],
- "secs": 0
+ "secs": 243
 }
