@@ -12,7 +12,7 @@ on:
       - sec_engine.py
       - short_engine.py
       - f13_engine.py
-      - _models/**
+      - _models/analytics_engine.py
       - .github/workflows/sec-data.yml
   workflow_dispatch:
     inputs:
@@ -90,6 +90,21 @@ jobs:
         if: steps.gate.outputs.run == '1'
         run: python _models/analytics_engine.py
         timeout-minutes: 10
+        continue-on-error: true
+      - name: Damodaran inputs (weekly) and risk-free rate
+        if: steps.gate.outputs.run == '1'
+        run: python _models/damodaran.py
+        timeout-minutes: 10
+        continue-on-error: true
+      - name: Business detail from new 10-K / 10-Q filings
+        if: steps.gate.outputs.run == '1'
+        run: python _models/detail_engine.py
+        timeout-minutes: 45
+        continue-on-error: true
+      - name: Valuation and stock reports
+        if: steps.gate.outputs.run == '1'
+        run: python _models/valuation_engine.py
+        timeout-minutes: 15
         continue-on-error: true
       - name: Keep only the newest 13F zips in the cache
         if: steps.gate.outputs.run == '1'

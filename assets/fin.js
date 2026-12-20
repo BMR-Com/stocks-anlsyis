@@ -135,7 +135,14 @@ const FIN = (() => {
     window.scrollTo(0, 0);
   }
 
-  async function loadSum() { if (!SUM) [SUM, UNI] = await Promise.all([J("data/sec/summary.json"), J("data/sec/universe.json")]); return SUM; }
+  let RIDX = {};
+  async function loadSum() {
+    if (!SUM) {
+      let ri; [SUM, UNI, ri] = await Promise.all([J("data/sec/summary.json"), J("data/sec/universe.json"), J("data/sec/rep/_index.json")]);
+      ((ri && ri.rows) || []).forEach(r => RIDX[r.t] = r);
+    }
+    return SUM;
+  }
   async function covered(t) { await loadSum(); return ((SUM && SUM.rows) || []).some(r => r.t === t); }
   let shown = false;
   async function show() {
@@ -191,10 +198,11 @@ const FIN = (() => {
 
   /* ---------- screener (all companies) */
   const SCOLS = [["t", "Ticker"], ["n", "Company"], ["mcap", "Mkt cap"], ["rev", "Revenue TTM"], ["revg", "Rev growth"], ["gm", "Gross m."], ["om", "Op. m."],
-    ["nm", "Net m."], ["fcf", "FCF TTM"], ["bb", "Buybacks TTM"], ["pe", "P/E"], ["fpe", "Fwd P/E"], ["ps", "P/S"], ["si", "Short % float"], ["inst", "Inst. %"],
+    ["nm", "Net m."], ["fcf", "FCF TTM"], ["bb", "Buybacks TTM"], ["pe", "P/E"], ["fpe", "Fwd P/E"], ["ps", "P/S"], ["upside", "DCF upside"], ["stars", "Valuation"], ["si", "Short % float"], ["inst", "Inst. %"],
     ["nextEarn", "Next earnings"], ["last10", "Latest 10-K/Q"]];
   function screener() {
-    const rows = ((SUM && SUM.rows) || []).filter(r => uf === "all" || (uf === "ai" ? r.ai : (r.mcap || 0) >= 100e9));
+    const rows = ((SUM && SUM.rows) || []).filter(r => uf === "all" || (uf === "ai" ? r.ai : (r.mcap || 0) >= 100e9))
+      .map(r => Object.assign({}, r, { upside: (RIDX[r.t] || {}).upside, stars: (RIDX[r.t] || {}).stars }));
     const q = (($("fnScrQ") || {}).value || "").toUpperCase();
     const list = rows.filter(r => !q || r.t.includes(q) || (r.n || "").toUpperCase().includes(q) || (r.ind || "").toUpperCase().includes(q));
     const k = usort.k;
@@ -206,6 +214,8 @@ const FIN = (() => {
       if (["revg", "gm", "om", "nm", "si", "inst"].includes(k)) return `<td class="${k === "revg" ? cls(v) : ""}">${pct(v)}</td>`;
       if (["pe", "fpe", "ps"].includes(k)) return `<td>${v != null && v > 0 ? num(v, 1) : "—"}</td>`;
       if (k === "mcap") return `<td>${big(v, "USD")}</td>`;
+      if (k === "upside") return `<td class="${cls(v)}">${v == null ? "—" : sgnPct(v)}</td>`;
+      if (k === "stars") return `<td style="white-space:nowrap">${v == null ? '<span class="flat">—</span>' : [1, 2, 3, 4, 5].map(i => `<span style="color:${i <= v ? (v >= 4 ? COL.green : v === 3 ? COL.gold : COL.red) : "#22302A"}">●</span>`).join("")}</td>`;
       if (k === "nextEarn") return `<td class="flat">${esc(v || "—")}</td>`;
       if (k === "last10") return `<td class="flat">${v ? esc(v[1] + " " + v[0]) : "—"}</td>`;
       return `<td>${big(v, c)}</td>`;
@@ -218,7 +228,7 @@ const FIN = (() => {
       <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:76vh"><table id="fnScr">
         <thead><tr>${SCOLS.map(([k, l]) => `<th data-k="${k}" style="cursor:pointer;position:sticky;top:0;background:var(--panel)">${l}${usort.k === k ? (usort.dir < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr></thead>
         <tbody>${list.map(r => `<tr data-t="${esc(r.t)}" style="cursor:pointer">${SCOLS.map(([k]) => cell(r, k)).join("")}</tr>`).join("")}</tbody></table></div></div>
-      <p class="note">Revenue, margins, FCF and buybacks are trailing four quarters from SEC filings (latest fiscal year for companies that file annually). Foreign filers report in their own currency. P/E, P/S, short interest and institutional ownership are Yahoo Finance snapshots.</p>`;
+      <p class="note">Revenue, margins, FCF and buybacks are trailing four quarters from SEC filings (latest fiscal year for companies that file annually). Foreign filers report in their own currency. P/E, P/S, short interest and institutional ownership are Yahoo Finance snapshots. DCF upside and the valuation rating come from each company's report (base-case fair value against the price; five dots = well below fair value).</p>`;
     $("fnBody").querySelectorAll("[data-uf]").forEach(c => c.onclick = () => { uf = c.dataset.uf; screener(); });
     $("fnScrQ").oninput = () => { const p = $("fnScrQ").selectionStart; screener(); const i = $("fnScrQ"); i.focus(); i.setSelectionRange(p, p); };
     $("fnScr").querySelectorAll("th").forEach(th => th.onclick = () => { const k2 = th.dataset.k; usort = { k: k2, dir: usort.k === k2 ? -usort.dir : (["t", "n", "nextEarn"].includes(k2) ? 1 : -1) }; screener(); });
@@ -755,6 +765,35 @@ const FIN = (() => {
 
   /* ---------- sectors page */
   let SECT = null, secOpen = null;
+  function valBar(members) {
+    const st = (members || []).map(r => (RIDX[r.t] || {}).stars).filter(v => v != null);
+    if (!st.length) return "";
+    const n = st.length, u = st.filter(v => v >= 4).length, f = st.filter(v => v === 3).length, o = n - u - f;
+    return `<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:7px" title="${u} below fair value · ${f} near · ${o} above">
+      <span style="width:${u / n * 100}%;background:${COL.green}"></span><span style="width:${f / n * 100}%;background:${COL.gold}"></span><span style="width:${o / n * 100}%;background:${COL.red}"></span></div>
+      <div style="font-size:10px;color:var(--faint);margin-top:3px">${u} cheap · ${f} fair · ${o} rich (DCF)</div>`;
+  }
+  const upCol = u => u == null ? "rgba(138,154,146,.55)" : u > 0.15 ? "rgba(52,194,137,.7)" : u < -0.15 ? "rgba(224,106,80,.7)" : "rgba(210,169,63,.7)";
+  const labelPlugin = { id: "lbl", afterDatasetsDraw(ch) { const x = ch.ctx; x.save(); x.font = "600 10.5px Inter, system-ui"; x.fillStyle = "#E7EDE9";
+    ch.data.datasets.forEach((d, i) => ch.getDatasetMeta(i).data.forEach((pt, j) => { const r = d.data[j]; if (r && r.t) x.fillText(r.t, pt.x + (pt.options.radius || 4) + 3, pt.y + 3); })); x.restore(); } };
+  function heatCell(v, med, lowerBetter) {
+    if (v == null || med == null) return "";
+    const d = lowerBetter ? med - v : v - med, a = Math.min(Math.abs(d) / Math.max(Math.abs(med), 0.05), 1);
+    return `background:${d >= 0 ? `rgba(52,194,137,${0.08 + a * 0.3})` : `rgba(224,106,80,${0.08 + a * 0.3})`}`;
+  }
+  function secVal(s) {
+    const rows = s.members.map(r => Object.assign({}, r, RIDX[r.t] || {})).filter(r => r.upside != null);
+    if (!rows.length) return '<p class="cap">Valuations are built in the evening data run.</p>';
+    const med = rows.map(r => r.upside).sort((a, b) => a - b)[Math.floor(rows.length / 2)];
+    const cheap = [...rows].sort((a, b) => b.upside - a.upside).slice(0, 5), rich = [...rows].sort((a, b) => a.upside - b.upside).slice(0, 5);
+    const cnt = [5, 4, 3, 2, 1].map(k => rows.filter(r => r.stars === k).length), mx = Math.max(...cnt, 1);
+    const lab = { 5: "Well below fair value", 4: "Below", 3: "Near fair value", 2: "Above", 1: "Well above" };
+    const li = (r, c) => `<div data-t="${esc(r.t)}" style="display:flex;justify-content:space-between;padding:4px 0;cursor:pointer;border-bottom:1px solid var(--line-soft)"><b>${esc(r.t)}</b><span class="num" style="color:${c}">${sgnPct(r.upside)}</span></div>`;
+    return `<p class="cap">Median gap between our base-case fair value and the price: <b class="${cls(med)}" style="font-size:14px">${sgnPct(med)}</b> across ${rows.length} companies.</p>
+      ${[5, 4, 3, 2, 1].map((k, i) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:130px;font-size:11.5px;color:var(--muted)">${lab[k]}</span>
+        <div style="flex:1;height:12px;background:#1A2620;border-radius:6px;overflow:hidden"><div style="width:${cnt[i] / mx * 100}%;height:100%;background:${k >= 4 ? COL.green : k === 3 ? COL.gold : COL.red}"></div></div><span class="num" style="width:24px;text-align:right">${cnt[i]}</span></div>`).join("")}
+      <div class="two" style="margin-top:10px"><div><div class="sechead">Most upside</div>${cheap.map(r => li(r, COL.green)).join("")}</div><div><div class="sechead">Most downside</div>${rich.map(r => li(r, COL.red)).join("")}</div></div>`;
+  }
   async function sectorsView() {
     if (!SECT) SECT = await J("data/sec/an/sectors.json");
     if (!SECT) { $("fnBody").innerHTML = `<div class="panel"><p class="cap">Sector analytics are built after the SEC financials load.</p></div>`; return; }
@@ -764,7 +803,7 @@ const FIN = (() => {
     const tone = p => !p ? COL.grey : /^Late/.test(p) ? COL.red : /^Capital discipline|returns rising/.test(p) ? COL.green : COL.gold;
     const cards = G.map(x => `<div class="stat" data-sg="${x.g}" style="cursor:pointer;${x.g === s.g ? "border-color:var(--brand)" : ""}"><div class="k">${esc(x.label)} · ${x.n}</div>
       <div style="margin:6px 0">${x.phase ? badge(x.phase.split(":")[0], tone(x.phase)) : '<span class="flat">—</span>'}</div>
-      <div class="num" style="font-size:11px;color:var(--muted)">Growth ${pct(x.med.revg)} · Op. m. ${pct(x.med.om)} · ROIC ${pct(x.med.roic)}</div></div>`).join("");
+      <div class="num" style="font-size:11px;color:var(--muted)">Growth ${pct(x.med.revg)} · Op. m. ${pct(x.med.om)} · ROIC ${pct(x.med.roic)}</div>${valBar(x.members)}</div>`).join("");
     const P = s.porter || {};
     $("fnBody").innerHTML = `
       <div class="fgrid" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">${cards}</div>
@@ -775,15 +814,25 @@ const FIN = (() => {
           <div class="sechead">Moats widening</div><p class="cap">${s.widening.length ? s.widening.map(esc).join(", ") : "None"}</p>
           <div class="sechead">Moats narrowing</div><p class="cap">${s.narrowing.length ? s.narrowing.map(esc).join(", ") : "None"}</p>
           <div class="sechead">Most accounting flags</div><p class="cap">${s.mostFlags.length ? s.mostFlags.map(esc).join(", ") : "None"}</p></div></div></div>
-      <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:70vh"><table id="fnSecT"><thead><tr><th>Ticker</th><th>Company</th><th>Mkt cap</th><th>Rev growth</th><th>Gross m.</th><th>Op. m.</th><th>ROIC</th><th>FCF m.</th><th>Fwd P/E</th><th>Moat</th><th>Cycle</th><th>Flags</th><th>F-score</th><th>M-score</th><th>Z</th></tr></thead>
+      <div class="two"><div class="panel"><h2>Growth against profitability</h2><p class="cap">Each bubble is a company: across is revenue growth, up is operating margin, size is market cap. Green bubbles trade below our fair value, red above, amber near it.</p><div class="chartbox" style="height:340px"><canvas id="fnSecB"></canvas></div></div>
+        <div class="panel"><h2>Valuation snapshot</h2>${secVal(s)}</div></div>
+      <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:70vh"><table id="fnSecT"><thead><tr><th>Ticker</th><th>Company</th><th>Mkt cap</th><th>Rev growth</th><th>Gross m.</th><th>Op. m.</th><th>ROIC</th><th>FCF m.</th><th>Fwd P/E</th><th>DCF upside</th><th>Valuation</th><th>Moat</th><th>Cycle</th><th>Flags</th><th>F-score</th><th>M-score</th><th>Z</th></tr></thead>
         <tbody>${s.members.map(r => `<tr data-t="${esc(r.t)}" style="cursor:pointer"><td><b>${esc(r.t)}</b>${r.ai ? ' <span class="tag2 c">AI</span>' : ""}</td><td style="text-align:left;max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(r.n || "")}</td>
-          <td>${big(r.mcap, "USD")}</td><td class="${cls(r.revg)}">${pct(r.revg)}</td><td>${pct(r.gm)}</td><td>${pct(r.om)}</td><td>${pct(r.roic)}</td><td>${pct(r.fcfm)}</td><td>${r.fpe && r.fpe > 0 ? num(r.fpe, 1) : "—"}</td>
+          <td>${big(r.mcap, "USD")}</td><td style="${heatCell(r.revg, s.med.revg)}">${pct(r.revg)}</td><td style="${heatCell(r.gm, s.med.gm)}">${pct(r.gm)}</td><td style="${heatCell(r.om, s.med.om)}">${pct(r.om)}</td><td style="${heatCell(r.roic, s.med.roic)}">${pct(r.roic)}</td><td style="${heatCell(r.fcfm, s.med.fcfm)}">${pct(r.fcfm)}</td><td>${r.fpe && r.fpe > 0 ? num(r.fpe, 1) : "—"}</td>
+          <td class="${cls((RIDX[r.t] || {}).upside)}">${(RIDX[r.t] || {}).upside == null ? "—" : sgnPct(RIDX[r.t].upside)}</td><td style="white-space:nowrap">${(() => { const v = (RIDX[r.t] || {}).stars; return v == null ? '<span class="flat">—</span>' : [1, 2, 3, 4, 5].map(i => `<span style="color:${i <= v ? (v >= 4 ? COL.green : v === 3 ? COL.gold : COL.red) : "#22302A"}">●</span>`).join(""); })()}</td>
           <td>${r.moat != null ? Math.round(r.moat) : "—"} ${r.moatTrend === "widening" ? '<span class="pos">▲</span>' : r.moatTrend === "narrowing" ? '<span class="neg">▼</span>' : ""}</td>
           <td>${r.cycle ? `<span style="color:${TONE[r.cycle]}">●</span>` : ""}</td><td>${r.flagsHigh ? `<span class="neg">${r.flagsHigh}</span>` : ""}${r.flagsMed ? ` <span style="color:var(--gold)">${r.flagsMed}</span>` : ""}${!r.flagsHigh && !r.flagsMed ? '<span class="flat">0</span>' : ""}</td>
           <td>${r.fscore ?? "—"}</td><td class="${r.mscore != null && r.mscore > -1.78 ? "neg" : ""}">${r.mscore != null ? num(r.mscore, 2) : "—"}</td><td class="${r.z != null && r.z < 1.81 ? "neg" : ""}">${r.z != null ? num(r.z, 1) : "—"}</td></tr>`).join("")}</tbody></table></div></div>
       <p class="note">Sector groups use Yahoo's industry tags, with power and AI-cloud names grouped by business. Moat ▲▼ is the direction over 3 years; cycle dot is green for capital discipline, amber for heavy investment, red for a late investment boom. Red numbers in flags are high-severity accounting or filing warnings, amber medium. Updated ${esc(String(SECT.updated || "").slice(0, 10))}.</p>`;
     $("fnBody").querySelectorAll("[data-sg]").forEach(c => c.onclick = () => { secOpen = c.dataset.sg; sectorsView(); });
-    $("fnSecT").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => go(tr.dataset.t, "an"));
+    $("fnBody").querySelectorAll("div[data-t]").forEach(c => c.onclick = () => go(c.dataset.t, "report"));
+    $("fnSecT").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => go(tr.dataset.t, "report"));
+    const pts = s.members.filter(r => r.revg != null && r.om != null && r.mcap).map(r => ({ x: Math.max(-40, Math.min(r.revg * 100, 120)), y: Math.max(-60, Math.min(r.om * 100, 80)), r: Math.max(4, Math.min(28, Math.sqrt(r.mcap / 1e9) * 0.55)), t: r.t, up: (RIDX[r.t] || {}).upside }));
+    if (charts.fnSecB) { try { charts.fnSecB.destroy(); } catch (e) { } }
+    if ($("fnSecB")) charts.fnSecB = new Chart($("fnSecB"), { type: "bubble", data: { datasets: [{ data: pts, backgroundColor: pts.map(p => upCol(p.up)), borderColor: "rgba(255,255,255,.25)", borderWidth: 1 }] }, plugins: [labelPlugin],
+      options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw.t}: growth ${c.raw.x.toFixed(1)}%, margin ${c.raw.y.toFixed(1)}%${c.raw.up != null ? ", DCF upside " + (c.raw.up * 100).toFixed(0) + "%" : ""}` } } },
+        onClick: (e, el) => { if (el.length) go(pts[el[0].index].t, "report"); },
+        scales: { x: { title: { display: true, text: "Revenue growth, %", color: COL.tick }, ticks: { color: COL.tick }, grid: { color: COL.grid } }, y: { title: { display: true, text: "Operating margin, %", color: COL.tick }, ticks: { color: COL.tick }, grid: { color: COL.grid } } } } });
     const H = s.cycle || [];
     bar("fnS9", H.map(h => String(h.y)), [ds("Capex / revenue", H.map(h => h.capexi), "rgba(90,169,230,.7)"), ds("ROIC", H.map(h => h.roic), COL.green, { type: "line", yAxisID: "y2" })], { yfmt: v => (v * 100).toFixed(0) + "%", y2: v => (v * 100).toFixed(0) + "%" });
   }
