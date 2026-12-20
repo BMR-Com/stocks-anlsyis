@@ -12,6 +12,7 @@ on:
       - sec_engine.py
       - short_engine.py
       - f13_engine.py
+      - _models/**
       - .github/workflows/sec-data.yml
   workflow_dispatch:
     inputs:
@@ -37,6 +38,8 @@ jobs:
       SEC_UNIVERSE: ${{ github.event_name == 'push' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # start from the newest data, not the commit that triggered a queued run
       - name: Catch-up check
         id: gate
         run: |
@@ -83,6 +86,11 @@ jobs:
         run: python f13_engine.py
         timeout-minutes: 40
         continue-on-error: true
+      - name: Analytics (key metrics, accounting checks, moat, capital cycle, peers)
+        if: steps.gate.outputs.run == '1'
+        run: python _models/analytics_engine.py
+        timeout-minutes: 10
+        continue-on-error: true
       - name: Keep only the newest 13F zips in the cache
         if: steps.gate.outputs.run == '1'
         run: ls -t cache13f/*.zip 2>/dev/null | tail -n +4 | xargs -r rm -f
@@ -101,7 +109,7 @@ jobs:
           git diff --staged --quiet && exit 0
           git commit -m "SEC data $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3 4 5; do
-            git pull --rebase --autostash && git push && exit 0
+            git pull --rebase -X theirs --autostash && git push && exit 0
             sleep $((i*15))
           done
           exit 1

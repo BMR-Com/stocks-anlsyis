@@ -10,7 +10,7 @@ const FIN = (() => {
   const D = {}; const charts = {};
   let SUM = null, UNI = null, sym = null, view = "screen", freq = "q", yoy = false, rowSel = {}, uf = "all", usort = { k: "mcap", dir: -1 }, built = false;
   let flt = { form: "all", q: "", year: "all", show: 200 };
-  const VIEWS = [["overview", "Overview"], ["is", "Income statement"], ["bs", "Balance sheet"], ["cf", "Cash flow"], ["stats", "Valuation"],
+  const VIEWS = [["overview", "Overview"], ["an", "Analytics"], ["is", "Income statement"], ["bs", "Balance sheet"], ["cf", "Cash flow"], ["stats", "Valuation"],
     ["flow", "Income flow"], ["filings", "Filings"], ["short", "Short interest"], ["own", "13F holders"], ["earn", "Earnings"]];
   const COL = { blue: "#5AA9E6", green: "#34C289", red: "#E06A50", gold: "#D2A93F", violet: "#8C7BE0", teal: "#2FA36B", grey: "#8A9A92", grid: "rgba(255,255,255,.05)", tick: "#5F7169" };
 
@@ -31,9 +31,9 @@ const FIN = (() => {
   async function J(p) { try { return await BMR.json(p); } catch (e) { return null; } }
   async function loadCo(t) {
     if (D[t]) return D[t];
-    const [fin, fil, yf, sh, own] = await Promise.all([J(`data/sec/fin/${t}.json`), J(`data/sec/filings/${t}.json`), J(`data/sec/yf/${t}.json`),
-      J(`data/sec/short/${t}.json`), J(`data/sec/13f/${t}.json`)]);
-    D[t] = { fin, fil, yf, sh, own };
+    const [fin, fil, yf, sh, own, an] = await Promise.all([J(`data/sec/fin/${t}.json`), J(`data/sec/filings/${t}.json`), J(`data/sec/yf/${t}.json`),
+      J(`data/sec/short/${t}.json`), J(`data/sec/13f/${t}.json`), J(`data/sec/an/${t}.json`)]);
+    D[t] = { fin, fil, yf, sh, own, an };
     return D[t];
   }
 
@@ -92,7 +92,7 @@ const FIN = (() => {
     if (built) return; built = true;
     $("tab-fin").innerHTML = `
       <div class="ctrls">
-        <button class="chip" id="fnAll">All companies</button>
+        <button class="chip" id="fnAll">All companies</button><button class="chip" id="fnSec">Sectors</button>
         <input id="fnSearch" class="pc-in" list="fnList" placeholder="Company or ticker, e.g. NVDA">
         <datalist id="fnList"></datalist>
         <span class="srcbadge" id="fnCap" style="margin-left:auto"></span>
@@ -109,6 +109,7 @@ const FIN = (() => {
         </div>
       </div>`;
     $("fnAll").onclick = () => go(null, "screen");
+    $("fnSec").onclick = () => go(null, "sectors");
     $("fnSearch").onchange = e => { const v = e.target.value.trim().toUpperCase().split(/\s|·/)[0]; if (v) go(v, view === "screen" ? "overview" : view); e.target.value = ""; };
     $("fnClose").onclick = () => $("fnModal").style.display = "none";
     $("fnModal").onclick = e => { if (e.target.id === "fnModal") $("fnModal").style.display = "none"; };
@@ -122,13 +123,13 @@ const FIN = (() => {
   const note = s => $("fnCardNote").textContent = s;
 
   function setHash() {
-    const h = "#fin" + (sym ? "/" + sym + (view !== "overview" ? "/" + view : "") : (view === "screen" ? "" : ""));
+    const h = "#fin" + (sym ? "/" + sym + (view !== "overview" ? "/" + view : "") : (view === "sectors" ? "/sectors" : ""));
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   async function go(t, v) {
     if (t) { sym = t.toUpperCase(); }
     view = v || view;
-    if (!t && v === "screen") sym = null;
+    if (!t && (v === "screen" || v === "sectors")) sym = null;
     setHash();
     await render();
     window.scrollTo(0, 0);
@@ -145,12 +146,14 @@ const FIN = (() => {
       $("fnList").innerHTML = rows.map(r => `<option value="${esc(r.t)}">${esc(r.n || "")}</option>`).join("");
       $("fnCap").textContent = SUM ? `${rows.length} companies · data as of ${String(SUM.updated || "").slice(0, 10)}` : "Data is building in GitHub Actions";
       const hm = location.hash.slice(1).split("/");
-      if (hm[0] === "fin" && hm[1]) { sym = decodeURIComponent(hm[1]).toUpperCase(); view = hm[2] || "overview"; }
+      if (hm[0] === "fin" && hm[1] === "sectors") { sym = null; view = "sectors"; }
+      else if (hm[0] === "fin" && hm[1]) { sym = decodeURIComponent(hm[1]).toUpperCase(); view = hm[2] || "overview"; }
     }
     await render();
   }
 
   async function render() {
+    if (view === "sectors") { sym = null; $("fnHead").innerHTML = ""; $("fnViews").style.display = "none"; return sectorsView(); }
     if (!sym || view === "screen") { view = "screen"; $("fnHead").innerHTML = ""; $("fnViews").style.display = "none"; return screener(); }
     const d = await loadCo(sym);
     header(d);
@@ -169,6 +172,7 @@ const FIN = (() => {
       else if (view === "short") shortView(d);
       else if (view === "own") ownView(d);
       else if (view === "earn") earnView(d);
+      else if (view === "an") analyticsView(d);
     } catch (e) { console.error(e); body.innerHTML = `<div class="panel"><p class="cap">Could not draw this view: ${esc(e.message)}</p></div>`; }
   }
 
@@ -289,6 +293,7 @@ const FIN = (() => {
   /* ---------- Chart.js helpers */
   function bar(id, labels, sets, opt = {}) {
     const el = $(id); if (!el) return;
+    if (charts[id]) { try { charts[id].destroy(); } catch (e) { } }
     charts[id] = new Chart(el, {
       type: "bar", data: { labels, datasets: sets },
       options: Object.assign({
@@ -529,7 +534,7 @@ const FIN = (() => {
       <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:66vh"><table><thead><tr><th>Filed</th><th>Form</th><th style="text-align:left">Description</th><th>Period</th><th>Size</th><th>Links</th><th></th></tr></thead>
       <tbody>${list.slice(0, flt.show).map((r, i) => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td>
         <td style="text-align:left;white-space:normal;min-width:280px">${esc(r[2] || "")}${r[3] ? `<div class="flat" style="font-size:10.5px">${esc(itemTxt(r[3]))}</div>` : ""}</td>
-        <td class="flat">${esc(r[6] || "")}</td><td class="flat">${r[7] ? (r[7] / 1e6).toFixed(1) + " MB" : ""}</td>
+        <td class="flat">${esc(r[6] || "")}</td><td class="flat">${r[7] ? (r[7] >= 1e6 ? (r[7] / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(r[7] / 1e3)) + " KB") : ""}</td>
         <td><a style="color:var(--blue)" target="_blank" rel="noopener" href="${url(r)}">Document ↗</a> · <a style="color:var(--blue)" target="_blank" rel="noopener" href="${idx(r)}">All files ↗</a></td>
         <td><span class="chip" data-share="${i}" style="padding:2px 8px">Share</span></td></tr>`).join("")}</tbody></table></div></div>
       ${list.length > flt.show ? `<div class="ctrls"><button class="chip" id="fnMore">Show ${Math.min(200, list.length - flt.show)} more</button></div>` : ""}
@@ -615,6 +620,156 @@ const FIN = (() => {
       <tbody>${E.slice().reverse().map(r => `<tr><td>${r.d}</td><td>${r.est != null ? num(r.est) : "—"}</td><td>${r.act != null ? num(r.act) : "—"}</td><td class="${cls(r.sur)}">${r.sur != null ? (r.sur > 0 ? "+" : "") + num(r.sur, 1) + "%" : ""}</td></tr>`).join("")}</tbody></table></div>
       <p class="note">Estimates and reported (adjusted) EPS from Yahoo Finance; GAAP EPS from the filings is on the Income statement.</p>`;
     bar("fnE1", past.map(r => r.d), [ds("Estimate", past.map(r => r.est), "rgba(138,154,146,.6)", { fmt: v => num(v) }), ds("Reported", past.map(r => r.act), past.map(r => r.est != null && r.act < r.est ? COL.red : COL.green), { fmt: v => num(v) })], { yfmt: v => num(v, 2) });
+  }
+
+
+  /* ---------- analytics (data/sec/an/<T>.json, built by the analytics job) */
+  const fk = (kind, v, c) => v == null || !Number.isFinite(v) ? "—" : kind === "pct" ? pct(v) : kind === "days" ? Math.round(v) + "d" : num(v, kind === "x" ? 2 : 2) + (kind === "x" ? "x" : "");
+  const SEVC = { high: COL.red, med: COL.gold, low: COL.grey };
+  const TONE = { red: COL.red, amber: COL.gold, green: COL.green };
+  const LOWER_BETTER = new Set(["dio", "dso", "sbci", "ndebitda", "capexi", "dil", "gwta", "capexda"]);
+  function spark(vals, w = 120, h = 28, color = COL.blue) {
+    const v = (vals || []).map(x => x == null || !Number.isFinite(x) ? null : x), ok = v.filter(x => x != null);
+    if (ok.length < 2) return "";
+    const mn = Math.min(...ok), mx = Math.max(...ok), r = (mx - mn) || 1, step = w / (v.length - 1);
+    let d = "", pen = false;
+    v.forEach((x, i) => { if (x == null) { pen = false; return; } const X = (i * step).toFixed(1), Y = (h - 3 - (x - mn) / r * (h - 6)).toFixed(1); d += (pen ? "L" : "M") + X + "," + Y; pen = true; });
+    const li = v.length - 1 - [...v].reverse().findIndex(x => x != null);
+    return `<svg width="${w}" height="${h}" style="vertical-align:middle"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.6"/><circle cx="${(li * step).toFixed(1)}" cy="${(h - 3 - (v[li] - mn) / r * (h - 6)).toFixed(1)}" r="2.4" fill="${color}"/></svg>`;
+  }
+  function arrow(k, now, then) {
+    if (now == null || then == null) return "";
+    const up = now > then, good = LOWER_BETTER.has(k) ? !up : up, same = Math.abs(now - then) < Math.abs(then || 1) * 0.02;
+    return same ? `<span class="flat">→</span>` : `<span style="color:${good ? COL.green : COL.red}">${up ? "▲" : "▼"}</span>`;
+  }
+  const badge = (txt, color) => `<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:${color}22;color:${color};border:1px solid ${color}55">${esc(txt)}</span>`;
+
+  function analyticsView(d) {
+    const a = d.an;
+    if (!a) { $("fnBody").innerHTML = `<div class="panel"><p class="cap">Analytics for ${esc(sym)} are built after its SEC financials load.</p></div>`; return; }
+    const cur = a.cur || "USD", m = a.moat || {}, cy = a.cycle || {}, g = a.mgmt || {}, F = a.flags || [];
+    const nHigh = F.filter(f => f.sev === "high").length, nMed = F.filter(f => f.sev === "med").length;
+    const tiles = [
+      ["Sector group", esc(a.grpLabel)],
+      ["Moat", m.score != null ? `${Math.round(m.score)}/100 ${m.trend ? badge(m.trend, m.trend === "widening" ? COL.green : m.trend === "narrowing" ? COL.red : COL.grey) : ""}` : "—"],
+      ["Capital cycle", cy.phase ? badge(cy.phase.split(":")[0], TONE[cy.tone] || COL.grey) : "—"],
+      ["Red flags", `${nHigh ? badge(nHigh + " high", COL.red) : ""} ${nMed ? badge(nMed + " medium", COL.gold) : ""}${!nHigh && !nMed ? badge("none major", COL.green) : ""}`],
+      ["Piotroski F", a.piotroski ? `${a.piotroski.score} of ${a.piotroski.of}` : "—"],
+      ["Beneish M", a.beneish ? num(a.beneish.m, 2) : "—"],
+      ["Altman Z", a.altman ? num(a.altman.z, 2) : "—"],
+      ["Incremental ROIC (5y)", g.incremental_roic_5y != null ? pct(g.incremental_roic_5y) : "—"]];
+    const K = a.kpis || [], med = a.sectorMed || {};
+    const kRows = K.map(k => `<tr><td>${esc(k.l)}</td><td><b>${fk(k.kind, k.v)}</b> <span class="flat" style="font-size:10px">${esc(k.asof)}${k.src === "ttm" ? " TTM" : ""}</span></td>
+      <td>${fk(k.kind, k.y1)} ${arrow(k.k, k.v, k.y1)}</td><td>${fk(k.kind, k.y3)} ${arrow(k.k, k.v, k.y3)}</td><td>${spark(k.spark)}</td>
+      <td>${k.pctl10y != null ? Math.round(k.pctl10y * 100) + "th" : "—"}</td><td class="flat">${med[k.k] != null ? fk(k.kind, med[k.k]) : "—"}</td>
+      <td><span class="chip" data-kc="${esc(k.k)}" style="padding:2px 8px">Share</span></td></tr>`).join("");
+    const flagRows = F.length ? F.map(f => `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-soft)"><span style="width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;background:${SEVC[f.sev]}"></span>
+      <div><div style="font-size:12.5px">${esc(f.msg)}</div><div class="flat" style="font-size:10.5px">${esc(f.area)} · ${f.sev === "high" ? "high" : f.sev === "med" ? "medium" : "low"}</div></div></div>`).join("")
+      : `<p class="cap">No accounting or filing warnings on the latest annual data.</p>`;
+    const pio = a.piotroski ? Object.entries(a.piotroski.tests).map(([k, v]) => `<span style="margin-right:10px;font-size:11.5px;white-space:nowrap">${v == null ? '<span class="flat">–</span>' : v ? `<span class="pos">✓</span>` : `<span class="neg">✗</span>`} ${esc(k)}</span>`).join("") : "";
+    const ben = a.beneish ? Object.entries(a.beneish.parts).map(([k, v]) => `<span style="margin-right:10px;font-size:11.5px">${k} ${v == null ? "—" : num(v, 2)}</span>`).join("") : "";
+    const I = a.inflections || [];
+    const iRows = I.length ? I.map(x => `<tr><td>${esc(x.q)}</td><td class="flat">${esc(x.area)}</td><td style="text-align:left;white-space:normal">${x.dir === "up" ? '<span class="pos">▲</span>' : x.dir === "down" ? '<span class="neg">▼</span>' : '<span style="color:var(--gold)">●</span>'} ${esc(x.msg)}</td></tr>`).join("")
+      : `<tr><td class="flat" style="padding:14px">No turns in the last 12 quarters.</td></tr>`;
+    const P = a.porter || {}, FO = a.forces || {};
+    const fNames = [["rivalry", "Rivalry"], ["entry", "Threat of new entrants"], ["suppliers", "Supplier power"], ["buyers", "Buyer power"], ["substitutes", "Substitutes"]];
+    const fRows = fNames.map(([k, l]) => { const x = FO[k] || {}; const isPct = ["suppliers", "rivalry", "entry", "substitutes"].includes(k);
+      return `<tr><td style="vertical-align:top"><b>${l}</b></td><td style="text-align:left;white-space:normal;font-family:var(--ui);font-size:11.5px">${esc(P[k] || "")}</td>
+      <td style="text-align:left;white-space:normal;font-family:var(--ui);font-size:11.5px">${x.v != null ? `${isPct ? pct(x.v) : Math.round(x.v) + "d"}${x.chg != null ? ` (${isPct ? (x.chg >= 0 ? "+" : "") + (x.chg * 100).toFixed(1) + " pts" : (x.chg >= 0 ? "+" : "") + Math.round(x.chg) + "d"})` : ""}<div class="flat" style="font-size:10.5px">${esc(x.proxy || "")}${x.read ? ": " + esc(x.read) : ""}</div>` : '<span class="flat">—</span>'}</td></tr>`; }).join("");
+    const mg = [["Incremental ROIC, 5 years", g.incremental_roic_5y != null ? pct(g.incremental_roic_5y) : "—", "Extra operating profit after tax per dollar of extra capital"],
+      ["Invested capital added, 5 years", big(g.invested_capital_change_5y, cur), ""],
+      ["Buybacks, 5 years", big(g.buybacks_5y, cur), ""],
+      ["Share count change, 5 years", g.share_change_5y != null ? sgnPct(g.share_change_5y) : "—", "Split-adjusted"],
+      ["Average buyback price (implied)", g.implied_buyback_price ? "$" + num(g.implied_buyback_price) : "—", g.buyback_value_vs_now != null ? `Shares bought back are worth ${sgnPct(g.buyback_value_vs_now)} vs that price today` : ""],
+      ["Stock pay vs buybacks, 5 years", g.sbc_offset_share != null ? pct(g.sbc_offset_share) : "—", "Share of buyback spend that only offset stock pay"],
+      ["Earnings beat rate", g.beat_rate != null ? `${Math.round(g.beat_rate * 100)}% of ${g.beats_n}` : "—", g.median_surprise_pct != null ? `Median surprise ${num(g.median_surprise_pct, 1)}%` : ""],
+      ["Acquisitions, 5 years", big(g.acquisitions_5y, cur), g.goodwill_impairments_5y ? `Goodwill written off ${big(g.goodwill_impairments_5y, cur)}` : "No goodwill write-offs"],
+      ["Officer / director change filings, 2 years", g.officer_changes_2y != null ? String(g.officer_changes_2y) : "—", "8-K item 5.02"]];
+    const peers = (a.peers || []);
+    $("fnBody").innerHTML = `
+      <div class="fgrid" style="grid-template-columns:repeat(8,1fr);margin-bottom:12px">${tiles.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:13px">${v}</div></div>`).join("")}</div>
+      <div class="panel" style="padding:0;overflow:hidden"><h2 style="padding:12px 14px 0">Key metrics for ${esc(a.grpLabel.toLowerCase())}</h2>
+        <p class="cap" style="padding:0 14px">Trailing twelve months where quarterly filings allow, otherwise the latest fiscal year. Arrows are green when the move is good for the business.</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>Latest</th><th>1 year ago</th><th>3 years ago</th><th>Last 12 periods</th><th>10-year percentile</th><th>Sector median</th><th></th></tr></thead><tbody>${kRows}</tbody></table></div></div>
+      <div class="two">
+        <div class="panel"><h2>Accounting and filing checks</h2>${flagRows}
+          ${a.piotroski ? `<div class="sechead">Piotroski F-score ${a.piotroski.score} of ${a.piotroski.of} · ${esc(a.piotroski.fy)}</div><div>${pio}</div>` : ""}
+          ${a.beneish ? `<div class="sechead">Beneish M-score ${num(a.beneish.m, 2)} · ${esc(a.beneish.fy)} (above −1.78 is a warning)</div><div class="flat">${ben}</div>` : ""}
+          ${a.altman ? `<div class="sechead">Altman Z ${num(a.altman.z, 2)} · ${esc(a.altman.fy)}</div><p class="cap">Below 1.81 distress, above 2.99 safe${a.altman.market_value ? "" : "; book equity used in place of market value"}.</p>` : ""}</div>
+        <div class="panel" style="padding:0;overflow:hidden"><h2 style="padding:12px 14px 0">Inflections from the 10-Q and 10-K data</h2><p class="cap" style="padding:0 14px">Turns in growth, margins, cash flow, investment and capital return over the last 12 quarters, newest first.</p>
+          <div style="max-height:420px;overflow:auto"><table><tbody>${iRows}</tbody></table></div></div>
+      </div>
+      <div class="two">
+        <div class="panel"><h2>Moat ${m.trend ? badge(m.trend, m.trend === "widening" ? COL.green : m.trend === "narrowing" ? COL.red : COL.grey) : ""}</h2>
+          <p class="cap">Return on capital, its stability, gross margin and share of sector revenue, latest 3 years against the 3 before.</p>
+          <div class="fgrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">
+            ${[["Score now", m.score != null ? Math.round(m.score) : "—"], ["3 years ago", m.score_3y_ago != null ? Math.round(m.score_3y_ago) : "—"],
+              [a.grp === "financials" ? "ROE (3y avg)" : "ROIC (3y avg)", pct(m.roic_avg3)], ["Prior 3 years", pct(m.roic_avg_prior3)], ["Gross margin (3y)", pct(m.gm_avg3)], ["Prior 3 years", pct(m.gm_avg_prior3)],
+              ["Sector revenue share", pct(m.share_now)], ["3 years ago", pct(m.share_3y_ago)]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:13px">${v}</div></div>`).join("")}</div>
+          <div class="chartbox"><canvas id="fnM1"></canvas></div></div>
+        <div class="panel"><h2>Capital cycle ${cy.phase ? badge(cy.phase.split(":")[0], TONE[cy.tone] || COL.grey) : ""}</h2>
+          <p class="cap">${esc(cy.phase || "Not enough history.")} Supply follows capital: heavy spending when returns are high tends to bring returns down later.</p>
+          <div class="fgrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">
+            ${[["Capex / revenue", pct(cy.capexi)], ["Own 10y median", pct(cy.capexi_median)], ["Capex / D&A", cy.capexda != null ? num(cy.capexda, 1) + "x" : "—"], ["Asset growth (3y/yr)", pct(cy.asset_growth_3y)],
+              ["Capex growth (3y/yr)", pct(cy.capex_growth_3y)], ["ROIC now", pct(cy.roic_now)], ["ROIC 3y ago", pct(cy.roic_3y_ago)], ["Fiscal year", esc(cy.fy || "—")]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:13px">${v}</div></div>`).join("")}</div>
+          <div class="chartbox"><canvas id="fnM2"></canvas></div></div>
+      </div>
+      <div class="panel" style="padding:0;overflow:hidden"><h2 style="padding:12px 14px 0">Porter's five forces</h2><p class="cap" style="padding:0 14px">Industry read for ${esc(a.grpLabel.toLowerCase())}, beside what ${esc(sym)}'s own numbers show.</p>
+        <table><thead><tr><th style="text-align:left">Force</th><th style="text-align:left">Industry</th><th style="text-align:left">${esc(sym)}'s numbers</th></tr></thead><tbody>${fRows}</tbody></table></div>
+      <div class="panel" style="padding:0;overflow:hidden"><h2 style="padding:12px 14px 0">Management and capital allocation record</h2>
+        <table><tbody>${mg.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td class="flat" style="text-align:left;white-space:normal">${esc(r[2])}</td></tr>`).join("")}</tbody></table>
+        <p class="note" style="padding:0 14px 10px">Guidance accuracy needs the numbers in each earnings release and is not tracked yet.</p></div>
+      <div class="panel" style="padding:0;overflow:hidden"><h2 style="padding:12px 14px 0">How ${esc(sym)} compares with ${esc(a.grpLabel.toLowerCase())} peers</h2>
+        <div style="overflow:auto;max-height:60vh"><table id="fnPeer"><thead><tr><th>Ticker</th><th>Mkt cap</th><th>Rev growth</th><th>Gross m.</th><th>Op. m.</th><th>ROIC</th><th>FCF m.</th><th>Fwd P/E</th><th>Moat</th><th>Cycle</th><th>Flags</th><th>F-score</th></tr></thead>
+        <tbody>${peers.map(r => `<tr data-t="${esc(r.t)}" style="cursor:pointer;${r.t === sym ? "background:#15201A" : ""}"><td><b>${esc(r.t)}</b></td><td>${big(r.mcap, "USD")}</td><td class="${cls(r.revg)}">${pct(r.revg)}</td><td>${pct(r.gm)}</td><td>${pct(r.om)}</td><td>${pct(r.roic)}</td><td>${pct(r.fcfm)}</td>
+          <td>${r.fpe && r.fpe > 0 ? num(r.fpe, 1) : "—"}</td><td>${r.moat != null ? Math.round(r.moat) : "—"} ${r.moatTrend === "widening" ? '<span class="pos">▲</span>' : r.moatTrend === "narrowing" ? '<span class="neg">▼</span>' : ""}</td>
+          <td>${r.cycle ? `<span style="color:${TONE[r.cycle]}">●</span>` : ""}</td><td>${r.flagsHigh ? `<span class="neg">${r.flagsHigh}</span>` : ""}${r.flagsMed ? ` <span style="color:var(--gold)">${r.flagsMed}</span>` : ""}${!r.flagsHigh && !r.flagsMed ? '<span class="flat">0</span>' : ""}</td><td>${r.fscore ?? "—"}</td></tr>`).join("")}</tbody></table></div></div>
+      <p class="note">Built from the SEC filings each evening. Variables used: revenue, cost of revenue, gross profit, R&amp;D, SG&amp;A, operating income, pretax income, tax, net income, D&amp;A, stock pay, operating cash flow, capex, acquisitions, buybacks, dividends, debt issued and repaid, cash, short-term investments, receivables, inventory, current assets and liabilities, PP&amp;E, goodwill and impairments, total assets and liabilities, retained earnings, equity, deferred revenue, diluted and outstanding shares, filing types and 8-K items, Yahoo market cap and earnings estimates.</p>`;
+    $("fnBody").querySelectorAll("[data-kc]").forEach(b => b.onclick = () => {
+      const k = K.find(x => x.k === b.dataset.kc), i2 = (d.yf && d.yf.info) || {};
+      card({ title: `${i2.longName || a.n || sym} (${sym})`, sub: a.grpLabel + " · key metric", metric: k.l, value: fk(k.kind, k.v), period: `${k.asof}${k.src === "ttm" ? " trailing 12 months" : ""}`,
+        change: k.y1 != null ? `${fk(k.kind, k.y1)} a year earlier` + (k.y3 != null ? ` · ${fk(k.kind, k.y3)} three years earlier` : "") : "", changeUp: null,
+        spark: (k.spark || []).map((v, j) => ({ v, l: (k.sparkL || [])[j] })), source: "Source: SEC filings", link: linkFor("an") });
+    });
+    $("fnPeer").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => go(tr.dataset.t, "an"));
+    const AN = a.annual || {};
+    bar("fnM1", AN.labels || [], [ds(a.grp === "financials" ? "ROE" : "ROIC", AN.roic || [], COL.green, { type: "line" }), ds("Gross margin", AN.gm || [], COL.blue, { type: "line" }), ds("Operating margin", AN.om || [], COL.gold, { type: "line" })], { yfmt: v => (v * 100).toFixed(0) + "%" });
+    bar("fnM2", AN.labels || [], [ds("Capex / revenue", AN.capexi || [], "rgba(90,169,230,.7)"), ds(a.grp === "financials" ? "ROE" : "ROIC", AN.roic || [], COL.green, { type: "line", yAxisID: "y2" })], { yfmt: v => (v * 100).toFixed(0) + "%", y2: v => (v * 100).toFixed(0) + "%" });
+  }
+
+  /* ---------- sectors page */
+  let SECT = null, secOpen = null;
+  async function sectorsView() {
+    if (!SECT) SECT = await J("data/sec/an/sectors.json");
+    if (!SECT) { $("fnBody").innerHTML = `<div class="panel"><p class="cap">Sector analytics are built after the SEC financials load.</p></div>`; return; }
+    const G = SECT.groups || [];
+    if (!secOpen) secOpen = G[0] && G[0].g;
+    const s = G.find(x => x.g === secOpen) || G[0];
+    const tone = p => !p ? COL.grey : /^Late/.test(p) ? COL.red : /^Capital discipline|returns rising/.test(p) ? COL.green : COL.gold;
+    const cards = G.map(x => `<div class="stat" data-sg="${x.g}" style="cursor:pointer;${x.g === s.g ? "border-color:var(--brand)" : ""}"><div class="k">${esc(x.label)} · ${x.n}</div>
+      <div style="margin:6px 0">${x.phase ? badge(x.phase.split(":")[0], tone(x.phase)) : '<span class="flat">—</span>'}</div>
+      <div class="num" style="font-size:11px;color:var(--muted)">Growth ${pct(x.med.revg)} · Op. m. ${pct(x.med.om)} · ROIC ${pct(x.med.roic)}</div></div>`).join("");
+    const P = s.porter || {};
+    $("fnBody").innerHTML = `
+      <div class="fgrid" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">${cards}</div>
+      <div class="panel"><h2>${esc(s.label)} ${s.phase ? badge(s.phase, tone(s.phase)) : ""}</h2>
+        <p class="cap">Medians across ${s.n} companies: revenue growth ${pct(s.med.revg)}, gross margin ${pct(s.med.gm)}, operating margin ${pct(s.med.om)}, ROIC ${pct(s.med.roic)}, FCF margin ${pct(s.med.fcfm)}. Key metrics tracked: ${esc((s.kpis || []).join(", ").toLowerCase())}.</p>
+        <div class="two"><div><div class="sechead">Capital cycle: sector capex / revenue and ROIC</div><div class="chartbox lg"><canvas id="fnS9"></canvas></div></div>
+        <div><div class="sechead">Five forces</div>${[["Rivalry", "rivalry"], ["New entrants", "entry"], ["Suppliers", "suppliers"], ["Buyers", "buyers"], ["Substitutes", "substitutes"]].map(([l, k]) => `<p class="cap" style="margin:0 0 7px"><b style="color:var(--txt)">${l}:</b> ${esc(P[k] || "")}</p>`).join("")}
+          <div class="sechead">Moats widening</div><p class="cap">${s.widening.length ? s.widening.map(esc).join(", ") : "None"}</p>
+          <div class="sechead">Moats narrowing</div><p class="cap">${s.narrowing.length ? s.narrowing.map(esc).join(", ") : "None"}</p>
+          <div class="sechead">Most accounting flags</div><p class="cap">${s.mostFlags.length ? s.mostFlags.map(esc).join(", ") : "None"}</p></div></div></div>
+      <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:70vh"><table id="fnSecT"><thead><tr><th>Ticker</th><th>Company</th><th>Mkt cap</th><th>Rev growth</th><th>Gross m.</th><th>Op. m.</th><th>ROIC</th><th>FCF m.</th><th>Fwd P/E</th><th>Moat</th><th>Cycle</th><th>Flags</th><th>F-score</th><th>M-score</th><th>Z</th></tr></thead>
+        <tbody>${s.members.map(r => `<tr data-t="${esc(r.t)}" style="cursor:pointer"><td><b>${esc(r.t)}</b>${r.ai ? ' <span class="tag2 c">AI</span>' : ""}</td><td style="text-align:left;max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(r.n || "")}</td>
+          <td>${big(r.mcap, "USD")}</td><td class="${cls(r.revg)}">${pct(r.revg)}</td><td>${pct(r.gm)}</td><td>${pct(r.om)}</td><td>${pct(r.roic)}</td><td>${pct(r.fcfm)}</td><td>${r.fpe && r.fpe > 0 ? num(r.fpe, 1) : "—"}</td>
+          <td>${r.moat != null ? Math.round(r.moat) : "—"} ${r.moatTrend === "widening" ? '<span class="pos">▲</span>' : r.moatTrend === "narrowing" ? '<span class="neg">▼</span>' : ""}</td>
+          <td>${r.cycle ? `<span style="color:${TONE[r.cycle]}">●</span>` : ""}</td><td>${r.flagsHigh ? `<span class="neg">${r.flagsHigh}</span>` : ""}${r.flagsMed ? ` <span style="color:var(--gold)">${r.flagsMed}</span>` : ""}${!r.flagsHigh && !r.flagsMed ? '<span class="flat">0</span>' : ""}</td>
+          <td>${r.fscore ?? "—"}</td><td class="${r.mscore != null && r.mscore > -1.78 ? "neg" : ""}">${r.mscore != null ? num(r.mscore, 2) : "—"}</td><td class="${r.z != null && r.z < 1.81 ? "neg" : ""}">${r.z != null ? num(r.z, 1) : "—"}</td></tr>`).join("")}</tbody></table></div></div>
+      <p class="note">Sector groups use Yahoo's industry tags, with power and AI-cloud names grouped by business. Moat ▲▼ is the direction over 3 years; cycle dot is green for capital discipline, amber for heavy investment, red for a late investment boom. Red numbers in flags are high-severity accounting or filing warnings, amber medium. Updated ${esc(String(SECT.updated || "").slice(0, 10))}.</p>`;
+    $("fnBody").querySelectorAll("[data-sg]").forEach(c => c.onclick = () => { secOpen = c.dataset.sg; sectorsView(); });
+    $("fnSecT").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => go(tr.dataset.t, "an"));
+    const H = s.cycle || [];
+    bar("fnS9", H.map(h => String(h.y)), [ds("Capex / revenue", H.map(h => h.capexi), "rgba(90,169,230,.7)"), ds("ROIC", H.map(h => h.roic), COL.green, { type: "line", yAxisID: "y2" })], { yfmt: v => (v * 100).toFixed(0) + "%", y2: v => (v * 100).toFixed(0) + "%" });
   }
 
   return { show, go, covered };

@@ -310,7 +310,12 @@ METRICS = {
     "eq": ("Shareholders' equity", "inst", ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
            ["EquityAttributableToOwnersOfParent", "Equity"]),
     "so": ("Shares outstanding", "inst", ["CommonStockSharesOutstanding"], []),
+    "re": ("Retained earnings", "inst", ["RetainedEarningsAccumulatedDeficit"], ["RetainedEarnings"]),
+    "defrev": ("Deferred revenue", "inst", ["ContractWithCustomerLiabilityCurrent", "DeferredRevenueCurrent"], ["CurrentContractLiabilities"]),
+    "gwimp": ("Goodwill impairment", "flow", ["GoodwillImpairmentLoss"], ["ImpairmentLossRecognisedInProfitOrLossGoodwill"]),
+    "intpaid": ("Interest paid", "flow", ["InterestPaidNet", "InterestPaid"], ["InterestPaidClassifiedAsOperatingActivities"]),
 }
+FIN_VERSION = 2  # bump when METRICS change so every company's companyfacts is rebuilt once
 MAX_OF = {"rev"}  # take the largest candidate (total revenue) when concepts disagree
 
 
@@ -482,6 +487,9 @@ def build_fin(t, cf, fye):
             M["gp"] = [gp if gp is not None else (r - c if r is not None and c is not None else None) for gp, r, c in zip(g("gp"), g("rev"), g("cogs"))]
         M["sga"] = [s if s is not None else (a + b if a is not None and b is not None else None) for s, a, b in zip(g("sga"), g("sm"), g("ga"))]
         # per-share and weighted-share gaps in derived quarters (Q4): approximate from net income and the year's share count
+        if not annual and M.get("shd"):
+            amap = {ae: v for ae, v in zip(a_ends, A.get("shd") or []) if v}
+            M["shd"] = [v if v is not None else near(amap, e) for v, e in zip(M["shd"], ends)]
         if not annual:
             for i, e in enumerate(ends):
                 if M.get("epsd") is not None and M["epsd"][i] is None and g("ni")[i] is not None:
@@ -657,6 +665,12 @@ def yf_extras(tk, t):
     except Exception as e:
         out["earnings_error"] = str(e)[:160]
     try:
+        sp = tk.splits
+        if sp is not None and len(sp):
+            out["splits"] = [[d.strftime("%Y-%m-%d"), float(r)] for d, r in sp.items() if r and float(r) != 1.0]
+    except Exception:
+        pass
+    try:
         rec = tk.recommendations
         if rec is not None and not rec.empty:
             out["recs"] = json.loads(rec.head(4).to_json(orient="records"))
@@ -671,6 +685,42 @@ def yf_extras(tk, t):
             hist.append({"d": i["dateShortInterest"], "s": i["sharesShort"], "pf": i.get("shortPercentOfFloat"), "dtc": i.get("shortRatio")})
     out["si_hist"] = hist[-120:]
     return out
+
+
+def apply_splits(fin, splits):
+    """Put share counts and per-share figures on today's share basis. SEC values are as reported, and only the
+    latest filing's comparatives are restated, so each period is checked: a pre-split value that sits about one
+    split ratio away from the first post-split value is unadjusted and gets scaled."""
+    if not fin or not splits:
+        return fin
+    for freq in ("annual", "quarterly"):
+        B = fin.get(freq) or {}
+        P, M = B.get("p") or [], B.get("m") or {}
+        ends = [p["end"] for p in P]
+        base = M.get("shd") or M.get("so")
+        if not base:
+            continue
+        for d, f in sorted(splits):
+            if f <= 0 or abs(math.log(f)) < 0.2:
+                continue
+            after = next((base[i] for i, e in enumerate(ends) if e >= d and base[i]), None)
+            if not after:
+                continue
+            for i, e in enumerate(ends):
+                if e >= d:
+                    continue
+                ref = (M.get("shd") or [None] * len(ends))[i] or (M.get("so") or [None] * len(ends))[i]
+                if not ref:
+                    continue
+                if abs(math.log(ref * f / after)) < abs(math.log(ref / after)):
+                    for k in ("shd", "so"):
+                        if M.get(k) and M[k][i] is not None:
+                            M[k][i] = M[k][i] * f
+                    for k in ("eps", "epsd", "dps"):
+                        if M.get(k) and M[k][i] is not None:
+                            M[k][i] = M[k][i] / f
+    fin["split_adjusted"] = True
+    return fin
 
 
 # ---------------------------------------------------------------- filings
@@ -840,7 +890,7 @@ def main():
         st = comp_state.setdefault(t, {})
         fin = jload(OUT / "fin" / f"{t}.json")
         filings = (jload(OUT / "filings" / f"{t}.json", {}) or {}).get("f", [])
-        need_cf = FORCE_ALL or fin is None or fin.get("yahoo_only")
+        need_cf = FORCE_ALL or fin is None or fin.get("yahoo_only") or st.get("fin_v") != FIN_VERSION
         if sec_ok and cik:
             try:
                 r = sec_get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json")
@@ -863,6 +913,7 @@ def main():
                                 fin = nf
                                 st["cf_date"] = TODAY.isoformat()
                                 st["last_periodic"] = newest
+                                st["fin_v"] = FIN_VERSION
                                 n_cf += 1
                         else:
                             st["no_xbrl"] = True
@@ -888,6 +939,7 @@ def main():
             except Exception as e:
                 LOG["errors"].append(f"{t} yahoo: {str(e)[:160]}")
         if fin:
+            fin = apply_splits(fin, (yfx or {}).get("splits"))
             if fin.get("yahoo_only") or not fin.get("cur"):
                 fin["cur"] = ((yfx or {}).get("info") or {}).get("financialCurrency") or fin.get("cur") or "USD"
             fin["n"] = fin.get("n") or u.get("n")
