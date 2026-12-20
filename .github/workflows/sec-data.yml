@@ -1,0 +1,106 @@
+name: SEC filings, fundamentals, short interest and 13F
+
+# Main run each weekday evening after the close and the 4 PM earnings releases.
+# A morning catch-up run only does work if the evening run was missed or failed.
+on:
+  schedule:
+    - cron: "20 23 * * 1-5"
+    - cron: "30 13 * * *"
+  push:
+    branches: [main]
+    paths:
+      - sec_engine.py
+      - short_engine.py
+      - f13_engine.py
+      - .github/workflows/sec-data.yml
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-download every company's financials"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sec-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      SEC_FORCE: ${{ github.event.inputs.force || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Catch-up check
+        id: gate
+        run: |
+          RUN=1
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "30 13 * * *" ]; then
+            RUN=$(python3 - <<'PY'
+          import json, datetime as dt
+          try:
+              s = json.load(open("data/sec/_state.json"))["last_ok"]
+              age = (dt.datetime.utcnow() - dt.datetime.strptime(s, "%Y-%m-%dT%H:%MZ")).total_seconds() / 3600
+              print(1 if age > 20 else 0)
+          except Exception:
+              print(1)
+          PY
+          )
+          fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "run=$RUN"
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == '1'
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+        if: steps.gate.outputs.run == '1'
+      - name: Restore 13F zip cache
+        if: steps.gate.outputs.run == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: cache13f
+          key: f13-${{ github.run_id }}
+          restore-keys: f13-
+      - name: Fundamentals, filings and Yahoo extras
+        if: steps.gate.outputs.run == '1'
+        run: python sec_engine.py
+        timeout-minutes: 95
+        continue-on-error: true
+      - name: Short interest (FINRA)
+        if: steps.gate.outputs.run == '1'
+        run: python short_engine.py
+        timeout-minutes: 20
+        continue-on-error: true
+      - name: 13F institutional holders
+        if: steps.gate.outputs.run == '1'
+        run: python f13_engine.py
+        timeout-minutes: 40
+        continue-on-error: true
+      - name: Keep only the newest 13F zips in the cache
+        if: steps.gate.outputs.run == '1'
+        run: ls -t cache13f/*.zip 2>/dev/null | tail -n +4 | xargs -r rm -f
+      - name: Save 13F zip cache
+        if: steps.gate.outputs.run == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: cache13f
+          key: f13-${{ github.run_id }}
+      - name: Commit data
+        if: steps.gate.outputs.run == '1'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sec logs/sec
+          git diff --staged --quiet && exit 0
+          git commit -m "SEC data $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash && git push && exit 0
+            sleep $((i*15))
+          done
+          exit 1
