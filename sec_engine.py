@@ -923,6 +923,11 @@ def main():
                         rc = sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")
                         if rc is not None:
                             nf = build_fin(t, rc.json(), sub.get("fiscalYearEnd"))
+                            if nf and len((nf.get("annual") or {}).get("p") or []) < 2:
+                                LOG["errors"].append(f"{t} SEC: companyfacts gave under two fiscal years; using Yahoo statements")
+                                nf = None
+                                if fin is not None and not fin.get("yahoo_only") and len((fin.get("annual") or {}).get("p") or []) < 2:
+                                    fin = None
                             if nf:
                                 fin = nf
                                 st["cf_date"] = TODAY.isoformat()
