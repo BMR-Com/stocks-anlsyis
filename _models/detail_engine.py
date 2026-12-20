@@ -30,7 +30,7 @@ OUT = ROOT / "data" / "sec" / "detail"
 OUT.mkdir(parents=True, exist_ok=True)
 LOG_P = ROOT / "logs" / "sec" / "detail_engine.json"
 STATE_P = OUT / "_state.json"
-VERSION = 2
+VERSION = 3
 NOW = se.NOW
 ONLY = [t.strip().upper() for t in os.environ.get("DETAIL_ONLY", "").split(",") if t.strip()]
 BUDGET_S = float(os.environ.get("DETAIL_BUDGET_S", "2400"))
@@ -321,12 +321,12 @@ def top_sentences(sents, pats, need=None, n=4, bonus_names=False):
         if re.search(r"forward-looking|table of contents|incorporated by reference", s, re.I):
             continue
         scored.append((sc, s))
-    out, seen = [], set()
+    out, seen = [], []
     for sc, s in sorted(scored, key=lambda x: -x[0]):
-        key = re.sub(r"\W+", "", s.lower())[:80]
-        if key in seen:
+        key = re.sub(r"\W+", "", s.lower())
+        if any(key in k or k in key or key[-80:] == k[-80:] for k in seen):
             continue
-        seen.add(key)
+        seen.append(key)
         out.append(s)
         if len(out) >= n:
             break

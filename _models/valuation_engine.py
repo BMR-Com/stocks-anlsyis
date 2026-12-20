@@ -134,7 +134,7 @@ def erp_of(label, home):
     low = label.lower().strip()
     if "domicile" in low:
         return (country_erp(home) or M_ERP), None
-    if re.search(r"other|rest of|international|non-u\.?s|foreign|outside|all other|worldwide|overseas", low) and not re.search(r"asia|europe|americas", low):
+    if re.search(r"other|rest of|international|non[- ]?u\.?s|foreign|outside|all other|worldwide|overseas", low) and not re.search(r"asia|europe|americas", low):
         return global_erp(), "Rest of world"
     for pat, mix in REGION_RULES:
         if re.search(pat, low):
@@ -357,6 +357,19 @@ def partition(rows, total):
     return rows if s / total <= 1.12 else [r for r in rows if r["v"] <= total * 0.999][:0] or rows
 
 
+AXIS_NAME = {"Statement Geographical": "region", "Geographical Areas": "region", "Product Or Service": "product or service",
+             "Products and services": "product or service", "Statement Business Segments": "business segment", "Segments": "business segment"}
+
+
+def axis_name(a):
+    if not a:
+        return None
+    for k, v in AXIS_NAME.items():
+        if a.lower().startswith(k.lower()):
+            return v
+    return a.lower()
+
+
 def biz_block(det, fin_rev):
     """Pick the clearest 'how it makes money' split: product/service if it covers revenue, else segments."""
     out = {}
@@ -382,7 +395,7 @@ def biz_block(det, fin_rev):
             s = sum(r["v"] for r in rows)
             if tot and tot - s > 0.03 * tot:
                 rows.append({"n": "Other", "v": tot - s, "yoy": None, "om": None})
-            out[per] = {"kind": k, "axis": b.get("axis_label"), "end": b.get("end"), "rows": rows, "rev": tot, "seg": d.get("seg")}
+            out[per] = {"kind": k, "axis": axis_name(b.get("axis_label")), "end": b.get("end"), "rows": rows, "rev": tot, "seg": d.get("seg")}
     return out
 
 
@@ -403,7 +416,7 @@ def geo_block(det, home):
         out.append({"n": r["n"], "v": r["v"], "w": w, "yoy": (r["v"] / r["prev"] - 1) if r.get("prev") else None, "erp": e,
                     "crp": max(e - M_ERP, 0), "note": note})
     out.sort(key=lambda r: -r["v"])
-    return {"rows": out, "erp": werp, "end": g.get("end"), "axis": g.get("axis_label"), "coverage": tot / d["rev"] if d.get("rev") else g.get("coverage")}
+    return {"rows": out, "erp": werp, "end": g.get("end"), "axis": axis_name(g.get("axis_label")), "coverage": tot / d["rev"] if d.get("rev") else g.get("coverage")}
 
 
 def conc_block(det):
@@ -419,6 +432,9 @@ def conc_block(det):
             continue  # regional share of revenue, already shown under regions
         if "Segment" in ax:
             who = f"A customer ({who})"  # unnamed customer, tagged by the segment it buys from
+        elif re.search(r"customers\b|clients\b|channel|distributor|reseller", who, re.I) and "MajorCustomers" not in ax:
+            other.append({"who": who, "pct": r["pct"], "prev": r.get("prev"), "bench": r.get("bench"), "type": r.get("type")})
+            continue  # a group of customers or a sales channel, not one customer
         key = (who, r["pct"], bench)
         if key in seen:
             continue

@@ -128,7 +128,7 @@ def country_tables(content):
                     a = acc.setdefault(k, [0.0, 0.0])
                     a[0] += e * w
                     a[1] += w
-            regions = {k: v[0] / v[1] for k, v in acc.items() if v[1]}
+            regions = {k: v[0] / v[1] for k, v in acc.items() if v[1] and re.search(r"[A-Za-z]", k)}
             LOG["sheets"]["region_used"] = {"sheet": sname, "erp": erp, "gdp": gdp, "rows": len(regions), "names": list(regions)}
         elif rc and erp and not cc:
             for _, r in df.iterrows():
