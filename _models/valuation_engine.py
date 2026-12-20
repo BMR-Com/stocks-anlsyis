@@ -97,6 +97,8 @@ def pct_dec(v):
 INP = jload(SEC / "val" / "_inputs.json", {}) or {}
 RF = INP.get("rf") or 0.043
 M_ERP = pct_dec(INP.get("mature_erp")) or 0.0433
+CYCLICAL = {"Oil/Gas (Integrated)", "Oil/Gas (Production and Exploration)", "Oilfield Svcs/Equip.", "Metals & Mining", "Precious Metals",
+            "Steel", "Chemical (Basic)", "Coal & Related Energy", "Shipbuilding & Marine", "Paper/Forest Products"}
 COUNTRIES = {k: {kk: pct_dec(vv) for kk, vv in v.items()} for k, v in (INP.get("countries") or {}).items()}
 REGIONS = {k: pct_dec(v) for k, v in (INP.get("regions") or {}).items()}
 IND = INP.get("industries") or {}
@@ -513,6 +515,13 @@ def value_company(t, c, an, det, sector_pe):
     price = info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")
     mcap = info.get("marketCap")
     fin_cur, tr_cur = (c.fin.get("cur") or info.get("financialCurrency") or "USD"), (info.get("currency") or "USD")
+    ycur = info.get("financialCurrency")
+    if ycur and ycur != fin_cur:
+        # trust Yahoo's reporting currency when the filed revenue matches Yahoo's revenue in that currency
+        r_fin, _ = latest(c.a("rev"))
+        ratio = div(r_fin, info.get("totalRevenue"))
+        if ratio and 0.4 < ratio < 2.5:
+            fin_cur = ycur
     RA = ae.ratios(c, "a")
     RT = ae.ratios(c, "t")
     ind_name, ind, tm = industry(info, t)
@@ -547,9 +556,9 @@ def value_company(t, c, an, det, sector_pe):
     intexp = ttm_val(c, "intexp")
     cover = div(ebit0, intexp) if intexp and intexp > 0 else (99 if ebit0 and ebit0 > 0 else 0.5)
     rating, spread = rating_of(cover)
-    kd = RF + spread
+    kd = RF + spread + max(0.0, (erp_home or M_ERP) - M_ERP)  # lenders also charge for the home country's risk
     beta_u = ind.get("beta_u") or ind.get("beta_u_raw") or 1.0
-    beta_l = beta_u * (1 + (1 - taxm) * de)
+    beta_l = max(0.5, beta_u * (1 + (1 - taxm) * de))  # floor: no listed equity is that close to risk-free
     ke = RF + beta_l * erp
     wd = de / (1 + de)
     wacc0 = (1 - wd) * ke + wd * kd * (1 - taxm)
@@ -627,7 +636,8 @@ def value_company(t, c, an, det, sector_pe):
             rep["val"] = {"status": "n/m", "why": "Too little reported history for a cash-flow valuation: fewer than three fiscal years, or the latest quarters are missing"}
             return rep
         m0 = div(ebit0, rev0)
-        om_hist = [x for x in (RA.get("om") or [])[-3:] if x is not None]
+        cyclical = ind_name in CYCLICAL
+        om_hist = [x for x in (RA.get("om") or [])[-(10 if cyclical else 3):] if x is not None]  # commodity firms: whole-cycle margin
         own3 = avg(*om_hist) if om_hist else m0
         ind_m = pct_dec(ind.get("margin")) or pct_dec(tm.get("margin")) or 0.12
         if own3 is None or own3 <= 0:
@@ -635,7 +645,10 @@ def value_company(t, c, an, det, sector_pe):
         elif own3 >= ind_m:
             mt = own3 if moat >= 50 else 0.5 * own3 + 0.5 * ind_m  # a moat lets a firm keep above-industry margins
         else:
-            mt = own3 + 0.5 * (ind_m - own3)
+            # close half the gap to the industry, but not past the company's own best margin of the last 10 years:
+            # a firm that has never earned the industry margin (assemblers, distributors) is not assumed to start now
+            best10 = max([x for x in (RA.get("om") or [])[-10:] if x is not None] or [own3])
+            mt = min(own3 + 0.5 * (ind_m - own3), max(own3, best10))
         mt = clamp(mt, -0.1, 0.65)
         if m0 is None:
             m0 = mt
@@ -682,7 +695,7 @@ def value_company(t, c, an, det, sector_pe):
         grid = [[per_share(P, equity_bridge(P, project({**P, "g": growth_path(g1 * gm if g1 > 0 else g1, g_mid * gm if g_mid > 0 else g_mid)},
                                                        wacc_shift=ws)["value"])) for ws in wshift] for gm in mults]
         vblk.update({"method": "Free cash flow to the firm, 10 years plus stable growth", "status": "ok", "rev0": rev0, "m0": m0, "mt": mt,
-                     "own_margin3": own3, "ind_margin": ind_m, "g1": g1, "g_mid": g_mid, "g_path": P["g"], "s2c": s2c, "own_s2c": own_s2c, "ind_s2c": ind_s2c,
+                     "own_margin3": own3, "own_margin_yrs": 10 if cyclical else 3, "ind_margin": ind_m, "g1": g1, "g_mid": g_mid, "g_path": P["g"], "s2c": s2c, "own_s2c": own_s2c, "ind_s2c": ind_s2c,
                      "tax0": tax0, "roicT": roicT, "p_fail": p_fail, "fv": fv, "bull": bull, "bear": bear,
                      "implied": {"what": "5-year revenue growth", "v": implied, "base": base_cagr5},
                      "grid": {"rows": [f"{m:.0%} of base growth" for m in mults], "cols": [f"{w * 100:+.1f}%" for w in wshift], "rowsLabel": "Revenue growth",

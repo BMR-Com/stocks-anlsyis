@@ -230,7 +230,7 @@ const REPORT = (() => {
       ["Revenue growth, next year", H.pct(v.g1), v.cons_growth != null ? "Analyst consensus" : "Trailing 12-month growth (no consensus available)"],
       ["Revenue growth, years 2-5", `${H.pct(v.g_path[1])} → ${H.pct(v.g_path[4])}`, "Fades from year 1 toward a level the company's size can sustain"],
       ["Revenue growth after year 10", H.pct(v.gT), "Capped at the risk-free rate"],
-      ["Operating margin, now → target", `${H.pct(v.m0)} → ${H.pct(v.mt)}`, `Own 3-year average ${H.pct(v.own_margin3)} vs ${esc(v.industry)} ${H.pct(v.ind_margin)}; reached by year 5`],
+      ["Operating margin, now → target", `${H.pct(v.m0)} → ${H.pct(v.mt)}`, `Own ${v.own_margin_yrs || 3}-year average ${H.pct(v.own_margin3)} vs ${esc(v.industry)} ${H.pct(v.ind_margin)}; reached by year 5`],
       ["Sales per dollar of new capital", H.num(v.s2c, 2), `Company ${v.own_s2c ? H.num(v.own_s2c, 2) : "n/a"} · industry ${H.num(v.ind_s2c, 2)}: sets how much growth costs`],
       ["Tax rate, now → long run", `${H.pct(v.tax0)} → ${H.pct(v.taxm)}`, "Effective rate moves to the marginal rate"],
       ["Cost of capital, now → year 10", `${H.pct(v.wacc0)} → ${H.pct(v.waccT)}`, `Risk-free ${H.pct(v.rf, 2)} · beta ${H.num(v.beta_l, 2)} · equity risk premium ${H.pct(v.erp, 2)} · debt rated ${esc(v.rating)} (${H.pct(v.kd, 2)})`],

@@ -409,6 +409,7 @@ def build_fin(t, cf, fye):
     tax = G if gaap_n >= ifrs_n else I
     fye_month = int(fye[:2]) if fye and fye[:2].isdigit() and 1 <= int(fye[:2]) <= 12 else 12
     series, used, currency, derived_q = {}, {}, None, {}
+    unit_n = {}  # reporting currency = the unit most facts use (a few filers add USD convenience translations)
     for key, (label, kind, gaap, ifrs) in METRICS.items():
         cands = gaap if tax == G else ifrs
         per = []
@@ -427,12 +428,14 @@ def build_fin(t, cf, fye):
             continue
         # most recently reported concept first, then the rest fill older gaps
         per.sort(key=lambda p: max(list(p[1]) + list(p[2]) or [dt.date(1900, 1, 1)]), reverse=True)
-        if key == "rev" and currency is None:
-            currency = per[0][4]
+        if kind not in ("ps", "sh"):
+            for pp in per:
+                unit_n[pp[4]] = unit_n.get(pp[4], 0) + len(pp[1]) + len(pp[2])
         series[key] = per
         used[key] = f"{tax}:{per[0][0]}"
     if "rev" not in series and "ni" not in series:
         return None
+    currency = max(unit_n, key=unit_n.get) if unit_n else None
     # anchor periods: annual ends from net income / revenue / OCF; quarter ends likewise
     def anchor(idx):
         ends = []
