@@ -554,16 +554,17 @@ const FIN = (() => {
     const fl = i.floatShares;
     const tiles = [["Shares short", last ? big(last.s, null) : big(i.sharesShort, null)], ["Settlement date", last ? last.d : (i.dateShortInterest || "—")],
       ["Change vs prior", last && prev && prev.s ? sgnPct(last.s / prev.s - 1) : (i.sharesShort && i.sharesShortPriorMonth ? sgnPct(i.sharesShort / i.sharesShortPriorMonth - 1) : "—")],
-      ["Days to cover", last && last.dtc != null ? num(+last.dtc, 1) : (i.shortRatio ? num(i.shortRatio, 1) : "—")],
+      ["Days to cover", last && last.adv > 0 ? num(last.s / last.adv, 2) : (i.shortRatio ? num(i.shortRatio, 1) : "—")],
       ["Short % of float", last && fl ? pct(last.s / fl) : pct(i.shortPercentOfFloat)], ["Float", big(fl, null)]];
     const svr = sv.map(r => r[2] ? r[1] / r[2] : null), ma = svr.map((_, k) => { const w = svr.slice(Math.max(0, k - 19), k + 1).filter(v => v != null); return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null; });
-    const hist = si.length ? si : yh.map(h => ({ d: h.d, s: h.s, dtc: h.dtc }));
+    // FINRA rounds days to cover to whole days; work it out from shares short over average daily volume instead
+    const hist = si.length ? si.map(r => Object.assign({}, r, { dtc: r.adv > 0 && r.s != null ? r.s / r.adv : r.dtc })) : yh.map(h => ({ d: h.d, s: h.s, dtc: h.dtc }));
     $("fnBody").innerHTML = `
       <div class="fgrid" style="grid-template-columns:repeat(6,1fr);margin-bottom:12px">${tiles.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:15px">${esc(v)}</div></div>`).join("")}</div>
       <div class="two"><div class="panel"><h2>Short interest and days to cover</h2><p class="cap">${si.length ? "FINRA consolidated short interest, reported twice a month." : "Yahoo Finance snapshots; the FINRA history fills in after the next data run."}</p><div class="chartbox lg"><canvas id="fnS1"></canvas></div></div>
       <div class="panel"><h2>Daily short-sale volume ratio</h2><p class="cap">FINRA Reg SHO: short sales as a share of off-exchange (TRF) volume. Not short interest; most market makers' trades count as short.</p><div class="chartbox lg"><canvas id="fnS2"></canvas></div></div></div>
       <div class="panel" style="padding:0;overflow:hidden"><table><thead><tr><th>Settlement</th><th>Shares short</th><th>Change</th><th>Avg daily volume</th><th>Days to cover</th></tr></thead>
-      <tbody>${hist.slice().reverse().slice(0, 24).map((r, k, a) => { const p = a[k + 1]; return `<tr><td>${r.d}</td><td>${big(r.s, null)}</td><td class="${p && p.s ? cls(r.s / p.s - 1) : ""}">${p && p.s ? sgnPct(r.s / p.s - 1) : "—"}</td><td>${r.adv ? big(+r.adv, null) : "—"}</td><td>${r.dtc != null ? num(+r.dtc, 1) : "—"}</td></tr>`; }).join("")}</tbody></table></div>
+      <tbody>${hist.slice().reverse().slice(0, 24).map((r, k, a) => { const p = a[k + 1]; return `<tr><td>${r.d}</td><td>${big(r.s, null)}</td><td class="${p && p.s ? cls(r.s / p.s - 1) : ""}">${p && p.s ? sgnPct(r.s / p.s - 1) : "—"}</td><td>${r.adv ? big(+r.adv, null) : "—"}</td><td>${r.dtc != null ? num(+r.dtc, 2) : "—"}</td></tr>`; }).join("")}</tbody></table></div>
       <div class="ctrls"><button class="chip" id="fnSiShare">Share card</button></div>`;
     bar("fnS1", hist.map(r => r.d), [ds("Shares short", hist.map(r => r.s), COL.red), ds("Days to cover", hist.map(r => r.dtc != null ? +r.dtc : null), COL.gold, { type: "line", yAxisID: "y2", fmt: v => num(v, 1) })], { y2: v => num(v, 1) });
     bar("fnS2", sv.map(r => r[0]), [ds("Short volume ratio", svr, "rgba(224,106,80,.45)", { type: "line", borderWidth: 1 }), ds("20-day average", ma, COL.gold, { type: "line" })], { yfmt: v => (v * 100).toFixed(0) + "%" });
