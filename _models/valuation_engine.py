@@ -71,8 +71,13 @@ REGION_RULES = [  # (pattern, {Damodaran country or region: weight})
     (r"ireland", {"Ireland": 1}), (r"germany", {"Germany": 1}), (r"france", {"France": 1}), (r"netherlands", {"Netherlands": 1}),
     (r"switzerland", {"Switzerland": 1}), (r"italy", {"Italy": 1}), (r"spain", {"Spain": 1}), (r"sweden", {"Sweden": 1}),
     (r"denmark", {"Denmark": 1}), (r"malaysia", {"Malaysia": 1}), (r"vietnam", {"Vietnam": 1}), (r"saudi", {"Saudi Arabia": 1}),
-    (r"emea|europe,? middle east|europe and africa", {"@Western Europe": 0.7, "@Middle East": 0.15, "@Africa": 0.15}),
-    (r"europe", {"@Western Europe": 1}), (r"middle east", {"@Middle East": 1}), (r"africa", {"@Africa": 1}),
+    (r"emea|europe,? (the )?middle east|europe and africa", {"@Western Europe": 0.7, "@Middle East": 0.15, "@Africa": 0.15}),
+    (r"eucan", {"@Western Europe": 0.8, "Canada": 0.2}),
+    (r"western hemisphere|other americas|rest of americas|americas,? exclud|lacc|latin|caribbean", {"@Central and South America": 1}),
+    (r"commonwealth|\bcis\b|central europe|eastern europe|russia", {"@Eastern Europe & Russia": 1}),
+    (r"emerging|high-growth", {"@Asia": 0.5, "@Central and South America": 0.25, "@Eastern Europe & Russia": 0.25}),
+    (r"oceania|australasia|new zealand", {"@Australia & New Zealand": 1}),
+    (r"europe", {"@Western Europe": 1}), (r"middle east|mena\b", {"@Middle East": 1}), (r"africa", {"@Africa": 1}),
     (r"apac|asia|pacific|apj", {"@Asia": 1}),
 ]
 HOME_ALIAS = {"South Korea": "Korea", "Taiwan": "Taiwan", "Netherlands": "Netherlands", "United States": "United States"}
@@ -112,8 +117,10 @@ def country_erp(name):
 
 
 def region_erp(name):
+    low = name.lower().replace("&", "and")
     for k, v in REGIONS.items():
-        if name.lower() in k.lower():
+        kk = k.lower().replace("&", "and")
+        if low == kk or low in kk or kk in low:
             return v
     return None
 
@@ -125,6 +132,8 @@ def global_erp():
 
 def erp_of(label, home):
     low = label.lower().strip()
+    if "domicile" in low:
+        return (country_erp(home) or M_ERP), None
     if re.search(r"other|rest of|international|non-u\.?s|foreign|outside|all other|worldwide|overseas", low) and not re.search(r"asia|europe|americas", low):
         return global_erp(), "Rest of world"
     for pat, mix in REGION_RULES:
@@ -144,8 +153,11 @@ def erp_of(label, home):
     return global_erp(), "unmapped"
 
 
-def industry(info):
-    name = DAMO.get(info.get("industry") or "", "Total Market")
+AI_CLOUD = {"CRWV", "NBIS", "IREN", "WULF", "CORZ", "CIFR", "APLD"}
+
+
+def industry(info, t=None):
+    name = "Computer Services" if t in AI_CLOUD else DAMO.get(info.get("industry") or "", "Total Market")
     d = IND.get(name) or {}
     if not d:
         for k, v in IND.items():
@@ -476,7 +488,7 @@ def value_company(t, c, an, det, sector_pe):
     fin_cur, tr_cur = (c.fin.get("cur") or info.get("financialCurrency") or "USD"), (info.get("currency") or "USD")
     RA = ae.ratios(c, "a")
     RT = ae.ratios(c, "t")
-    ind_name, ind, tm = industry(info)
+    ind_name, ind, tm = industry(info, t)
     LOG["industry_map"][t] = ind_name
     home = info.get("country") or "United States"
     rep = {"t": t, "n": c.fin.get("n"), "updated": NOW, "price": price, "mcap": mcap, "cur": tr_cur, "fin_cur": fin_cur,
@@ -532,7 +544,13 @@ def value_company(t, c, an, det, sector_pe):
     vblk = {"method": None, "rf": RF, "rf_src": INP.get("rf_src"), "mature_erp": M_ERP, "erp": erp, "erp_home": erp_home, "beta_u": beta_u,
             "beta_l": beta_l, "de": de, "ke": ke, "kd": kd, "rating": rating, "cover": cover if cover != 99 else None, "wacc0": wacc0, "waccT": waccT,
             "gT": G_T, "taxm": taxm, "industry": ind_name, "cash": cash, "debt": debt, "fx": fx, "cons_growth": g_cons, "ttm_growth": revg_ttm, "cagr3": cagr3}
-    is_er = bool(EXCESS_RETURN.match(info.get("industry") or ""))
+    is_er = bool(EXCESS_RETURN.match(info.get("industry") or "")) and t not in AI_CLOUD
+    if ind_name == "R.E.I.T.":
+        rep["val"] = {"status": "n/m", "why": "REITs are valued on funds from operations and property values, which the filing data here does not carry in a standard form"}
+        return rep
+    if ind_name == "Auto & Truck" and (ttm_val(c, "rev") or 0) and debt > 0.5 * ttm_val(c, "rev"):
+        rep["val"] = {"status": "n/m", "why": "The car-loan arm's debt is reported together with the manufacturing business, and the filing data does not split them"}
+        return rep
     if is_er:
         ni = ttm_val(c, "ni")
         eq_s = c.q("eq") if last_idx(c.q("eq")) is not None else c.a("eq")
@@ -639,7 +657,9 @@ def value_company(t, c, an, det, sector_pe):
                      "proj": [{k: r[k] for k in ("y", "g", "rev", "m", "ebit", "nopat", "reinv", "fcff", "wacc")} for r in b["rows"]],
                      "pv": {"fcff": b["pv_fcff"], "tv": b["pv_tv"], "cash": cash, "debt": debt, "equity": eq, "fail_adj": b["value"] * p_fail * 0.7}})
     if vblk.get("fv") is not None and vblk["fv"] <= 0:
-        vblk.update({"status": "neg", "why": "In the base case the business is worth less than its debt, so the equity has no DCF value"})
+        early = (vblk.get("m0") is not None and vblk["m0"] < -0.3)
+        vblk.update({"status": "neg", "why": "Early-stage company with large losses: a DCF depends on how big the business can become, which the filings cannot tell us"
+                     if early else "In the base case the business is worth less than its debt, so the shares have no DCF value"})
     unc, band = uncertainty(RA, vblk.get("beta_l") or 1, vblk.get("m0"), z)
     ratio = price / vblk["fv"] if vblk.get("fv") and vblk["fv"] > 0 else None
     st = stars(ratio, band) if ratio else None

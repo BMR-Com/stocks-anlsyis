@@ -113,6 +113,23 @@ def country_tables(content):
                 if n and n != "nan" and e is not None:
                     countries[n] = {"erp": e, "crp": num(r[crp]) if crp else None, "tax": num(r[tax]) if tax else None}
             LOG["sheets"]["ctry_used"] = {"sheet": sname, "erp": erp, "crp": crp, "tax": tax, "rows": len(countries)}
+        elif rc and cc and erp and col(df, "gdp") and not regions:
+            # per-country rows with a region column: GDP-weighted equity risk premium for each region and the world
+            gdp = col(df, "gdp")
+            acc = {}
+            for _, r in df.iterrows():
+                reg, e, w = str(r[rc]).strip(), num(r[erp]), num(r[gdp])
+                if not reg or reg == "nan" or e is None or not w:
+                    continue
+                n = str(r[cc]).strip()
+                if tax and n in countries and countries[n].get("tax") is None:
+                    countries[n]["tax"] = num(r[tax])
+                for k in (reg, "Global"):
+                    a = acc.setdefault(k, [0.0, 0.0])
+                    a[0] += e * w
+                    a[1] += w
+            regions = {k: v[0] / v[1] for k, v in acc.items() if v[1]}
+            LOG["sheets"]["region_used"] = {"sheet": sname, "erp": erp, "gdp": gdp, "rows": len(regions), "names": list(regions)}
         elif rc and erp and not cc:
             for _, r in df.iterrows():
                 n = str(r[rc]).strip()
