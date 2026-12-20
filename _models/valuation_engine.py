@@ -741,8 +741,17 @@ def scorecard(rep, an, c):
     S["Value"] = lin(-(v.get("ratio") or 0), -1.6, -0.6) if v.get("ratio") else None
     S["Growth"] = avg(lin(revg, -0.1, 0.4), lin(g1, -0.05, 0.35))
     S["Profitability"] = avg(lin(roic, 0, 0.3), lin(om, 0, 0.4))
-    S["Financial health"] = avg(lin(z, 1.1, 4.0) if z is not None else None, lin(-nde, -4, 0) if nde is not None else None,
-                                lin(fsc, 2, 8) if fsc is not None else None)
+    if "excess-return" in (v.get("method") or "").lower():
+        # banks and insurers run on leverage by design: judge capital (equity / assets) and earnings quality, not debt / EBITDA or Altman Z
+        eq, _ = latest(c.a("eq"))
+        ta, _ = latest(c.a("ta"))
+        eqta = div(eq, ta)
+        roe, _ = latest(RA.get("roe"))
+        S["Financial health"] = avg(lin(eqta, 0.04, 0.14) if eqta is not None else None, lin(roe, 0.04, 0.16) if roe is not None else None,
+                                    lin(fsc, 2, 8) if fsc is not None else None)
+    else:
+        S["Financial health"] = avg(lin(z, 1.1, 4.0) if z is not None else None, lin(-nde, -4, 0) if nde is not None else None,
+                                    lin(fsc, 2, 8) if fsc is not None else None)
     S["Moat"] = clamp((moat.get("score") or 40) + {"widening": 8, "narrowing": -8}.get(moat.get("trend"), 0), 0, 100) if moat else None
     S["Accounting quality"] = clamp(100 - sum({"high": 30, "med": 12, "low": 4}[f["sev"]] for f in acct), 0, 100)
     S["Shareholder returns"] = avg(lin(fcfy, 0, 0.06), lin(-(dil or 0), -0.1, 0.1))
