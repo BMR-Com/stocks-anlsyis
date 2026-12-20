@@ -432,7 +432,7 @@ def conc_block(det):
             continue  # regional share of revenue, already shown under regions
         if "Segment" in ax:
             who = f"A customer ({who})"  # unnamed customer, tagged by the segment it buys from
-        elif re.search(r"customers\b|clients\b|channel|distributor|reseller", who, re.I) and "MajorCustomers" not in ax:
+        elif re.search(r"customers\b|clients\b|channel|distributor|reseller|\bbased\b|end users", who, re.I):
             other.append({"who": who, "pct": r["pct"], "prev": r.get("prev"), "bench": r.get("bench"), "type": r.get("type")})
             continue  # a group of customers or a sales channel, not one customer
         key = (who, r["pct"], bench)
