@@ -236,7 +236,9 @@ const REPORT = (() => {
       ["Return on capital after year 10", H.pct(v.roicT), "Sets reinvestment needed for stable growth"],
       ["Chance of distress", H.pct(v.p_fail, 0), "Applied when the Altman Z-score is in the distress zone"]]) : [];
     const custBars = (cc.customers || []).filter(c => /revenue|sales/i.test(c.bench || "")).slice(0, 8);
-    const supBars = (cc.suppliers || []).slice(0, 6);
+    const isRec = c => /receivable/i.test(c.bench || "");
+    const supBars = (cc.suppliers || []).filter(c => !isRec(c)).slice(0, 6);
+    const credBars = [...(cc.customers || []), ...(cc.suppliers || [])].filter(isRec).slice(0, 6);
     const levelCol = { High: C.red, Moderate: C.gold, Low: C.green }[cc.level] || C.grey;
     const flags = an.flags || [];
     const checks = [
@@ -289,7 +291,8 @@ const REPORT = (() => {
               <div style="flex:1;height:14px;background:${C.line};border-radius:7px;overflow:hidden"><div style="width:${Math.min(c.pct, 100)}%;height:100%;background:${c.pct >= 20 ? C.red : c.pct >= 10 ? C.gold : C.blue}"></div></div>
               <span class="num" style="font-size:12px;width:46px;text-align:right">${H.num(c.pct, 0)}%</span><span class="num" style="font-size:11px;width:72px;color:${C.muted}">${c.prev != null ? "was " + H.num(c.prev, 0) + "%" : ""}</span></div>`).join("")}`
           : `<p class="cap">${cc.top != null ? `The annual report quotes a customer at about ${H.num(cc.top, 0)}% of revenue.` : "No customer above 10% of revenue is tagged in the filing data."}</p>`}
-          ${supBars.length ? `<div class="sechead">Supplier concentration</div>${supBars.map(c => `<div style="display:flex;gap:8px;font-size:12px;margin:4px 0"><span style="flex:1">${esc(c.who)} <span class="flat">(${esc(c.bench || "")})</span></span><b class="num">${H.num(c.pct, 0)}%</b></div>`).join("")}` : ""}
+          ${supBars.length ? `<div class="sechead">Supplier concentration (share of purchases)</div>${supBars.map(c => `<div style="display:flex;gap:8px;font-size:12px;margin:4px 0"><span style="flex:1">${esc(c.who)} <span class="flat">(${esc(c.bench || "")})</span></span><b class="num">${H.num(c.pct, 0)}%</b></div>`).join("")}` : ""}
+          ${credBars.length ? `<div class="sechead">Who owes the company money</div><p class="note" style="margin:0 0 4px">Share of receivables, a credit risk rather than a sales or purchase share.</p>${credBars.map(c => `<div style="display:flex;gap:8px;font-size:12px;margin:4px 0"><span style="flex:1">${esc(c.who)} <span class="flat">(${esc(/non.?trade/i.test(c.bench) ? "of non-trade receivables, mostly amounts owed by suppliers" : "of " + (c.bench || "receivables").toLowerCase())})</span></span><b class="num">${H.num(c.pct, 0)}%</b></div>`).join("")}` : ""}
           ${(cc.sup_named || []).length ? `<div class="sechead">Suppliers named in the annual report</div><div style="display:flex;gap:6px;flex-wrap:wrap">${cc.sup_named.map(s => chip(s, C.violet)).join("")}</div>` : ""}
           ${(cc.sup_text || []).length ? `<div class="sechead">What the annual report says about suppliers</div>${cc.sup_text.map(t => `<blockquote style="margin:6px 0;padding:6px 10px;border-left:3px solid ${C.violet};font-size:12px;color:#C9D3CE">${esc(t)}</blockquote>`).join("")}` : ""}
           ${(cc.cus_text || []).length ? `<div class="sechead">What the annual report says about customers</div>${cc.cus_text.map(t => `<blockquote style="margin:6px 0;padding:6px 10px;border-left:3px solid ${C.blue};font-size:12px;color:#C9D3CE">${esc(t)}</blockquote>`).join("")}` : ""}
