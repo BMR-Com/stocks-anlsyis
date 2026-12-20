@@ -29,7 +29,7 @@ for d in (OUT, LOG_DIR, TMP):
     d.mkdir(parents=True, exist_ok=True)
 NOW = dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")
 CONTACT = os.environ.get("SEC_CONTACT", "").strip()
-UA = {"User-Agent": "BMR-Com stocks research terminal (github.com/BMR-Com/stocks-anlsyis)" + (f" {CONTACT}" if CONTACT else "")}
+UA = {"User-Agent": f"BMR-Com Research {CONTACT}" if CONTACT else "BMR-Com stocks research terminal (github.com/BMR-Com/stocks-anlsyis)"}
 LOG = {"run": NOW, "errors": []}
 PAGE = "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets"
 

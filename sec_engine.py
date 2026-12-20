@@ -33,10 +33,12 @@ for d in (OUT, OUT / "fin", OUT / "filings", OUT / "yf", LOG_DIR):
 TODAY = dt.date.today()
 NOW = dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")
 CONTACT = os.environ.get("SEC_CONTACT", "").strip()
-UA = "BMR-Com stocks research terminal (github.com/BMR-Com/stocks-anlsyis)" + (f" {CONTACT}" if CONTACT else "")
+# SEC's own example format: "Company Name contact@domain"
+UA = f"BMR-Com Research {CONTACT}" if CONTACT else "BMR-Com stocks research terminal (github.com/BMR-Com/stocks-anlsyis)"
 S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept-Encoding": "gzip, deflate"})
-LOG = {"run": NOW, "ua_has_contact": bool(CONTACT), "steps": [], "errors": []}
+LOG = {"run": NOW, "ua_has_contact": bool(CONTACT), "contact_looks_like_email": bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", CONTACT)),
+       "steps": [], "errors": []}
 FORCE_ALL = os.environ.get("SEC_FORCE", "") == "1"
 MCAP_MIN = 100e9
 
@@ -85,6 +87,9 @@ def sec_get(url, tries=3):
             return r
         if r.status_code == 404:
             return None
+        if r.status_code == 403 and "sec_403" not in LOG:
+            txt = re.sub(r"<[^>]+>", " ", r.text)
+            LOG["sec_403"] = re.sub(r"\s+", " ", txt)[:400]
         if r.status_code in (403, 429) and i < tries - 1:
             time.sleep(10 * (i + 1))
             continue
