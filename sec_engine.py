@@ -904,7 +904,8 @@ def main():
         st = comp_state.setdefault(t, {})
         fin = jload(OUT / "fin" / f"{t}.json")
         filings = (jload(OUT / "filings" / f"{t}.json", {}) or {}).get("f", [])
-        need_cf = FORCE_ALL or fin is None or fin.get("yahoo_only") or st.get("fin_v") != FIN_VERSION
+        need_cf = FORCE_ALL or fin is None or fin.get("yahoo_only") or st.get("fin_v") != FIN_VERSION \
+            or len((fin.get("annual") or {}).get("p") or []) < 2
         if sec_ok and cik:
             try:
                 r = sec_get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json")
