@@ -269,26 +269,12 @@ def update_cache(cache, universe):
 
 # ============================ chart export ============================
 def export_charts(cache):
-    """Write a compact candle file per ticker so the dashboard can chart ANY name."""
-    d = "data/charts"
-    os.makedirs(d, exist_ok=True)
-    idx = []
-    for t, g in cache.groupby("ticker"):
-        g = g.sort_values("date")
-        if len(g) < 5:
-            continue
-        rec = {
-            "t": [x.strftime("%Y-%m-%d") for x in g["date"]],
-            "o": [round(float(v), 3) for v in g["open"]],
-            "h": [round(float(v), 3) for v in g["high"]],
-            "l": [round(float(v), 3) for v in g["low"]],
-            "c": [round(float(v), 3) for v in g["close"]],
-            "v": [int(v) if pd.notna(v) else 0 for v in g["volume"]],
-        }
-        json.dump(rec, open(f"{d}/{t}.json", "w"))
-        idx.append(t)
-    json.dump(sorted(idx), open("data/charts_index.json", "w"))
-    print(f"Exported {len(idx)} candle files -> data/charts/")
+    """Write the list of scanned tickers. Charts read the long price history in data/hist (hist_engine.py builds it for
+    every name in this list), so per-ticker candle files are no longer written: they duplicated data/hist and rewrote
+    ~15 MB of the repository every night."""
+    idx = sorted(t for t, g in cache.groupby("ticker") if len(g) >= 5)
+    json.dump(idx, open("data/charts_index.json", "w"))
+    print(f"Indexed {len(idx)} tickers -> data/charts_index.json")
 
 
 # ============================ main ============================

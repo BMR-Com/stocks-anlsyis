@@ -82,6 +82,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python _tools/skip_stamp_only.py data || true
           git add data/
           git diff --staged --quiet && exit 0
           git commit -m "Update data $(date -u +%Y-%m-%dT%H:%MZ)"

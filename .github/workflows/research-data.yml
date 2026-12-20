@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: TradingView feed add-on (LME zinc, nickel, lead and ICE gasoil); kept separate so a failed install can't stop the run
+        run: pip install --no-cache-dir git+https://github.com/rongardF/tvdatafeed.git
+        continue-on-error: true
       - name: Options chains and analytics
         run: python options_engine.py
         continue-on-error: true
@@ -34,6 +37,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python _tools/skip_stamp_only.py data || true
           git add data/
           git diff --staged --quiet && exit 0
           git commit -m "Research data $(date -u +%Y-%m-%dT%H:%MZ)"

@@ -59,7 +59,7 @@ def _rnd(x):
     if x is None or not np.isfinite(x):
         return None
     ax = abs(x)
-    nd = 2 if ax >= 1000 else 4 if ax >= 1 else 6
+    nd = 2 if ax >= 100 else 3 if ax >= 10 else 4 if ax >= 1 else 6   # about 5 significant figures
     return round(float(x), nd)
 
 

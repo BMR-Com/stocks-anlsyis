@@ -59,6 +59,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python _tools/skip_stamp_only.py data || true
           git add data/sec logs/sec
           git diff --staged --quiet && exit 0
           git commit -m "Report data $(date -u +%Y-%m-%dT%H:%MZ)"
