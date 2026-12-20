@@ -4,6 +4,7 @@
 "use strict";
 const REPORT = (() => {
   let H = null;
+  const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
   const C = { green: "#34C289", red: "#E06A50", gold: "#D2A93F", blue: "#5AA9E6", violet: "#8C7BE0", grey: "#8A9A92", teal: "#2FBFA8", pink: "#E37BB5", orange: "#F0974A", txt: "#E7EDE9", muted: "#8A9A92", faint: "#5F7169", line: "#22302A", bg: "#0F1713" };
   const SEG_COL = ["#5AA9E6", "#8C7BE0", "#2FBFA8", "#F0974A", "#E37BB5", "#D2A93F", "#7FB2FF", "#9BD46A", "#C58BFF", "#FF8F8F", "#6FD3E0", "#B9A38A"];
   const TONE = { good: C.green, bad: C.red, neutral: C.blue };
@@ -365,7 +366,7 @@ const REPORT = (() => {
         ${sparkArea(k.spark, 240, 50, col)}
         <div style="position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,${lb ? C.green : C.red}55,${C.gold}55,${lb ? C.red : C.green}55);margin:8px 0 3px">
           ${pc != null ? `<span style="position:absolute;left:calc(${(pc * 100).toFixed(0)}% - 6px);top:-3px;width:12px;height:14px;border-radius:3px;background:${C.txt};border:2px solid #111A15"></span>` : ""}</div>
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:${C.faint}"><span>10-year low</span><span>${pc != null ? Math.round(pc * 100) + "th percentile" : ""}</span><span>high</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:${C.faint}"><span>10-year low</span><span>${pc != null ? ord(Math.round(pc * 100)) + " percentile" : ""}</span><span>high</span></div>
         <div style="font-size:11.5px;margin-top:6px;color:${C.muted}">${m != null ? `Sector median <b style="color:${C.txt}">${fk(k.kind, m)}</b>. ` : ""}${H.esc(ctxt.join("; ").replace(/^./, c => c.toUpperCase()))}${ctxt.length ? "." : ""}</div></div>`;
     }).join("")}</div>`;
   }
