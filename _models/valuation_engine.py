@@ -462,6 +462,17 @@ def conc_block(det):
             "source": (det or {}).get("annual", {}).get("form"), "filed": (det or {}).get("annual", {}).get("filed")}
 
 
+def stale_annual(rep):
+    fa = (rep.get("flow") or {}).get("annual") or {}
+    fq = (rep.get("flow") or {}).get("quarter") or {}
+    try:
+        if fa.get("end") and fq.get("end") and (dt.date.fromisoformat(fq["end"]) - dt.date.fromisoformat(fa["end"])).days > 400:
+            return f"The SEC's structured data has no full-year figures after {fa.get('label')}; recent quarters come from Yahoo Finance"
+    except ValueError:
+        pass
+    return None
+
+
 def flow_block(c, biz):
     """Income-statement flow for the latest fiscal year and latest quarter."""
     out = {}
@@ -768,8 +779,16 @@ def story(rep, an, c):
         cmp_ = ""
         if revg is not None and med.get("revg") is not None:
             cmp_ = f", {'faster' if revg > med['revg'] else 'slower'} than the {an.get('grpLabel', 'sector').lower()} median of {pc(med['revg'])}"
-        S.append({"icon": "growth", "tone": "good" if (revg or 0) > 0.1 else "bad" if (revg or 0) < 0 else "neutral",
-                  "h": "Growth", "t": f"Revenue was {money(rev, cur)} over the last 12 months, {'up' if (revg or 0) >= 0 else 'down'} {pc(abs(revg or 0))} on a year earlier{cmp_}."})
+        if revg is not None:
+            gtxt = f", {'up' if revg >= 0 else 'down'} {pc(abs(revg))} on a year earlier{cmp_}"
+            gt = revg
+        elif fq.get("rev_yoy") is not None:
+            gt = fq["rev_yoy"]
+            gtxt = f"; the latest quarter ({fq.get('label', '')}) was {'up' if gt >= 0 else 'down'} {pc(abs(gt))} on a year earlier"
+        else:
+            gt, gtxt = None, ""
+        S.append({"icon": "growth", "tone": "neutral" if gt is None else "good" if gt > 0.1 else "bad" if gt < 0 else "neutral",
+                  "h": "Growth", "t": f"Revenue was {money(rev, cur)} over the last 12 months{gtxt}."})
     segs = fl.get("segs") or fq.get("segs")
     if segs:
         tot = sum(s["v"] for s in segs) or 1
@@ -869,6 +888,7 @@ def main():
                 None if rep.get("geo") else "Revenue by region is not tagged in the filing data",
                 None if (rep.get("conc") or {}).get("top") is not None else "No customer above 10% of revenue is tagged or quoted in the annual report",
                 "Suppliers' share of raw materials or purchases is rarely disclosed; the annual report's own words are shown instead",
+                stale_annual(rep),
             ] if m]
             ae.jdump(OUT / f"{t}.json", rep)
             v = rep.get("val") or {}

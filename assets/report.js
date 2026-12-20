@@ -207,7 +207,7 @@ const REPORT = (() => {
       <div style="width:36px;height:36px;border-radius:10px;background:${TONE[s.tone]}1f;display:grid;place-items:center;flex:none">${icon(s.icon, TONE[s.tone], 20)}</div>
       <div><div style="font-weight:700;font-size:13px;color:${TONE[s.tone]}">${esc(s.h)}</div><div style="font-size:13px;line-height:1.45;color:var(--txt)">${esc(s.t)}</div></div></div>`).join("");
     const flowA = rep.flow && rep.flow.annual, flowQ = rep.flow && rep.flow.quarter;
-    const per = ctx.state.flowPer && rep.flow && rep.flow[ctx.state.flowPer] ? ctx.state.flowPer : (flowQ && flowQ.segs && !(flowA && flowA.segs) ? "quarter" : "annual");
+    const per = ctx.state.flowPer && rep.flow && rep.flow[ctx.state.flowPer] ? ctx.state.flowPer : (flowQ && ((flowQ.segs && !(flowA && flowA.segs)) || !flowA || (flowA.end && flowQ.end && (new Date(flowQ.end) - new Date(flowA.end)) / 864e5 > 400)) ? "quarter" : "annual");
     const fl = rep.flow ? rep.flow[per] : null;
     const flowSvg = fl ? sankeyAEI(fl, fcur, name, `${per === "annual" ? "Fiscal year" : "Quarter"} ${fl.label} · ended ${fl.end}${fl.seg_axis ? " · revenue by " + fl.seg_axis.toLowerCase() : ""}`) : null;
     const geo = rep.geo, cc = rep.conc || {};
