@@ -138,7 +138,7 @@ const FIN = (() => {
   let RIDX = {};
   async function loadSum() {
     if (!SUM) {
-      let ri; [SUM, UNI, ri] = await Promise.all([J("data/sec/summary.json"), J("data/sec/universe.json"), J("data/sec/rep/_index.json")]);
+      let ri; [SUM, UNI, ri] = await Promise.all([J("data/sec/summary.json"), J("data/sec/universe.json"), J("data/sec/rep/index.json")]);
       ((ri && ri.rows) || []).forEach(r => RIDX[r.t] = r);
     }
     return SUM;

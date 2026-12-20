@@ -7,7 +7,7 @@ valuation rating; a seven-axis scorecard; the income-statement flow with busines
 revenue by region with country risk; customer and supplier concentration; and plain-language takeaways.
 
 Inputs: data/sec/{fin,yf,an,detail}/<T>.json, data/sec/val/_inputs.json (Damodaran data sets + Treasury yield).
-Writes data/sec/rep/<T>.json and data/sec/rep/_index.json. Only network call: Yahoo FX rates for non-USD reporters.
+Writes data/sec/rep/<T>.json and data/sec/rep/index.json. Only network call: Yahoo FX rates for non-USD reporters.
 """
 import datetime as dt
 import json
@@ -874,7 +874,7 @@ def main():
         except Exception as e:
             import traceback
             LOG["errors"].append(f"{t}: {type(e).__name__}: {e} | {traceback.format_exc().splitlines()[-3][:160]}")
-    ae.jdump(OUT / "_index.json", {"updated": NOW, "rf": RF, "mature_erp": M_ERP, "rows": index})
+    ae.jdump(OUT / "index.json", {"updated": NOW, "rf": RF, "mature_erp": M_ERP, "rows": index})
     LOG["inputs"] = {"rf": RF, "mature_erp": M_ERP, "countries": len(COUNTRIES), "regions": len(REGIONS), "industries": len(IND)}
     LOG_P.write_text(json.dumps(LOG, indent=1, default=str)[:300000])
     print(json.dumps({k: LOG[k] for k in ("n", "inputs")}), len(LOG["errors"]), "errors")
