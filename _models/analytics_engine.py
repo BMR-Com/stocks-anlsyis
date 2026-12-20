@@ -253,7 +253,16 @@ def ratios(c, freq):
     nopat = [o * (1 - r) if o is not None else None for o, r in zip(opi, taxr)]
     ic = [(e or 0) + (d or 0) - (c1 or 0) - (s1 or 0) if e is not None else None for e, d, c1, s1 in zip(eq, debt, cash, sti)]
     R["nopat"], R["ic"] = nopat, ic
-    R["roic"] = [div(a, avg(b, ic[i - lag] if i >= lag else None)) if b and b > 0 else None for i, (a, b) in enumerate(zip(nopat, ic))]
+    def _roic(i):
+        a, b = nopat[i], ic[i]
+        if a is None or b is None or b <= 0:
+            return None
+        icav = avg(b, ic[i - lag] if i >= lag else None)
+        # not meaningful when invested capital is negative or tiny next to revenue (cash-rich or negative-equity firms)
+        if icav is None or icav <= 0 or (rev[i] and icav < 0.10 * abs(rev[i])):
+            return None
+        return div(a, icav)
+    R["roic"] = [_roic(i) for i in range(len(nopat))]
     R["roe"] = [div(a, avg(b, eq[i - lag] if i >= lag else None)) if b and b > 0 else None for i, (a, b) in enumerate(zip(ni, eq))]
     R["eqta"] = [div(a, b) for a, b in zip(eq, ta)]
     R["gwta"] = [div(a, b) for a, b in zip(gw, ta)]

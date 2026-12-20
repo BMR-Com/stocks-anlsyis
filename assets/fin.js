@@ -152,6 +152,18 @@ const FIN = (() => {
     await render();
   }
 
+  window.addEventListener("hashchange", () => {
+    const hm = location.hash.slice(1).split("/");
+    if (hm[0] !== "fin") return;
+    const nv = hm[1] === "sectors" ? "sectors" : hm[1] ? (hm[2] || "overview") : "screen";
+    const ns = hm[1] && hm[1] !== "sectors" ? decodeURIComponent(hm[1]).toUpperCase() : null;
+    if (shown && nv === view && ns === sym) return;
+    sym = ns; view = nv;
+    const btn = document.querySelector('nav button[data-tab="fin"]');
+    if (btn && !btn.classList.contains("on") && !btn.classList.contains("active")) { btn.click(); }
+    else if (shown) render();
+  });
+
   async function render() {
     if (view === "sectors") { sym = null; $("fnHead").innerHTML = ""; $("fnViews").style.display = "none"; return sectorsView(); }
     if (!sym || view === "screen") { view = "screen"; $("fnHead").innerHTML = ""; $("fnViews").style.display = "none"; return screener(); }
@@ -626,6 +638,7 @@ const FIN = (() => {
   /* ---------- analytics (data/sec/an/<T>.json, built by the analytics job) */
   const fk = (kind, v, c) => v == null || !Number.isFinite(v) ? "—" : kind === "pct" ? pct(v) : kind === "days" ? Math.round(v) + "d" : num(v, kind === "x" ? 2 : 2) + (kind === "x" ? "x" : "");
   const SEVC = { high: COL.red, med: COL.gold, low: COL.grey };
+  const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th"));
   const TONE = { red: COL.red, amber: COL.gold, green: COL.green };
   const LOWER_BETTER = new Set(["dio", "dso", "sbci", "ndebitda", "capexi", "dil", "gwta", "capexda"]);
   function spark(vals, w = 120, h = 28, color = COL.blue) {
@@ -661,7 +674,7 @@ const FIN = (() => {
     const K = a.kpis || [], med = a.sectorMed || {};
     const kRows = K.map(k => `<tr><td>${esc(k.l)}</td><td><b>${fk(k.kind, k.v)}</b> <span class="flat" style="font-size:10px">${esc(k.asof)}${k.src === "ttm" ? " TTM" : ""}</span></td>
       <td>${fk(k.kind, k.y1)} ${arrow(k.k, k.v, k.y1)}</td><td>${fk(k.kind, k.y3)} ${arrow(k.k, k.v, k.y3)}</td><td>${spark(k.spark)}</td>
-      <td>${k.pctl10y != null ? Math.round(k.pctl10y * 100) + "th" : "—"}</td><td class="flat">${med[k.k] != null ? fk(k.kind, med[k.k]) : "—"}</td>
+      <td>${k.pctl10y != null ? ord(Math.round(k.pctl10y * 100)) : "—"}</td><td class="flat">${med[k.k] != null ? fk(k.kind, med[k.k]) : "—"}</td>
       <td><span class="chip" data-kc="${esc(k.k)}" style="padding:2px 8px">Share</span></td></tr>`).join("");
     const flagRows = F.length ? F.map(f => `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-soft)"><span style="width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;background:${SEVC[f.sev]}"></span>
       <div><div style="font-size:12.5px">${esc(f.msg)}</div><div class="flat" style="font-size:10.5px">${esc(f.area)} · ${f.sev === "high" ? "high" : f.sev === "med" ? "medium" : "low"}</div></div></div>`).join("")
