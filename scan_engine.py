@@ -53,11 +53,13 @@ def get_sp500():
 def get_nasdaq100():
     try:
         for t in _read_html("https://en.wikipedia.org/wiki/Nasdaq-100"):
-            for col in ("Ticker", "Symbol"):
-                if col in t.columns:
-                    return [s.replace(".", "-") for s in t[col].astype(str)]
+            cols = {(" ".join(map(str, c)) if isinstance(c, tuple) else str(c)): c for c in t.columns}
+            key = next((cols[k] for k in cols if k.split()[0] in ("Ticker", "Symbol")), None)
+            if key is not None and len(t) >= 80:
+                return [s.replace(".", "-") for s in t[key].astype(str)]
+        print("  nasdaq100: no constituents table found on the page")
     except Exception as e:
-        print(f"  nasdaq100 fetch failed: {e}")
+        print(f"  nasdaq100 fetch failed: {e!r}")
     return []
 
 def get_russell2000():
@@ -75,7 +77,7 @@ def get_russell2000():
         tick = df["Ticker"].dropna().astype(str)
         return [t.replace(".", "-") for t in tick if TICK_RE.match(t.replace(".", "-"))]
     except Exception as e:
-        print(f"  russell2000 fetch failed: {e}"); return []
+        print(f"  russell2000 fetch failed: {e!r}"); return []
 
 FALLBACK = ["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","AVGO","HOOD","SPY",
             "AMD","NFLX","CRM","ADBE","PLTR","COIN","MU","MARA","SOFI","RIVN"]
