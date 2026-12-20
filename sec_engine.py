@@ -9,7 +9,7 @@ Writes, per ticker, into data/sec/:
     universe.json     the company list;  summary.json  one row per company for the screener table
 Monitoring log goes to logs/sec/ (committed, not shown on the site).
 
-Runs in GitHub Actions. Incremental: submissions are checked every run, companyfacts is only re-downloaded
+Runs in GitHub Actions (weekdays after the close). Incremental: submissions are checked every run, companyfacts is only re-downloaded
 when a new periodic filing / earnings 8-K appears (or the copy is a week old).
 """
 import datetime as dt
