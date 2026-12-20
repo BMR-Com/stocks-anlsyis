@@ -585,7 +585,21 @@ def merge_yahoo(fin, yfs, t):
                 fin[freq]["m"][k] = [d.get(e) for e in ends]
         fin["yahoo_only"] = True
         return fin, ["all"]
+    # annual-only filers (20-F, 40-F): take Yahoo's recent quarters whole
+    yq = yfs.get("quarterly", {})
+    if not fin["quarterly"]["p"] and any(yq.values()):
+        ends = sorted(set(e for d in yq.values() for e in d))
+        fy_m = int(fin.get("fye", "1231")[:2]) if str(fin.get("fye") or "")[:2].isdigit() else 12
+        P = []
+        for e in ends:
+            fy, fq = fiscal_label(e, fy_m)
+            P.append({"end": e.isoformat(), "fy": fy, "fq": fq, "label": f"Q{fq} FY{str(fy)[2:]}"})
+        fin["quarterly"] = {"p": P, "m": {k: [d.get(e) for e in ends] for k, d in yq.items()}, "derived": {}}
+        fin["q_src"] = "Yahoo Finance (the company files annual reports only with SEC)"
+        filled.append("quarterly:all")
     for freq in ("annual", "quarterly"):
+        if freq == "quarterly" and fin.get("q_src"):
+            continue
         P = fin[freq]["p"]
         ends = [d8(p["end"]) for p in P]
         M = fin[freq]["m"]

@@ -326,6 +326,7 @@ const FIN = (() => {
       </div>
       ${i.summary ? `<div class="panel"><h2>Business</h2><p class="cap" style="margin:0;line-height:1.55">${esc(i.summary)}</p></div>` : ""}
       ${fin && fin.yahoo_only ? `<p class="note">SEC XBRL financials are not available for this filer, so these figures come from Yahoo Finance (about 4 years).</p>` : ""}
+      ${fin && fin.q_src ? `<p class="note">Quarterly figures: ${esc(fin.q_src)}. Annual figures come from the SEC filings.</p>` : ""}
       ${fin && fin.yahoo_filled ? `<p class="note">Lines SEC XBRL did not carry were filled from Yahoo Finance: ${esc(fin.yahoo_filled.join(", "))}.</p>` : ""}`;
     $("fnBody").querySelectorAll("[data-fq]").forEach(b => b.onclick = () => { freq = b.dataset.fq; render(); });
     if (!fin) return;
@@ -358,7 +359,7 @@ const FIN = (() => {
       <div class="ctrls"><div class="seg sm"><button data-fq="q" class="${freq === "q" ? "on" : ""}">Quarterly</button><button data-fq="a" class="${freq === "a" ? "on" : ""}">Annual</button></div>
         <span class="chip ${yoy ? "on" : ""}" id="fnYoy">Show YoY %</span>
         <span class="cap" style="margin:0">Click a line name to chart it, or a number for a share card. Figures in ${esc(fin.cur || "USD")}.</span>
-        <span class="srcbadge" style="margin-left:auto">${esc(fin.src || "")} · ${P.length} periods</span></div>
+        <span class="srcbadge" style="margin-left:auto">${esc(freq === "q" && fin.q_src ? fin.q_src : fin.src || "")} · ${P.length} periods</span></div>
       <div class="panel"><h2 id="fnRowT"></h2><div class="chartbox"><canvas id="fnRowC"></canvas></div></div>
       <div class="panel" style="padding:0;overflow:hidden"><div id="fnTblWrap" style="overflow:auto;max-height:64vh"><table id="fnTbl"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>
       <p class="note">Quarterly cash-flow lines and fourth quarters come from year-to-date figures in the 10-Q and 10-K (marked *). Banks and insurers do not report gross profit or capex the same way, so some lines stay blank.</p>

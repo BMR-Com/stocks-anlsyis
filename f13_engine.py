@@ -72,6 +72,19 @@ def zip_links():
     return sorted(out)
 
 
+def cusip_ok(c):
+    """CUSIP check digit."""
+    if not re.fullmatch(r"[0-9A-Z*@#]{9}", c or ""):
+        return False
+    tot = 0
+    for i, ch in enumerate(c[:8]):
+        v = int(ch) if ch.isdigit() else (ord(ch) - 55 if ch.isalpha() else {"*": 36, "@": 37, "#": 38}[ch])
+        if i % 2:
+            v *= 2
+        tot += v // 10 + v % 10
+    return str((10 - tot % 10) % 10) == c[8]
+
+
 def norm(name):
     n = re.sub(r"[^A-Z0-9 ]", " ", (name or "").upper())
     return [w for w in n.split() if w not in {"THE", "INC", "CORP", "CO", "CORPORATION", "LTD", "PLC", "NV", "SA", "AG", "HLDGS", "HOLDINGS", "GROUP", "COM"}]
@@ -171,7 +184,8 @@ def main():
     newest = links[-3:]
     key = [n for _, _, n in newest]
     tick_now = sorted(u["t"] for u in uni)
-    if st.get("processed") == key and st.get("tickers") == tick_now and os.environ.get("SEC13F_FORCE") != "1":
+    VERSION = 2  # bump to rebuild from the cached zips after a logic change
+    if st.get("processed") == key and st.get("tickers") == tick_now and st.get("v") == VERSION and os.environ.get("SEC13F_FORCE") != "1":
         LOG["skipped"] = "no new data set"
         h = jload(LOG_DIR / "f13_engine.json", []) or []
         h.append(LOG)
@@ -219,7 +233,7 @@ def main():
                 if u["t"] in have:
                     continue
                 toks = norm(u.get("n") or "")
-                best = sorted((c for c in cand_tot if norm(cand_name.get(c))[:2] == toks[:2]), key=lambda c: -cand_tot[c])
+                best = sorted((c for c in cand_tot if cusip_ok(c) and norm(cand_name.get(c))[:2] == toks[:2]), key=lambda c: -cand_tot[c])
                 if best and best[0] not in cmap:
                     known[best[0]] = u["t"]
                     LOG.setdefault("name_matched", []).append(f"{u['t']}={best[0]}")
@@ -261,6 +275,15 @@ def main():
             for t, (sh, val) in base.items():
                 if sh > 0:
                     out[t][cik] = [sh, val, name]
+        for t, hh in out.items():
+            px = sorted(v[1] / v[0] for v in hh.values() if v[0] > 0 and v[1] > 0)
+            if len(px) >= 20:
+                med = px[len(px) // 2]
+                bad = [c for c, v in hh.items() if v[0] > 0 and not (med / 4 <= v[1] / v[0] <= med * 4)]
+                for c in bad:
+                    del hh[c]
+                if bad:
+                    LOG.setdefault("outliers_dropped", {})[f"{t} {P}"] = len(bad)
         agg[P] = out
     periods = sorted(agg)
     # the newest quarter counts once most managers have filed (13F is due 45 days after quarter end)
@@ -301,7 +324,7 @@ def main():
                "hist": sorted(hist.values(), key=lambda h: h["p"])[-24:]}
         jdump(OUT / f"{t}.json", obj)
         written += 1
-    st.update({"processed": key, "tickers": tick_now, "period": cur})
+    st.update({"processed": key, "tickers": tick_now, "period": cur, "v": VERSION})
     jdump(OUT / "_state.json", st)
     LOG.update({"period": cur, "prior": prior, "written": written, "mapped": len(set(known.values()) & tick)})
     h = jload(LOG_DIR / "f13_engine.json", []) or []
