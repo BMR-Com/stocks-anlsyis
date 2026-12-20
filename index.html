@@ -20,6 +20,7 @@
 <script src="assets/season.js?v=3"></script>
 <script src="assets/commod.js?v=3"></script>
 <script src="assets/optpro.js?v=3"></script>
+<script src="assets/fin.js?v=1"></script>
 <style>
   :root{--ink:#0E1512;--panel:#131C18;--panel-2:#0F1713;--line:#22302A;--line-soft:#1A2620;
     --txt:#E7EDE9;--muted:#8A9A92;--faint:#5F7169;--brand:#2FA36B;--up:#34C289;--down:#E06A50;
@@ -95,6 +96,7 @@
   <button data-tab="commod">Commodities</button>
   <button data-tab="options">Options</button>
   <button data-tab="optan">Options Analytics</button>
+  <button data-tab="fin">Financials &amp; Filings</button>
   <button data-tab="fund">Fundamentals</button>
   <button data-tab="own">Ownership &amp; Flows</button>
 </nav>
@@ -166,6 +168,9 @@
   <!-- OPTIONS ANALYTICS (assets/optpro.js) -->
   <section class="tabpage" id="tab-optan"></section>
 
+  <!-- FINANCIALS & FILINGS (assets/fin.js) -->
+  <section class="tabpage" id="tab-fin"></section>
+
   <!-- FUNDAMENTALS -->
   <section class="tabpage" id="tab-fund">
     <div id="fundBody"></div>
@@ -222,11 +227,11 @@ async function renderScanner(){
       <td class="${r.score>0?'pos':r.score<0?'neg':'flat'}"><b>${r.score>0?'+':''}${r.score}</b></td></tr>`;
   });
   document.getElementById("scanTbl").innerHTML=h+"</tbody>";
-  document.getElementById("scanNote").textContent=`Showing ${rows.length} of ${cap} matches. Click a ticker to open its detail (opens Yahoo if it's not in your watchlist). Sources: Yahoo Finance · price-derived signals.`;
+  document.getElementById("scanNote").textContent=`Showing ${rows.length} of ${cap} matches. Click a ticker to open its chart (watchlist) or its 10-year financials and SEC filings (large caps and AI names); others open Yahoo. Sources: Yahoo Finance · price-derived signals.`;
   document.querySelectorAll("#scanTbl th[data-sk]").forEach(t=>t.onclick=()=>{const k=t.dataset.sk;if(scanSort.k===k)scanSort.dir*=-1;else{scanSort.k=k;scanSort.dir=(k==="t")?1:-1;}renderScanner();});
   document.querySelectorAll("#scanTbl tbody tr").forEach(tr=>tr.onclick=()=>{const t=tr.dataset.t;
     if(WATCH.includes(t)){document.getElementById("symSel").value=t;switchTo(t).then(()=>show("chart"));}
-    else window.open(`https://finance.yahoo.com/quote/${t}`,"_blank");});
+    else FIN.covered(t).then(c=>{if(c){history.replaceState(null,"","#fin/"+t);show("fin").then(()=>FIN.go(t,"overview"));}else window.open(`https://finance.yahoo.com/quote/${t}`,"_blank");});});
 }
 function sampleScan(){
   const mk=(t,px,ideas,score)=>({t,px,chg:(Math.random()-.5)*.05,rsi:+(30+Math.random()*45).toFixed(1),d20:(Math.random()-.5)*.05,d50:(Math.random()-.5)*.06,d200:(Math.random()-.4)*.2,h52:-Math.random()*.2,vr:+(0.8+Math.random()*2).toFixed(2),ideas,score,n:ideas.length});
@@ -432,6 +437,7 @@ async function show(tab){
   if(tab==="season"){const s=seasSym||SYM;if(SEAS.current()!==s)await SEAS.open(s);return;}
   if(tab==="commod"){await COMM.show();return;}
   if(tab==="optan"){await OPTA.show(SYM);return;}
+  if(tab==="fin"){await FIN.show();return;}
   await load(SYM);
   if(tab==="options")renderOptions();
   if(tab==="fund")renderFund();
@@ -439,7 +445,7 @@ async function show(tab){
 }
 /* open a symbol or formula in a tab (used by the commodities page) and keep a shareable link */
 window.BMR_OPEN=(tab,sym)=>{if(tab==="chart")chartSym=sym;if(tab==="season")seasSym=sym;show(tab);window.scrollTo(0,0);};
-function setHash(tab){const sym=tab==="chart"?(chartSym||SYM):tab==="season"?(seasSym||SYM):null;
+function setHash(tab){if(tab==="fin"){if(!location.hash.startsWith("#fin"))history.replaceState(null,"","#fin");return;}const sym=tab==="chart"?(chartSym||SYM):tab==="season"?(seasSym||SYM):null;
   const h="#"+tab+(sym?"/"+encodeURIComponent(sym):"");if(location.hash!==h)history.replaceState(null,"",h);}
 function headerQuote(){
   const c=cache[SYM].chart.candles,last=c.at(-1),prev=c.at(-2)||last,chg=last.close-prev.close;
