@@ -265,10 +265,53 @@ def build_options(tk, spot):
     return {"spot": spot, "expiries": expiries, "chain": rows,
             "active": sorted(rows, key=lambda r: -(r["volume"] or 0))[:15]}
 
+def street_view(tk):
+    """Analyst estimate revisions (Yahoo): EPS trend vs 30/90 days ago, revision breadth, rating changes."""
+    st = {"trend": [], "rev": [], "actions90": None}
+    try:
+        et = tk.eps_trend
+        if et is not None and not et.empty:
+            for per, r in et.iterrows():
+                if str(per) not in ("0q", "+1q", "0y", "+1y"):
+                    continue
+                cur = _num(r.get("current"))
+                st["trend"].append({"p": str(per), "cur": cur, "d7": _num(r.get("7daysAgo")),
+                                    "d30": _num(r.get("30daysAgo")), "d90": _num(r.get("90daysAgo"))})
+    except Exception:
+        pass
+    try:
+        er = tk.eps_revisions
+        if er is not None and not er.empty:
+            for per, r in er.iterrows():
+                if str(per) not in ("0q", "+1q", "0y", "+1y"):
+                    continue
+                st["rev"].append({"p": str(per), "up30": _num(r.get("upLast30days")), "dn30": _num(r.get("downLast30days")),
+                                  "up7": _num(r.get("upLast7days")), "dn7": _num(r.get("downLast7days"))})
+    except Exception:
+        pass
+    try:
+        ud = tk.upgrades_downgrades
+        if ud is not None and not ud.empty:
+            idx = pd.to_datetime(ud.index, utc=True, errors="coerce")
+            recent = ud[idx >= pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=90)]
+            act = recent.get("Action")
+            if act is not None:
+                st["actions90"] = {"up": int((act == "up").sum()), "down": int((act == "down").sum()),
+                                   "init": int((act == "init").sum()), "total": int(len(recent))}
+            pta = recent.get("priceTargetAction")
+            if pta is not None:
+                st["ptRaised90"] = int((pta == "Raises").sum()); st["ptLowered90"] = int((pta == "Lowers").sum())
+    except Exception:
+        pass
+    return st
+
+
 def build_extra(tk):
     """Fundamentals + short interest + insider transactions + institutional holders."""
     import time
-    out = {"fundamentals": {}, "short": {}, "insider": [], "institutional": []}
+    import datetime as _dt
+    out = {"asOf": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+           "fundamentals": {}, "short": {}, "insider": [], "institutional": []}
     info = {}
     for attempt in range(3):                     # .info is rate-limit prone; retry
         try:
@@ -278,29 +321,76 @@ def build_extra(tk):
         except Exception:
             pass
         time.sleep(2 * (attempt + 1))
+    info = info or {}
     def g(*keys):
         for k in keys:
             if k in info and info[k] is not None:
                 return info[k]
         return None
+    qtype = (g("quoteType") or "").upper()
+    price = g("currentPrice", "regularMarketPrice", "navPrice", "previousClose")
+    # Yahoo now returns dividendYield and fiveYearAvgDividendYield in percent (0.81 = 0.81%) while
+    # payoutRatio and the margins stay decimal. Store everything as decimals; prefer rate / price.
+    dy = None
+    if g("dividendRate") and price:
+        dy = g("dividendRate") / price
+    elif g("dividendYield") is not None:
+        dy = g("dividendYield") / 100.0
+    elif g("trailingAnnualDividendYield") is not None:
+        dy = g("trailingAnnualDividendYield")
+    d2e = g("debtToEquity")                     # Yahoo gives percent (84.3 = 0.84x)
+    mcap, fcf, ocf = g("marketCap"), g("freeCashflow"), g("operatingCashflow")
     out["fundamentals"] = {
+        "quoteType": qtype, "currency": g("financialCurrency", "currency"), "price": price,
         "sector": g("sector"), "industry": g("industry"),
-        "marketCap": g("marketCap"), "employees": g("fullTimeEmployees"),
+        "marketCap": mcap, "enterpriseValue": g("enterpriseValue"), "employees": g("fullTimeEmployees"),
         "trailingPE": g("trailingPE"), "forwardPE": g("forwardPE"),
         "priceToBook": g("priceToBook"), "priceToSales": g("priceToSalesTrailing12Months"),
-        "pegRatio": g("pegRatio", "trailingPegRatio"), "beta": g("beta"),
+        "evToEbitda": g("enterpriseToEbitda"), "evToRevenue": g("enterpriseToRevenue"),
+        "fcfYield": (fcf / mcap) if (fcf is not None and mcap) else None,
+        "pegRatio": g("trailingPegRatio", "pegRatio"), "beta": g("beta"),
         "profitMargin": g("profitMargins"), "operatingMargin": g("operatingMargins"),
-        "grossMargin": g("grossMargins"), "roe": g("returnOnEquity"), "roa": g("returnOnAssets"),
+        "grossMargin": g("grossMargins"), "ebitdaMargin": g("ebitdaMargins"),
+        "roe": g("returnOnEquity"), "roa": g("returnOnAssets"),
         "revenueGrowth": g("revenueGrowth"), "earningsGrowth": g("earningsGrowth"),
+        "earningsQuarterlyGrowth": g("earningsQuarterlyGrowth"),
         "totalRevenue": g("totalRevenue"), "ebitda": g("ebitda"),
-        "freeCashflow": g("freeCashflow"), "totalCash": g("totalCash"),
-        "totalDebt": g("totalDebt"), "debtToEquity": g("debtToEquity"),
-        "currentRatio": g("currentRatio"), "trailingEps": g("trailingEps"),
-        "forwardEps": g("forwardEps"), "dividendYield": g("dividendYield"),
+        "operatingCashflow": ocf, "freeCashflow": fcf, "totalCash": g("totalCash"),
+        "totalDebt": g("totalDebt"),
+        "netCash": (g("totalCash") - g("totalDebt")) if (g("totalCash") is not None and g("totalDebt") is not None) else None,
+        "debtToEquity": (d2e / 100.0) if d2e is not None else None,
+        "currentRatio": g("currentRatio"), "quickRatio": g("quickRatio"),
+        "trailingEps": g("trailingEps"), "forwardEps": g("forwardEps"),
+        "dividendYield": dy, "fiveYearAvgDividendYield": (g("fiveYearAvgDividendYield") / 100.0) if g("fiveYearAvgDividendYield") is not None else None,
         "payoutRatio": g("payoutRatio"),
         "fiftyTwoWeekHigh": g("fiftyTwoWeekHigh"), "fiftyTwoWeekLow": g("fiftyTwoWeekLow"),
-        "targetMean": g("targetMeanPrice"), "recommendation": g("recommendationKey"),
+        "targetMean": g("targetMeanPrice"), "targetMedian": g("targetMedianPrice"),
+        "targetHigh": g("targetHighPrice"), "targetLow": g("targetLowPrice"),
+        "analysts": g("numberOfAnalystOpinions"), "recMean": g("recommendationMean"),
+        "recommendation": g("recommendationKey"),
     }
+    if qtype in ("ETF", "MUTUALFUND"):
+        er = g("netExpenseRatio", "annualReportExpenseRatio")
+        out["fund"] = {
+            "category": g("category"), "family": g("fundFamily"), "aum": g("totalAssets", "netAssets"),
+            "expenseRatio": (er / 100.0) if (er is not None and er > 0.05) else er,   # netExpenseRatio comes in percent
+            "yield": g("yield", "trailingAnnualDividendYield"), "ytdReturn": g("ytdReturn"),
+            "ret3y": g("threeYearAverageReturn"), "ret5y": g("fiveYearAverageReturn"),
+            "pe": g("trailingPE"), "inception": g("fundInceptionDate"), "holdings": [], "sectors": {},
+        }
+        try:
+            fd = tk.funds_data
+            th = fd.top_holdings
+            if th is not None and not th.empty:
+                for sym, r in th.head(15).iterrows():
+                    out["fund"]["holdings"].append({"t": str(sym), "n": str(r.get("Name", "")),
+                                                    "w": _num(r.get("Holding Percent"))})
+            sw = fd.sector_weightings or {}
+            out["fund"]["sectors"] = {k: _num(v) for k, v in sw.items() if _num(v)}
+        except Exception:
+            pass
+    else:
+        out["street"] = street_view(tk)
     out["short"] = {
         "sharesShort": g("sharesShort"), "shortRatio": g("shortRatio"),
         "shortPercentOfFloat": g("shortPercentOfFloat"),

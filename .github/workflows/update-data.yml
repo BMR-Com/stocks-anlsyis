@@ -3,7 +3,12 @@ name: Update market data
 on:
   schedule:
     - cron: "0 22 * * 1-5"      # 22:00 UTC weekdays — after US market close
+    - cron: "15 14 * * 2-6"     # catch-up: only runs if the evening run did not land
   workflow_dispatch:
+
+concurrency:
+  group: market-data
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -14,14 +19,35 @@ jobs:
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Catch-up check
+        id: gate
+        run: |
+          RUN=1
+          if [ "${{ github.event.schedule }}" = "15 14 * * 2-6" ]; then
+            RUN=$(python3 -c "
+          import json, datetime as dt
+          try:
+              a = json.load(open('data/scan.json'))['asOf'][:19]
+              age = (dt.datetime.utcnow() - dt.datetime.fromisoformat(a)).total_seconds() / 3600
+              print(1 if age > 14 else 0)
+          except Exception:
+              print(1)
+          ")
+          fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"; echo "run=$RUN"
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == '1'
         with:
           python-version: "3.12"
       - name: Install dependencies
+        if: steps.gate.outputs.run == '1'
         run: pip install -r requirements.txt
 
       # Persisted price + options cache (NOT committed). First run downloads full history.
       - name: Restore cache
+        if: steps.gate.outputs.run == '1'
         uses: actions/cache/restore@v4
         with:
           path: cache
@@ -30,28 +56,38 @@ jobs:
             mktcache-
 
       - name: Universe price scan (incremental)
+        if: steps.gate.outputs.run == '1'
         run: python scan_engine.py
         continue-on-error: true
 
       - name: Options-volume scan (rotating sweep)
+        if: steps.gate.outputs.run == '1'
         run: python opt_scan_engine.py
         continue-on-error: true
 
       - name: Save cache
-        if: always()
+        if: always() && steps.gate.outputs.run == '1'
         uses: actions/cache/save@v4
         with:
           path: cache
           key: mktcache-${{ github.run_id }}
 
       - name: Detailed watchlist (chart + options + fundamentals)
+        if: steps.gate.outputs.run == '1'
         run: python ta_engine.py
         continue-on-error: true
 
       - name: Commit data
+        if: steps.gate.outputs.run == '1'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/
-          git diff --staged --quiet || git commit -m "Update data $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          git diff --staged --quiet && exit 0
+          git commit -m "Update data $(date -u +%Y-%m-%dT%H:%MZ)"
+          # other workflows (SEC, research) push to main too: rebase onto theirs and retry
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase -X theirs --autostash && git push && exit 0
+            sleep $((i*20))
+          done
+          exit 1
