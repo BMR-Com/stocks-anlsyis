@@ -143,7 +143,7 @@ const FIN = (() => {
       shown = true; await loadSum();
       const rows = (SUM && SUM.rows) || [];
       $("fnList").innerHTML = rows.map(r => `<option value="${esc(r.t)}">${esc(r.n || "")}</option>`).join("");
-      $("fnCap").textContent = SUM ? `${rows.length} companies · SEC data as of ${String(SUM.updated || "").slice(0, 10)}` : "Data is building in GitHub Actions";
+      $("fnCap").textContent = SUM ? `${rows.length} companies · data as of ${String(SUM.updated || "").slice(0, 10)}` : "Data is building in GitHub Actions";
       const hm = location.hash.slice(1).split("/");
       if (hm[0] === "fin" && hm[1]) { sym = decodeURIComponent(hm[1]).toUpperCase(); view = hm[2] || "overview"; }
     }

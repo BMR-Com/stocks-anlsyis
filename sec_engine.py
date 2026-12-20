@@ -717,14 +717,24 @@ def update_filings(t, cik, sub, state):
 
 
 # ---------------------------------------------------------------- summary (screener rows)
-def ttm(Q, key, n=4):
+def ttm(Q, key, n=4, end=None):
     v = (Q.get("m") or {}).get(key)
-    if not v or len(v) < n:
+    if not v or end is None or end < n - 1:
         return None
-    last = v[-n:]
+    last = v[end - n + 1:end + 1]
     if any(x is None for x in last):
         return None
     return sum(last)
+
+
+def ttm_end(Q):
+    """Latest quarter where revenue and net income are both reported (Yahoo's newest column is often partial)."""
+    m = Q.get("m") or {}
+    rv, ni = m.get("rev") or [], m.get("ni") or []
+    for i in range(len(rv) - 1, -1, -1):
+        if rv[i] is not None and (i < len(ni) and ni[i] is not None):
+            return i
+    return len(rv) - 1 if rv else None
 
 
 def last_val(M, key):
@@ -740,15 +750,17 @@ def last_val(M, key):
 def summary_row(u, fin, yfx, filings):
     Q = (fin or {}).get("quarterly", {})
     A = (fin or {}).get("annual", {})
-    rev, ni, opi, gp = ttm(Q, "rev"), ttm(Q, "ni"), ttm(Q, "opi"), ttm(Q, "gp")
-    ocf, capex, bb, div = ttm(Q, "ocf"), ttm(Q, "capex"), ttm(Q, "bb"), ttm(Q, "div")
+    e = ttm_end(Q)
+    rev, ni, opi, gp = ttm(Q, "rev", end=e), ttm(Q, "ni", end=e), ttm(Q, "opi", end=e), ttm(Q, "gp", end=e)
+    ocf, capex, bb, div = ttm(Q, "ocf", end=e), ttm(Q, "capex", end=e), ttm(Q, "bb", end=e), ttm(Q, "div", end=e)
     if rev is None and A.get("m", {}).get("rev"):  # annual-only filers
         rev, ni, opi, gp = last_val(A, "rev"), last_val(A, "ni"), last_val(A, "opi"), last_val(A, "gp")
         ocf, capex, bb, div = last_val(A, "ocf"), last_val(A, "capex"), last_val(A, "bb"), last_val(A, "div")
     rv = (Q.get("m") or {}).get("rev") or []
     g = None
-    if len(rv) >= 8 and None not in rv[-8:] and sum(rv[-8:-4]):
-        g = sum(rv[-4:]) / sum(rv[-8:-4]) - 1
+    prior = ttm(Q, "rev", end=e - 4) if e is not None else None
+    if rev is not None and prior:
+        g = rev / prior - 1
     elif len((A.get("m") or {}).get("rev") or []) >= 2:
         ra = A["m"]["rev"]
         if ra[-1] is not None and ra[-2]:
@@ -855,6 +867,8 @@ def main():
             except Exception as e:
                 LOG["errors"].append(f"{t} yahoo: {str(e)[:160]}")
         if fin:
+            if fin.get("yahoo_only") or not fin.get("cur"):
+                fin["cur"] = ((yfx or {}).get("info") or {}).get("financialCurrency") or fin.get("cur") or "USD"
             fin["n"] = fin.get("n") or u.get("n")
             fin["ai"] = u.get("ai")
             jdump(OUT / "fin" / f"{t}.json", fin)
