@@ -89,6 +89,8 @@ def sec_get(url, tries=3):
             return None
         if r.status_code == 403 and "sec_403" not in LOG:
             txt = re.sub(r"<[^>]+>", " ", r.text)
+            if CONTACT:
+                txt = txt.replace(CONTACT, "[contact]")  # never write the contact into the public log
             LOG["sec_403"] = re.sub(r"\s+", " ", txt)[:400]
         if r.status_code in (403, 429) and i < tries - 1:
             time.sleep(10 * (i + 1))
