@@ -30,7 +30,7 @@ OUT = ROOT / "data" / "sec" / "detail"
 OUT.mkdir(parents=True, exist_ok=True)
 LOG_P = ROOT / "logs" / "sec" / "detail_engine.json"
 STATE_P = OUT / "_state.json"
-VERSION = 1
+VERSION = 2
 NOW = se.NOW
 ONLY = [t.strip().upper() for t in os.environ.get("DETAIL_ONLY", "").split(",") if t.strip()]
 BUDGET_S = float(os.environ.get("DETAIL_BUDGET_S", "2400"))
@@ -96,11 +96,19 @@ def parse_labels(content):
     return out
 
 
+def tidy(lbl):
+    lbl = re.sub(r"\s*\[(member|Member|domain|Domain|axis|Axis)\]\s*$", "", lbl).strip()
+    if lbl.isupper() and len(lbl) > 3:
+        lbl = " ".join(w if len(w) <= 3 and w not in ("AND", "OF", "THE") else w.capitalize() for w in lbl.split()).replace(" And ", " and ")
+    lbl = re.sub(r"\s+Segment$", "", lbl)
+    return lbl
+
+
 def label_of(qname, labels):
     key = qname.replace(":", "_")
     if key in labels:
-        return labels[key]
-    return humanize(qname)
+        return tidy(labels[key])
+    return tidy(humanize(qname))
 
 
 # ---------------------------------------------------------------- XBRL instance
@@ -228,17 +236,26 @@ def concentration(facts):
         if f["n"] not in CONC_CONCEPTS:
             continue
         d = f["dims"]
-        bench = typ = who = None
+        bench = typ = who = seg = None
+        others = []
         for ax, mem in d.items():
             a = ax.split(":")[-1]
             if "Benchmark" in a:
                 bench = humanize(mem)
             elif "ConcentrationRiskByType" in a or "ConcentrationRiskType" in a:
                 typ = humanize(mem)
-            else:
+            elif "MajorCustomers" in a or "Customer" in a or "Supplier" in a or "Vendor" in a:
                 who = (ax, mem)
+            elif "Segment" in a:
+                seg = mem
+            else:
+                others.append((ax, mem))
+        if who is None and others:
+            who = others[0]
+        if who is None and seg:
+            who = ("us-gaap:StatementBusinessSegmentsAxis", seg)
         v = f["v"] * 100 if f["v"] <= 1.0 else f["v"]
-        rows.append({"bench": bench, "type": typ, "axis": who[0] if who else None, "who": who[1] if who else None, "pct": round(v, 2),
+        rows.append({"bench": bench, "type": typ, "axis": who[0] if who else None, "who": who[1] if who else None, "seg": seg, "pct": round(v, 2),
                      "end": f["en"].isoformat(), "days": f["days"]})
     if not rows:
         return []
@@ -327,7 +344,9 @@ def text_disclosures(content):
     geo = top_sentences(sents, GEO_PAT, re.compile(r"revenue|sales|operations|supply|customers|products", re.I), 3)
     named = sorted({k for s in sup for k in KNOWN_SUPPLIERS if re.search(r"\b" + re.escape(k) + r"\b", s)})
     pcts = []
-    for s in cus:
+    for s in cus[:2]:
+        if not re.search(r"\bcustomer", s, re.I):
+            continue
         for m in PCT_REV.finditer(s):
             pcts.append(float(m.group(1)))
     return {"sup": sup, "cus": cus, "geo": geo, "sup_named": named, "cus_pcts": sorted(set(pcts), reverse=True)[:6], "n_sent": len(sents)}

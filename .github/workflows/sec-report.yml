@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 90
     env:
       SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
-      DETAIL_ONLY: ${{ github.event.inputs.only || 'NVDA,AAPL,TSM,JPM,ORCL,MSFT,AMZN,XOM' }}
+      DETAIL_ONLY: ${{ github.event.inputs.only || '' }}
     steps:
       - uses: actions/checkout@v4
         with:

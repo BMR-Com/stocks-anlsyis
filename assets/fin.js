@@ -10,7 +10,7 @@ const FIN = (() => {
   const D = {}; const charts = {};
   let SUM = null, UNI = null, sym = null, view = "screen", freq = "q", yoy = false, rowSel = {}, uf = "all", usort = { k: "mcap", dir: -1 }, built = false;
   let flt = { form: "all", q: "", year: "all", show: 200 };
-  const VIEWS = [["overview", "Overview"], ["an", "Analytics"], ["is", "Income statement"], ["bs", "Balance sheet"], ["cf", "Cash flow"], ["stats", "Valuation"],
+  const VIEWS = [["report", "Report"], ["overview", "Overview"], ["an", "Analytics"], ["is", "Income statement"], ["bs", "Balance sheet"], ["cf", "Cash flow"], ["stats", "Valuation"],
     ["flow", "Income flow"], ["filings", "Filings"], ["short", "Short interest"], ["own", "13F holders"], ["earn", "Earnings"]];
   const COL = { blue: "#5AA9E6", green: "#34C289", red: "#E06A50", gold: "#D2A93F", violet: "#8C7BE0", teal: "#2FA36B", grey: "#8A9A92", grid: "rgba(255,255,255,.05)", tick: "#5F7169" };
 
@@ -31,9 +31,9 @@ const FIN = (() => {
   async function J(p) { try { return await BMR.json(p); } catch (e) { return null; } }
   async function loadCo(t) {
     if (D[t]) return D[t];
-    const [fin, fil, yf, sh, own, an] = await Promise.all([J(`data/sec/fin/${t}.json`), J(`data/sec/filings/${t}.json`), J(`data/sec/yf/${t}.json`),
-      J(`data/sec/short/${t}.json`), J(`data/sec/13f/${t}.json`), J(`data/sec/an/${t}.json`)]);
-    D[t] = { fin, fil, yf, sh, own, an };
+    const [fin, fil, yf, sh, own, an, rep] = await Promise.all([J(`data/sec/fin/${t}.json`), J(`data/sec/filings/${t}.json`), J(`data/sec/yf/${t}.json`),
+      J(`data/sec/short/${t}.json`), J(`data/sec/13f/${t}.json`), J(`data/sec/an/${t}.json`), J(`data/sec/rep/${t}.json`)]);
+    D[t] = { fin, fil, yf, sh, own, an, rep };
     return D[t];
   }
 
@@ -110,7 +110,7 @@ const FIN = (() => {
       </div>`;
     $("fnAll").onclick = () => go(null, "screen");
     $("fnSec").onclick = () => go(null, "sectors");
-    $("fnSearch").onchange = e => { const v = e.target.value.trim().toUpperCase().split(/\s|·/)[0]; if (v) go(v, view === "screen" ? "overview" : view); e.target.value = ""; };
+    $("fnSearch").onchange = e => { const v = e.target.value.trim().toUpperCase().split(/\s|·/)[0]; if (v) go(v, view === "screen" || view === "sectors" ? "report" : view); e.target.value = ""; };
     $("fnClose").onclick = () => $("fnModal").style.display = "none";
     $("fnModal").onclick = e => { if (e.target.id === "fnModal") $("fnModal").style.display = "none"; };
     $("fnDl").onclick = () => { const a = document.createElement("a"); a.download = CARD.file || "bmr-card.png"; a.href = $("fnCard").toDataURL("image/png"); a.click(); };
@@ -123,7 +123,7 @@ const FIN = (() => {
   const note = s => $("fnCardNote").textContent = s;
 
   function setHash() {
-    const h = "#fin" + (sym ? "/" + sym + (view !== "overview" ? "/" + view : "") : (view === "sectors" ? "/sectors" : ""));
+    const h = "#fin" + (sym ? "/" + sym + (view !== "report" ? "/" + view : "") : (view === "sectors" ? "/sectors" : ""));
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   async function go(t, v) {
@@ -147,7 +147,7 @@ const FIN = (() => {
       $("fnCap").textContent = SUM ? `${rows.length} companies · data as of ${String(SUM.updated || "").slice(0, 10)}` : "Data is building in GitHub Actions";
       const hm = location.hash.slice(1).split("/");
       if (hm[0] === "fin" && hm[1] === "sectors") { sym = null; view = "sectors"; }
-      else if (hm[0] === "fin" && hm[1]) { sym = decodeURIComponent(hm[1]).toUpperCase(); view = hm[2] || "overview"; }
+      else if (hm[0] === "fin" && hm[1]) { sym = decodeURIComponent(hm[1]).toUpperCase(); view = hm[2] || "report"; }
     }
     await render();
   }
@@ -155,7 +155,7 @@ const FIN = (() => {
   window.addEventListener("hashchange", () => {
     const hm = location.hash.slice(1).split("/");
     if (hm[0] !== "fin") return;
-    const nv = hm[1] === "sectors" ? "sectors" : hm[1] ? (hm[2] || "overview") : "screen";
+    const nv = hm[1] === "sectors" ? "sectors" : hm[1] ? (hm[2] || "report") : "screen";
     const ns = hm[1] && hm[1] !== "sectors" ? decodeURIComponent(hm[1]).toUpperCase() : null;
     if (shown && nv === view && ns === sym) return;
     sym = ns; view = nv;
@@ -176,7 +176,8 @@ const FIN = (() => {
     const body = $("fnBody");
     if (!d.fin && !d.fil && !d.yf) { body.innerHTML = `<div class="panel"><p class="cap">No data for ${esc(sym)} yet. The list covers AI-sector names and every US-listed company above $100bn; data builds in GitHub Actions each weekday evening.</p></div>`; return; }
     try {
-      if (view === "overview") overview(d);
+      if (view === "report") REPORT.render($("fnBody"), { rep: d.rep, an: d.an, d, sym, h: HELP, state: RSTATE });
+      else if (view === "overview") overview(d);
       else if (["is", "bs", "cf"].includes(view)) statement(d, view);
       else if (view === "stats") await valuation(d);
       else if (view === "flow") flow(d);
@@ -221,7 +222,7 @@ const FIN = (() => {
     $("fnBody").querySelectorAll("[data-uf]").forEach(c => c.onclick = () => { uf = c.dataset.uf; screener(); });
     $("fnScrQ").oninput = () => { const p = $("fnScrQ").selectionStart; screener(); const i = $("fnScrQ"); i.focus(); i.setSelectionRange(p, p); };
     $("fnScr").querySelectorAll("th").forEach(th => th.onclick = () => { const k2 = th.dataset.k; usort = { k: k2, dir: usort.k === k2 ? -usort.dir : (["t", "n", "nextEarn"].includes(k2) ? 1 : -1) }; screener(); });
-    $("fnScr").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => go(tr.dataset.t, "overview"));
+    $("fnScr").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => go(tr.dataset.t, "report"));
   }
 
   /* ---------- company header */
@@ -640,6 +641,8 @@ const FIN = (() => {
   const SEVC = { high: COL.red, med: COL.gold, low: COL.grey };
   const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th"));
   const TONE = { red: COL.red, amber: COL.gold, green: COL.green };
+  const RSTATE = {};
+  const HELP = { esc, big, pct, num, sgnPct, card: o => card(o), linkFor: (v, e) => linkFor(v, e), charts, go: (t, v) => go(t, v) };
   const LOWER_BETTER = new Set(["dio", "dso", "sbci", "ndebitda", "capexi", "dil", "gwta", "capexda"]);
   function spark(vals, w = 120, h = 28, color = COL.blue) {
     const v = (vals || []).map(x => x == null || !Number.isFinite(x) ? null : x), ok = v.filter(x => x != null);
@@ -701,9 +704,9 @@ const FIN = (() => {
     const peers = (a.peers || []);
     $("fnBody").innerHTML = `
       <div class="fgrid" style="grid-template-columns:repeat(8,1fr);margin-bottom:12px">${tiles.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:13px">${v}</div></div>`).join("")}</div>
-      <div class="panel" style="padding:0;overflow:hidden"><h2 style="padding:12px 14px 0">Key metrics for ${esc(a.grpLabel.toLowerCase())}</h2>
-        <p class="cap" style="padding:0 14px">Trailing twelve months where quarterly filings allow, otherwise the latest fiscal year. Arrows are green when the move is good for the business.</p>
-        <div style="overflow-x:auto"><table><thead><tr><th>Metric</th><th>Latest</th><th>1 year ago</th><th>3 years ago</th><th>Last 12 periods</th><th>10-year percentile</th><th>Sector median</th><th></th></tr></thead><tbody>${kRows}</tbody></table></div></div>
+      <div class="panel"><h2>Key metrics for ${esc(a.grpLabel.toLowerCase())}</h2>
+        <p class="cap">Trailing twelve months where quarterly filings allow, otherwise the latest fiscal year. Chips show the change over one and three years: green when the move is good for the business. The bar shows where today sits in the company's own 10-year range.</p>
+        ${REPORT.metricCards(K, med, fk, HELP)}</div>
       <div class="two">
         <div class="panel"><h2>Accounting and filing checks</h2>${flagRows}
           ${a.piotroski ? `<div class="sechead">Piotroski F-score ${a.piotroski.score} of ${a.piotroski.of} · ${esc(a.piotroski.fy)}</div><div>${pio}</div>` : ""}
