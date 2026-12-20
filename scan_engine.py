@@ -73,19 +73,39 @@ def get_russell2000():
         start = next(i for i, ln in enumerate(lines) if ln.startswith('"Ticker"') or ln.startswith("Ticker"))
         df = pd.read_csv(io.StringIO("\n".join(lines[start:])))
         tick = df["Ticker"].dropna().astype(str)
-        return [t.replace(".", "-") for t in tick if t.isalpha()]
+        return [t.replace(".", "-") for t in tick if TICK_RE.match(t.replace(".", "-"))]
     except Exception as e:
         print(f"  russell2000 fetch failed: {e}"); return []
 
 FALLBACK = ["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","AVGO","HOOD","SPY",
             "AMD","NFLX","CRM","ADBE","PLTR","COIN","MU","MARA","SOFI","RIVN"]
 
+import re as _re
+TICK_RE = _re.compile(r"^[A-Z]{1,5}(-[A-Z])?$")          # keeps class shares such as BRK-B and BF-B
+UNI_CACHE = os.path.join("cache", "universe.json")       # last good constituent list per source
+
 def build_universe():
-    syms = set()
-    if "SP500" in INCLUDE:       syms |= set(get_sp500())
-    if "NASDAQ100" in INCLUDE:   syms |= set(get_nasdaq100())
-    if "RUSSELL2000" in INCLUDE: syms |= set(get_russell2000())
-    syms = sorted(s for s in syms if s and s.isalpha() and len(s) <= 5)
+    try:
+        last = json.load(open(UNI_CACHE))
+    except Exception:
+        last = {}
+    syms, got = set(), {}
+    for key, fn in (("SP500", get_sp500), ("NASDAQ100", get_nasdaq100), ("RUSSELL2000", get_russell2000)):
+        if key not in INCLUDE:
+            continue
+        lst = [x for x in fn() if x and TICK_RE.match(x)]
+        if len(lst) < {"SP500": 400, "NASDAQ100": 80, "RUSSELL2000": 1000}[key]:
+            print(f"  WARNING {key}: only {len(lst)} names fetched — using last good list ({len(last.get(key, []))})")
+            lst = last.get(key, lst)
+        got[key] = lst
+        syms |= set(lst)
+    try:
+        os.makedirs("cache", exist_ok=True)
+        json.dump({**last, **{k: v for k, v in got.items() if v}}, open(UNI_CACHE, "w"))
+    except Exception:
+        pass
+    print("  universe sources: " + ", ".join(f"{k} {len(v)}" for k, v in got.items()))
+    syms = sorted(syms)
     if not syms:
         print("  universe empty — using fallback list")
         syms = FALLBACK
@@ -95,7 +115,7 @@ def build_universe():
 
 
 # ============================ per-ticker scan ============================
-BULL = {"bullish divergence","near EMA20","near EMA50","near SMA200",
+BULL = {"bullish divergence","support at EMA20","support at EMA50","support at SMA200",
         "MACD bull cross","RSI oversold","golden cross","50d breakout","volume spike"}
 def _bias(ideas):
     bull = sum(1 for i in ideas if i in BULL and "bear" not in i)
@@ -119,7 +139,8 @@ def scan_one(t, df):
     d20, d50, d200 = dist(e20), dist(e50), dist(s200)
     for d, name in ((d20,"EMA20"),(d50,"EMA50"),(d200,"SMA200")):
         if d is not None and abs(d) <= NEAR_MA_PCT:
-            ideas.append(f"near {name}")
+            # just above the average = testing it as support (bullish); just below = testing it as resistance
+            ideas.append(f"support at {name}" if d >= 0 else f"resistance at {name}")
 
     if mh.iloc[-1] > 0 >= mh.iloc[-2]: ideas.append("MACD bull cross")
     if mh.iloc[-1] < 0 <= mh.iloc[-2]: ideas.append("MACD bear cross")
@@ -182,7 +203,7 @@ def fetch_bulk(tickers, period):
             try:
                 df = data[t] if len(batch) > 1 else data
                 if df is not None and not df.dropna(how="all").empty:
-                    frames[t] = df.dropna(how="all")
+                    frames[t] = TA.drop_partial_bar(df.dropna(how="all"))
             except Exception:
                 pass
         print(f"  batch {i//CHUNK+1}/{-(-len(tickers)//CHUNK)}: {len(frames)} loaded")

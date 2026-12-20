@@ -217,6 +217,19 @@ def build(df, symbol, name):
     }
 
 
+def drop_partial_bar(df):
+    """Drop today's bar while the US session is still open (or not yet settled): a run that GitHub starts late can land
+    mid-session, and a part-day bar would otherwise be treated as the daily close."""
+    try:
+        now = pd.Timestamp.now(tz="America/New_York")
+        last = pd.Timestamp(df.index[-1])
+        if last.date() == now.date() and (now.hour, now.minute) < (16, 20):
+            return df.iloc[:-1]
+    except Exception:
+        pass
+    return df
+
+
 # ============================ options / fundamentals / ownership ============================
 def _num(x):
     try:
@@ -304,6 +317,18 @@ def street_view(tk):
     except Exception:
         pass
     return st
+
+
+def _insider_kind(d):
+    """yfinance leaves 'Transaction' blank and puts the description in 'Text'; classify it."""
+    txt = f"{d.get('Transaction') or ''} {d.get('Text') or ''}".lower()
+    for key, lab in (("purchase", "Buy"), ("buy", "Buy"), ("sale", "Sale"), ("sold", "Sale"), ("gift", "Gift"),
+                     ("exercise", "Option exercise"), ("conversion", "Conversion"), ("award", "Award / grant"),
+                     ("grant", "Award / grant"), ("tax", "Tax withholding")):
+        if key in txt:
+            return lab
+    t = str(d.get("Text") or "").strip()
+    return t[:40] if t else "Other"
 
 
 def build_extra(tk):
@@ -406,7 +431,7 @@ def build_extra(tk):
                 d = r.to_dict()
                 out["insider"].append({
                     "insider": str(d.get("Insider", "")), "position": str(d.get("Position", "")),
-                    "transaction": str(d.get("Transaction", "")),
+                    "transaction": _insider_kind(d),
                     "shares": _num(d.get("Shares")), "value": _num(d.get("Value")),
                     "date": str(d.get("Start Date", d.get("Date", "")))[:10],
                 })
@@ -449,7 +474,7 @@ def main():
                 time.sleep(3 * (attempt + 1))
             if df is None or df.empty:
                 print(f"  {sym}: no data after retries (skipped)"); continue
-            df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+            df = drop_partial_bar(df[["Open", "High", "Low", "Close", "Volume"]].dropna())
             # name lookup is best-effort — tk.info is slow/flaky and must not kill the symbol
             name = sym
             try:

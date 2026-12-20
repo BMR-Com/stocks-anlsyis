@@ -3,7 +3,7 @@ name: Update market data
 on:
   schedule:
     - cron: "0 22 * * 1-5"      # 22:00 UTC weekdays — after US market close
-    - cron: "15 14 * * 2-6"     # catch-up: only runs if the evening run did not land
+    - cron: "0 10 * * 2-6"      # catch-up before the US open: only runs if the evening run did not land
   workflow_dispatch:
 
 concurrency:
@@ -25,7 +25,7 @@ jobs:
         id: gate
         run: |
           RUN=1
-          if [ "${{ github.event.schedule }}" = "15 14 * * 2-6" ]; then
+          if [ "${{ github.event.schedule }}" = "0 10 * * 2-6" ]; then
             RUN=$(python3 -c "
           import json, datetime as dt
           try:

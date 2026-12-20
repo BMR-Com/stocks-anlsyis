@@ -72,6 +72,15 @@ def universe():
             except Exception:
                 pass
             u[s] = {"n": n, "g": "Stock", "k": "stock"}
+    # SEC coverage set (large caps incl. ADRs and AI names) so the Stock Picker has prices for every name
+    try:
+        with open("data/sec/rep/index.json") as f:
+            for r in json.load(f).get("rows", []):
+                s = r.get("t")
+                if s and s not in u:
+                    u[s] = {"n": None, "g": "Stock", "k": "stock"}
+    except Exception:
+        pass
     for s, n in ETFS.items():
         u[s] = {"n": n, "g": "ETF", "k": "etf"}
     for s, n in INDEXES.items():

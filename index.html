@@ -22,6 +22,8 @@
 <script src="assets/optpro.js?v=3"></script>
 <script src="assets/report.js?v=7"></script>
 <script src="assets/fin.js?v=8"></script>
+<script src="assets/fund.js?v=1"></script>
+<script src="assets/picker.js?v=1"></script>
 <style>
   :root{--ink:#0E1512;--panel:#131C18;--panel-2:#0F1713;--line:#22302A;--line-soft:#1A2620;
     --txt:#E7EDE9;--muted:#8A9A92;--faint:#5F7169;--brand:#2FA36B;--up:#34C289;--down:#E06A50;
@@ -76,6 +78,17 @@
   .stat .k{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
   .stat .v{font-family:var(--mono);font-size:16px;margin-top:4px;font-weight:600}
   .sechead{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:16px 0 8px;font-weight:600}
+  .stat .fsub{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .fhead{display:flex;justify-content:space-between;align-items:flex-end;margin:2px 0 6px}
+  .fverdict{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}.fv-big{font-size:26px;font-weight:700;margin:4px 0}
+  .fwarn{font-size:11px;color:var(--gold);margin:8px 0;max-width:520px}
+  .fbtn{background:var(--panel-2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer;margin-top:8px}
+  .fsc{display:grid;grid-template-columns:130px 1fr 34px;align-items:center;gap:8px;font-size:11.5px;margin:5px 0;color:var(--muted)}
+  .fsc i{height:7px;background:var(--panel-2);border-radius:4px;overflow:hidden;display:block}.fsc b{display:block;height:100%}
+  .fsc em{font-style:normal;font-family:var(--mono);text-align:right;color:var(--txt)}
+  .pheat{display:inline-block;min-width:30px;padding:2px 5px;border-radius:4px;text-align:center}
+  .fflag{font-size:12px;padding:4px 0;color:var(--muted)}.fflag b{color:var(--txt)}
+  @media(max-width:900px){.fverdict{grid-template-columns:1fr}}
   .note{font-size:11px;color:var(--faint);font-style:italic;margin-top:8px}
   @media(max-width:1100px){.two,.fgrid{grid-template-columns:1fr 1fr}.cwrap{grid-template-columns:1fr;height:auto}#price{height:340px}#rsi,#macd{height:150px}}
   @media(max-width:640px){.fgrid{grid-template-columns:1fr}}
@@ -90,7 +103,8 @@
   <div class="srcbadge" id="srcNote">—</div>
 </header>
 <nav id="nav">
-  <button data-tab="scanner" class="on">Scanner</button>
+  <button data-tab="picker" class="on">Stock Picker</button>
+  <button data-tab="scanner">Scanner</button>
   <button data-tab="optscan">Options Scanner</button>
   <button data-tab="chart">Pro Chart</button>
   <button data-tab="season">Seasonality</button>
@@ -104,7 +118,7 @@
 
 <main>
   <!-- SCANNER -->
-  <section class="tabpage on" id="tab-scanner">
+  <section class="tabpage" id="tab-scanner">
     <div class="ctrls">
       <input id="scanSearch" placeholder="filter ticker…" style="background:var(--panel-2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 10px;font-family:var(--mono);font-size:12px;width:150px;outline:none">
       <span class="chip on" data-scf="all">All</span>
@@ -123,6 +137,9 @@
     </div>
     <p class="note" id="scanNote"></p>
   </section>
+
+  <!-- STOCK PICKER (assets/picker.js) -->
+  <section class="tabpage" id="tab-picker"></section>
 
   <!-- OPTIONS SCANNER -->
   <section class="tabpage" id="tab-optscan">
@@ -158,7 +175,7 @@
       <div class="panel"><h2 id="byStrikeTitle">Open interest by strike</h2><p class="cap">Calls vs puts · all expiries</p><div class="chartbox lg"><canvas id="byStrike"></canvas></div></div>
       <div class="panel"><h2 id="byExpTitle">Open interest by expiry</h2><p class="cap">Bar chart per expiration</p><div class="chartbox lg"><canvas id="byExp"></canvas></div></div>
     </div>
-    <div class="panel"><h2>Gamma exposure by strike</h2><p class="cap">γ (from Yahoo IV) × OI × 100 × spot² × 0.01 · calls +, puts −</p><div class="chartbox lg"><canvas id="gex"></canvas></div></div>
+    <div class="panel"><h2>Gamma exposure by strike</h2><p class="cap">γ (from Yahoo IV) × OI × 100 × spot² × 0.01 · assumes dealers are long calls and short puts (calls +, puts −) — a convention, not observed positioning</p><div class="chartbox lg"><canvas id="gex"></canvas></div></div>
     <div class="panel"><h2>Most active contracts <span style="color:var(--faint);font-weight:400;text-transform:none;letter-spacing:0">· by volume</span></h2><p class="cap">Where today's option volume is concentrated</p><table id="activeTbl"></table></div>
     <div class="panel">
       <div class="ctrls"><h2 style="margin:0">Option chain</h2><select id="expSel" style="margin-left:8px"></select><span class="cap" style="margin:0" id="chainCap"></span></div>
@@ -201,7 +218,7 @@ let SYM=null, cache={}, charts={}, series={}, jcharts={},
 const SCF={
   all:()=>true, bull:r=>r.score>0, bear:r=>r.score<0,
   div:r=>r.ideas.some(i=>i.includes("divergence")),
-  ma:r=>r.ideas.some(i=>i.includes("near")),
+  ma:r=>r.ideas.some(i=>i.includes("near")||i.startsWith("support at")||i.startsWith("resistance at")),
   macd:r=>r.ideas.some(i=>i.includes("MACD")),
   breakout:r=>r.ideas.some(i=>i.includes("breakout")||i.includes("breakdown")),
   rsi:r=>r.ideas.some(i=>i.includes("RSI")),
@@ -220,7 +237,7 @@ async function renderScanner(){
   const th=(k,l)=>`<th data-sk="${k}" style="cursor:pointer">${l}${arrow(k)}</th>`;
   let h=`<thead><tr>${th("t","Ticker")}${th("px","Px")}${th("chg","Chg%")}${th("rsi","RSI")}${th("d20","vs EMA20")}${th("d200","vs SMA200")}${th("h52","52w")}${th("vr","Vol×")}<th style="text-align:left">Ideas</th>${th("score","Score")}</tr></thead><tbody>`;
   rows.forEach(r=>{
-    const tags=r.ideas.map(i=>{const bull=i.includes("bull")||i.includes("golden")||i.includes("oversold")||i.includes("breakout")||i.includes("near")||i==="volume spike"||i==="MACD bull cross";return `<span class="tag2 ${bull?'c':'p'}" style="margin:1px">${i}</span>`;}).join(" ");
+    const tags=r.ideas.map(i=>{const bull=i.includes("bull")||i.includes("golden")||i.includes("oversold")||i.includes("breakout")||i.startsWith("support at")||i.startsWith("near ")||i==="volume spike"||i==="MACD bull cross";return `<span class="tag2 ${bull?'c':'p'}" style="margin:1px">${i}</span>`;}).join(" ");
     const pd=v=>v==null?"—":`<span class="${v>=0?'pos':'neg'}">${(v*100).toFixed(1)}%</span>`;
     h+=`<tr data-t="${r.t}" style="cursor:pointer"><td><b>${r.t}</b></td><td>$${r.px}</td><td>${pd(r.chg)}</td>
       <td class="${r.rsi>70?'neg':r.rsi<30?'pos':'flat'}">${r.rsi}</td><td>${pd(r.d20)}</td><td>${pd(r.d200)}</td><td>${pd(r.h52)}</td>
@@ -255,7 +272,16 @@ const sig=x=>{const a=Math.abs(x);return a>=1e9?(x/1e9).toFixed(2)+"B":a>=1e6?(x
 /* ---------- BS greeks (from Yahoo IV) ---------- */
 const ncdf=x=>0.5*(1+erf(x/Math.SQRT2)), npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
 function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return s*y;}
-function enrichOpt(o){const S=o.spot;o.chain.forEach(c=>{const T=Math.max(c.dte,.5)/365,iv=c.iv||0.001,sq=iv*Math.sqrt(T),d1=(Math.log(S/c.strike)+(0.045+.5*iv*iv)*T)/sq;c.gamma=npdf(d1)/(S*sq);c.delta=c.right==="C"?ncdf(d1):ncdf(d1)-1;});return o;}
+/* drop expiries that have passed since the file was written, recompute days to expiry from today, and skip greeks where
+   Yahoo's IV is missing or implausibly low (<3%) instead of letting a near-zero IV blow up gamma */
+function enrichOpt(o){const S=o.spot,today=new Date().toISOString().slice(0,10),now=Date.now();
+  o.chain=(o.chain||[]).filter(c=>c.expiry>=today);o.expiries=(o.expiries||[]).filter(e=>e>=today);
+  o.chain.forEach(c=>{c.dte=Math.max(0,Math.round((Date.parse(c.expiry+"T21:00:00Z")-now)/864e5));c.ivOk=c.dte>=15;
+    if(!(c.iv>=0.03)){c.gamma=0;c.delta=null;return;}
+    const T=Math.max(c.dte,.5)/365,iv=c.iv,sq=iv*Math.sqrt(T),d1=(Math.log(S/c.strike)+(0.045+.5*iv*iv)*T)/sq;c.gamma=npdf(d1)/(S*sq);c.delta=c.right==="C"?ncdf(d1):ncdf(d1)-1;});
+  if(o.active)o.active=o.active.filter(c=>c.expiry>=today);return o;}
+/* IV from options with under 15 days to expiry is shown greyed out and kept out of IV readings */
+const ivCell=c=>!c||!c.iv?"—":`<span style="${c.ivOk===false?"color:var(--faint)":""}" title="${c.ivOk===false?"under 15 days to expiry: not used in IV readings":""}">${(c.iv*100).toFixed(0)}%${c.ivOk===false?"*":""}</span>`;
 
 /* ========== DATA ========== */
 async function getJSON(p){const r=await fetch(p);if(!r.ok)throw 0;return r.json();}
@@ -372,7 +398,7 @@ function renderOptions(){
   document.getElementById("activeTbl").innerHTML=`<thead><tr><th>Contract</th><th>Vol</th><th>OI</th><th>Vol/OI</th><th>IV</th><th>Last</th></tr></thead><tbody>`+
     act.map(c=>`<tr><td>${fN(c.strike)} <span class="tag2 ${c.right==="C"?"c":"p"}">${c.right==="C"?"CALL":"PUT"}</span> ${c.expiry.slice(5)}</td>
       <td>${f0(c.volume)}</td><td class="flat">${f0(c.oi)}</td><td class="${c.oi&&c.volume>c.oi?'pos':'flat'}">${c.oi?(c.volume/c.oi).toFixed(1)+"×":"—"}</td>
-      <td>${c.iv?(c.iv*100).toFixed(0)+"%":"—"}</td><td>${fN(c.last)}</td></tr>`).join("")+`</tbody>`;
+      <td>${ivCell(c)}</td><td>${fN(c.last)}</td></tr>`).join("")+`</tbody>`;
   // chain
   const sel=document.getElementById("expSel");
   sel.innerHTML=o.expiries.map(e=>`<option>${e}</option>`).join("");
@@ -388,26 +414,16 @@ function renderChain(exp){
     <tr><th>Δ</th><th>IV</th><th>Bid×Ask</th><th>Vol</th><th>OI</th><th>Strike</th><th>OI</th><th>Vol</th><th>Bid×Ask</th><th>IV</th><th>Δ</th></tr></thead><tbody>`;
   strikes.forEach(k=>{const c=g(k,"C"),p=g(k,"P");if(!c&&!p)return;
     const cc=c||{},pp=p||{};
-    h+=`<tr><td class="pos">${fN(cc.delta)}</td><td>${cc.iv?(cc.iv*100).toFixed(0)+"%":"—"}</td><td>${fN(cc.bid)}×${fN(cc.ask)}</td><td>${f0(cc.volume)}</td><td class="flat">${f0(cc.oi)}</td>
+    h+=`<tr><td class="pos">${fN(cc.delta)}</td><td>${ivCell(cc)}</td><td>${fN(cc.bid)}×${fN(cc.ask)}</td><td>${f0(cc.volume)}</td><td class="flat">${f0(cc.oi)}</td>
       <td class="kstrike" style="${k===atm?'color:var(--gold)':''}">${fN(k)}</td>
-      <td class="flat">${f0(pp.oi)}</td><td>${f0(pp.volume)}</td><td>${fN(pp.bid)}×${fN(pp.ask)}</td><td>${pp.iv?(pp.iv*100).toFixed(0)+"%":"—"}</td><td class="neg">${fN(pp.delta)}</td></tr>`;});
+      <td class="flat">${f0(pp.oi)}</td><td>${f0(pp.volume)}</td><td>${fN(pp.bid)}×${fN(pp.ask)}</td><td>${ivCell(pp)}</td><td class="neg">${fN(pp.delta)}</td></tr>`;});
   document.getElementById("chainTbl").innerHTML=h+"</tbody>";
   const dte=(o.chain.find(c=>c.expiry===exp)||{}).dte;
-  document.getElementById("chainCap").textContent=`${dte} DTE`;
+  document.getElementById("chainCap").textContent=`${dte} DTE${dte<15?" · IV marked * is under 15 days to expiry and not used in IV readings":""}`;
 }
 
-/* ========== FUNDAMENTALS TAB ========== */
-function renderFund(){
-  const f=cache[SYM].extra.fundamentals||{};
-  const sec=(title,rows)=>`<div class="sechead">${title}</div><div class="fgrid">`+rows.map(r=>`<div class="stat"><div class="k">${r[0]}</div><div class="v">${r[1]}</div></div>`).join("")+`</div>`;
-  document.getElementById("fundBody").innerHTML=
-    sec("Overview",[["Sector",f.sector||"—"],["Industry",f.industry||"—"],["Market cap","$"+fB(f.marketCap)],["Employees",f0(f.employees)]])+
-    sec("Valuation",[["Trailing P/E",fN(f.trailingPE)],["Forward P/E",fN(f.forwardPE)],["Price/Book",fN(f.priceToBook)],["Price/Sales",fN(f.priceToSales)],["PEG",fN(f.pegRatio)],["Beta",fN(f.beta)],["Div yield",fPct(f.dividendYield)],["Payout",fPct(f.payoutRatio)]])+
-    sec("Profitability",[["Gross margin",fPct(f.grossMargin)],["Operating margin",fPct(f.operatingMargin)],["Profit margin",fPct(f.profitMargin)],["ROE",fPct(f.roe)],["ROA",fPct(f.roa)],["EBITDA","$"+fB(f.ebitda)],["Revenue","$"+fB(f.totalRevenue)],["FCF","$"+fB(f.freeCashflow)]])+
-    sec("Growth & balance sheet",[["Revenue growth",fPct(f.revenueGrowth)],["Earnings growth",fPct(f.earningsGrowth)],["Total cash","$"+fB(f.totalCash)],["Total debt","$"+fB(f.totalDebt)],["Debt/Equity",fN(f.debtToEquity)],["Current ratio",fN(f.currentRatio)],["EPS (ttm)",fN(f.trailingEps)],["EPS (fwd)",fN(f.forwardEps)]])+
-    sec("Range & targets",[["52w high","$"+fN(f.fiftyTwoWeekHigh)],["52w low","$"+fN(f.fiftyTwoWeekLow)],["Analyst target","$"+fN(f.targetMean)],["Rating",(f.recommendation||"—").toUpperCase()]])+
-    `<p class="note">Source: Yahoo Finance fundamentals (free, unofficial). Some fields may be blank depending on the ticker.</p>`;
-}
+/* ========== FUNDAMENTALS TAB (assets/fund.js) ========== */
+function renderFund(){return FUND.render(SYM,cache[SYM]);}
 
 /* ========== OWNERSHIP TAB ========== */
 function renderOwn(){
@@ -432,6 +448,7 @@ async function show(tab){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   document.querySelectorAll(".tabpage").forEach(p=>p.classList.toggle("on",p.id==="tab-"+tab));
   setHash(tab);
+  if(tab==="picker"){await PICK.show();return;}
   if(tab==="scanner"){renderScanner();return;}
   if(tab==="optscan"){renderOptScanner();return;}
   if(tab==="chart"){const s=chartSym||SYM;if(PRO.current()!==s)await PRO.open(s);return;}
@@ -441,10 +458,14 @@ async function show(tab){
   if(tab==="fin"){await FIN.show();return;}
   await load(SYM);
   if(tab==="options")renderOptions();
-  if(tab==="fund")renderFund();
+  if(tab==="fund")await renderFund();
   if(tab==="own")renderOwn();
 }
 /* open a symbol or formula in a tab (used by the commodities page) and keep a shareable link */
+window.BMR_SHOW=show;
+/* Stock Picker row click: watchlist names open Fundamentals, everything else the SEC report */
+window.BMR_PICK_OPEN=t=>{if(WATCH.includes(t)){document.getElementById("symSel").value=t;switchTo(t).then(()=>show("fund"));}
+  else{history.replaceState(null,"","#fin/"+t);show("fin").then(()=>FIN.go(t,"report"));}};
 window.BMR_OPEN=(tab,sym)=>{if(tab==="chart")chartSym=sym;if(tab==="season")seasSym=sym;show(tab);window.scrollTo(0,0);};
 function setHash(tab){if(tab==="fin"){if(!location.hash.startsWith("#fin"))history.replaceState(null,"","#fin");return;}const sym=tab==="chart"?(chartSym||SYM):tab==="season"?(seasSym||SYM):null;
   const h="#"+tab+(sym?"/"+encodeURIComponent(sym):"");if(location.hash!==h)history.replaceState(null,"",h);}
@@ -475,7 +496,7 @@ async function init(){
   if(ht==="chart"&&hs)chartSym=hs;if(ht==="season"&&hs)seasSym=hs;
   if(hs&&syms.includes(hs.toUpperCase()))SYM=hs.toUpperCase();
   sel.value=SYM;await load(SYM);headerQuote();
-  await show(document.getElementById("tab-"+ht)?ht:"scanner");
+  await show(document.getElementById("tab-"+ht)?ht:"picker");
 }
 
 /* ========== SAMPLES (fallback if data/ not served) ========== */

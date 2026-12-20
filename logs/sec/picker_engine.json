@@ -1,0 +1,31 @@
+{
+ "run": "2026-12-20T15:38Z",
+ "n": 204,
+ "errors": [],
+ "coverage": {
+  "Value.dcf_gap": 185,
+  "Value.ey_fwd": 191,
+  "Value.ey_ttm": 181,
+  "Value.fcf_yield": 159,
+  "Quality.fscore": 204,
+  "Quality.gm": 128,
+  "Quality.moat": 193,
+  "Quality.neg_issuance": 175,
+  "Quality.neg_mscore": 157,
+  "Quality.roe": 29,
+  "Quality.roic": 129,
+  "Growth.eps_fwd": 202,
+  "Growth.epsg": 29,
+  "Growth.rev_fwd": 204,
+  "Growth.revg": 203,
+  "Momentum.mom12_1": 137,
+  "Momentum.mom6_1": 137,
+  "Sentiment.beat_share": 203,
+  "Sentiment.rec_change3m": 192,
+  "Sentiment.surprise4": 203,
+  "Risk.neg_vol": 137,
+  "Positioning.breadth": 188,
+  "Positioning.neg_short_chg3m": 202,
+  "Positioning.neg_short_float": 198
+ }
+}

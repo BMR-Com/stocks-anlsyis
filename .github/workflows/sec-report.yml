@@ -8,6 +8,7 @@ on:
       - _models/detail_engine.py
       - _models/damodaran.py
       - _models/valuation_engine.py
+      - _models/picker_engine.py
       - .github/workflows/sec-report.yml
   workflow_dispatch:
     inputs:
@@ -49,6 +50,10 @@ jobs:
       - name: Valuation and report
         run: '[ -f _models/valuation_engine.py ] && python _models/valuation_engine.py || echo "no valuation engine yet"'
         timeout-minutes: 10
+        continue-on-error: true
+      - name: Stock Picker ranking
+        run: python _models/picker_engine.py
+        timeout-minutes: 5
         continue-on-error: true
       - name: Commit data
         run: |
