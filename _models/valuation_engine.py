@@ -609,6 +609,12 @@ def value_company(t, c, an, det, sector_pe):
         if not rev0 or rev0 <= 0:
             rep["val"] = {"status": "n/m", "why": "No revenue yet"}
             return rep
+        n_years = len([x for x in c.a("rev") if x])
+        ttm_now, _ = latest(c.ttm("rev"))
+        q_last, _ = latest(c.q("rev"))
+        if n_years < 3 or (ttm_now is None and q_last and q_last * 4 > 1.5 * rev0):
+            rep["val"] = {"status": "n/m", "why": "Too little reported history for a cash-flow valuation: fewer than three fiscal years, or the latest quarters are missing"}
+            return rep
         m0 = div(ebit0, rev0)
         om_hist = [x for x in (RA.get("om") or [])[-3:] if x is not None]
         own3 = avg(*om_hist) if om_hist else m0
