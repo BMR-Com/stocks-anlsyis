@@ -1,0 +1,2 @@
+date,spot,iv30,iv60,iv90,termSlope,skewExp,put25,call25,rr25,putSkew,pcOI,pcVol,oi,vol,rv20,rv60,ivRv,nearExp,nearMaxPain,monthExp,monthMaxPain
+2026-12-18,226.2,0.5169,0.5779,0.5628,0.0459,2027-01-15,0.5304,0.484,-0.0464,0.0464,0.533,0.51,181569,28891,0.7862,0.7211,-0.2693,2026-12-24,195.0,2027-01-08,195.0
