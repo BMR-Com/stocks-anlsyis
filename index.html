@@ -24,6 +24,7 @@
 <script src="assets/fin.js?v=8"></script>
 <script src="assets/fund.js?v=1"></script>
 <script src="assets/picker.js?v=1"></script>
+<script src="assets/themes.js?v=1"></script>
 <style>
   :root{--ink:#0E1512;--panel:#131C18;--panel-2:#0F1713;--line:#22302A;--line-soft:#1A2620;
     --txt:#E7EDE9;--muted:#8A9A92;--faint:#5F7169;--brand:#2FA36B;--up:#34C289;--down:#E06A50;
@@ -104,6 +105,7 @@
 </header>
 <nav id="nav">
   <button data-tab="picker" class="on">Stock Picker</button>
+  <button data-tab="themes">Themes</button>
   <button data-tab="scanner">Scanner</button>
   <button data-tab="optscan">Options Scanner</button>
   <button data-tab="chart">Pro Chart</button>
@@ -140,6 +142,9 @@
 
   <!-- STOCK PICKER (assets/picker.js) -->
   <section class="tabpage" id="tab-picker"></section>
+
+  <!-- THEMES (assets/themes.js) -->
+  <section class="tabpage" id="tab-themes"></section>
 
   <!-- OPTIONS SCANNER -->
   <section class="tabpage" id="tab-optscan">
@@ -449,6 +454,7 @@ async function show(tab){
   document.querySelectorAll(".tabpage").forEach(p=>p.classList.toggle("on",p.id==="tab-"+tab));
   setHash(tab);
   if(tab==="picker"){await PICK.show();return;}
+  if(tab==="themes"){await THEMES.show();return;}
   if(tab==="scanner"){renderScanner();return;}
   if(tab==="optscan"){renderOptScanner();return;}
   if(tab==="chart"){const s=chartSym||SYM;if(PRO.current()!==s)await PRO.open(s);return;}

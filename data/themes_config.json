@@ -1,0 +1,116 @@
+{
+  "note": "Thematic watchlists. Edit this file to add or change themes; themes_engine.py rebuilds data/themes.json each weekday evening. 'added' is the baseline date for the since-added return. side 'short' means the basket is a short idea (performance shown from the short side).",
+  "themes": [
+    {
+      "id": "pqc_hardware",
+      "name": "Post-quantum crypto: hardware refresh",
+      "group": "Cyber / PQC",
+      "source": "Citrini Research (Dec 2026); William Blair; Goldman Sachs",
+      "added": "2026-12-02",
+      "side": "long",
+      "thesis": "NSA/CISA call (2 Dec 2026) to accelerate the move to post-quantum cryptography could turn part of the migration into a hardware replacement cycle: ADCs, firewalls, edge network gear, security chips and roots of trust.",
+      "tickers": ["FFIV", "CSCO", "ANET", "RMBS", "LSCC", "IBM", "MCHP", "SILC"]
+    },
+    {
+      "id": "pqc_firewall",
+      "name": "Post-quantum crypto: firewall and network security",
+      "group": "Cyber / PQC",
+      "source": "Goldman Sachs; Barclays (Dec 2026)",
+      "added": "2026-12-02",
+      "side": "long",
+      "thesis": "PQC is mostly a network encryption and key-exchange problem, so vendors that terminate encrypted traffic (firewalls, SASE, CDN) see the upgrade first.",
+      "tickers": ["PANW", "FTNT", "CHKP", "NET", "ZS", "CRWD"]
+    },
+    {
+      "id": "c26_bs_jobs",
+      "name": "AI headcount cuts (\"BS Jobs\")",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "long",
+      "thesis": "Companies with low net income per employee that can use AI to strip out layers of management and lift margins.",
+      "tickers": ["ACN", "IBM", "ZM", "TGT", "UPS", "INTU", "DG", "GIB", "AVY", "BAH", "CTSH"]
+    },
+    {
+      "id": "c26_on_device_long",
+      "name": "On-device AI (long)",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "long",
+      "thesis": "Inference moving onto phones and edge devices favours mobile SoC and analog suppliers.",
+      "tickers": ["2454.TW", "QCOM", "ADI", "AAPL"]
+    },
+    {
+      "id": "c26_on_device_short",
+      "name": "On-device AI (short: memory-cost losers)",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "short",
+      "thesis": "PC, console and peripheral makers squeezed by component costs.",
+      "tickers": ["0992.HK", "7974.T", "HPQ", "DELL", "CRSR"]
+    },
+    {
+      "id": "c26_gop_house",
+      "name": "GOP loses the House (managed care)",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "long",
+      "thesis": "Event basket: Medicaid/ACA-exposed insurers benefit if Republicans lose the House in the 2026 midterms.",
+      "tickers": ["MOH", "CNC", "OSCR"]
+    },
+    {
+      "id": "c26_midterm_ads",
+      "name": "Midterm political ad spending",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "long",
+      "thesis": "Event basket: broadcasters and agencies that collect midterm political ad dollars.",
+      "tickers": ["OMC", "WPP", "NXST", "TGNA", "SBGI"]
+    },
+    {
+      "id": "c26_fat_redistribution",
+      "name": "Next-gen obesity (fat redistribution)",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "long",
+      "thesis": "RNA-based obesity drugs aimed at the weight-regain and muscle-loss problems of GLP-1s.",
+      "tickers": ["WVE", "ARWR", "ALNY"]
+    },
+    {
+      "id": "c26_girlfriend",
+      "name": "Girlfriend Index (luxury)",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "long",
+      "thesis": "Female consumer spending trends tracked through social media into luxury and premium brands.",
+      "tickers": ["MC.PA", "KER.PA", "RL", "CFR.SW", "AS", "1913.HK"]
+    },
+    {
+      "id": "c26_slop_bowl",
+      "name": "Slop bowls (restaurant automation)",
+      "group": "Citrini 26 for 2026",
+      "source": "Citrini Research, 26 Trades for 2026 (public press coverage)",
+      "added": "2025-12-17",
+      "side": "long",
+      "thesis": "Bowl chains cutting labour through back-of-house automation, plus the automation suppliers.",
+      "tickers": ["CMG", "CAVA", "SG", "6954.T", "CPG.L"]
+    },
+    {
+      "id": "agentic_utilities",
+      "name": "Agentic utilities",
+      "group": "Citrini 2026 themes",
+      "source": "Citrini Research (2026)",
+      "added": null,
+      "side": "long",
+      "thesis": "Communications and infrastructure software that AI agents use as plumbing (messaging, voice, numbers).",
+      "tickers": ["TWLO", "BAND"]
+    }
+  ],
+  "benchmarks": ["SPY", "QQQ"]
+}

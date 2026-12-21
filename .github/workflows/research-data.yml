@@ -24,6 +24,9 @@ jobs:
       - name: TradingView feed add-on (LME zinc, nickel, lead and ICE gasoil); kept separate so a failed install can't stop the run
         run: pip install --no-cache-dir git+https://github.com/rongardF/tvdatafeed.git
         continue-on-error: true
+      - name: Thematic watchlists
+        run: python themes_engine.py
+        continue-on-error: true
       - name: Options chains and analytics
         run: python options_engine.py
         continue-on-error: true

@@ -1,0 +1,141 @@
+"""Thematic watchlists -> data/themes.json
+
+Reads data/themes_config.json (themes, tickers, date added, side), downloads ~2 years of daily
+closes from Yahoo for every ticker plus the benchmarks, and writes per-ticker and per-theme
+performance: 1D/1W/1M/3M/6M/YTD/1Y, since added, distance to 52-week high, RSI(14), trend vs
+50/200-day averages, and an equal-weight basket index (since added, or 1 year) against SPY.
+Returns are in each stock's local currency. Short baskets are scored from the short side.
+"""
+import json, math, datetime as dt
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+CFG = "data/themes_config.json"
+OUT = "data/themes.json"
+WINDOWS = {"d1": 1, "w1": 5, "m1": 21, "m3": 63, "m6": 126, "y1": 252}
+
+
+def num(x, d=4):
+    try:
+        x = float(x)
+        return None if math.isnan(x) or math.isinf(x) else round(x, d)
+    except Exception:
+        return None
+
+
+def rsi(s, n=14):
+    d = s.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
+def download(tickers):
+    frames = []
+    for i in range(0, len(tickers), 40):
+        chunk = tickers[i:i + 40]
+        for attempt in range(3):
+            try:
+                df = yf.download(chunk, period="2y", interval="1d", auto_adjust=True,
+                                 progress=False, group_by="column", threads=True)["Close"]
+                if isinstance(df, pd.Series):
+                    df = df.to_frame(chunk[0])
+                frames.append(df)
+                break
+            except Exception as e:
+                print("download retry", attempt, e)
+    px = pd.concat(frames, axis=1) if frames else pd.DataFrame()
+    px.index = pd.to_datetime(px.index).tz_localize(None)
+    return px.loc[:, ~px.columns.duplicated()]
+
+
+def stock_stats(s, added):
+    s = s.dropna()
+    if len(s) < 30:
+        return None
+    last = s.iloc[-1]
+    r = {"px": num(last, 2), "asOf": s.index[-1].strftime("%Y-%m-%d")}
+    for k, n in WINDOWS.items():
+        r[k] = num(last / s.iloc[-1 - n] - 1) if len(s) > n else None
+    ytd = s[s.index < pd.Timestamp(s.index[-1].year, 1, 1)]
+    r["ytd"] = num(last / ytd.iloc[-1] - 1) if len(ytd) else None
+    if added:
+        base = s[s.index <= pd.Timestamp(added)]
+        r["since"] = num(last / base.iloc[-1] - 1) if len(base) else None
+    w = s.iloc[-252:]
+    r["h52"] = num(last / w.max() - 1)
+    r["rsi"] = num(rsi(s).iloc[-1], 1)
+    sma50, sma200 = s.rolling(50).mean().iloc[-1], s.rolling(200).mean().iloc[-1]
+    r["a50"] = None if np.isnan(sma50) else bool(last > sma50)
+    r["a200"] = None if np.isnan(sma200) else bool(last > sma200)
+    return r
+
+
+def basket_index(px, tickers, start, side):
+    cols = [t for t in tickers if t in px.columns]
+    if not cols:
+        return None
+    sub = px[cols].loc[pd.Timestamp(start):].ffill()
+    sub = sub.loc[:, sub.iloc[0].notna()]
+    if sub.empty or len(sub) < 2:
+        return None
+    rel = (sub / sub.iloc[0]).mean(axis=1)  # equal weight at start, buy and hold
+    if side == "short":
+        rel = 2 - rel
+    return rel
+
+
+def main():
+    cfg = json.load(open(CFG))
+    themes, bench = cfg["themes"], cfg.get("benchmarks", ["SPY"])
+    tickers = sorted({t for th in themes for t in th["tickers"]} | set(bench))
+    px = download(tickers)
+    print(f"prices: {px.shape[1]}/{len(tickers)} tickers, last {px.index[-1].date() if len(px) else None}")
+
+    one_year_ago = (px.index[-1] - pd.Timedelta(days=365)).strftime("%Y-%m-%d")
+    spy = px["SPY"].dropna() if "SPY" in px else None
+    out_themes, stocks = [], {}
+    for th in themes:
+        added, side = th.get("added"), th.get("side", "long")
+        rows = []
+        for t in th["tickers"]:
+            st = stock_stats(px[t], added) if t in px else None
+            if st:
+                stocks[t] = st
+            rows.append({"t": t, **(st or {"missing": True})})
+        sgn = -1 if side == "short" else 1
+        agg = {}
+        for k in list(WINDOWS) + ["ytd", "since"]:
+            v = [r[k] for r in rows if r.get(k) is not None]
+            agg[k] = num(sgn * float(np.mean(v))) if v else None
+        start = added if added and added >= one_year_ago else one_year_ago
+        idx = basket_index(px, th["tickers"], start, side)
+        series = None
+        if idx is not None and spy is not None:
+            sp = spy.loc[idx.index[0]:]
+            sp = sp / sp.iloc[0]
+            series = {"d": [d.strftime("%Y-%m-%d") for d in idx.index],
+                      "v": [num(x * 100, 2) for x in idx.values],
+                      "spy": [num(sp.get(d, np.nan) * 100, 2) for d in idx.index]}
+        spy_since = None
+        if added and spy is not None:
+            b = spy[spy.index <= pd.Timestamp(added)]
+            spy_since = num(spy.iloc[-1] / b.iloc[-1] - 1) if len(b) else None
+        breadth = [r for r in rows if r.get("a50") is not None]
+        out_themes.append({
+            "id": th["id"], "name": th["name"], "group": th.get("group", ""), "source": th.get("source", ""),
+            "added": added, "side": side, "thesis": th.get("thesis", ""), "agg": agg, "spySince": spy_since,
+            "above50": num(sum(r["a50"] for r in breadth) / len(breadth), 2) if breadth else None,
+            "indexStart": start, "series": series, "rows": rows,
+        })
+
+    bstats = {b: stock_stats(px[b], None) for b in bench if b in px}
+    json.dump({"updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
+               "asOf": px.index[-1].strftime("%Y-%m-%d"), "bench": bstats,
+               "themes": out_themes}, open(OUT, "w"), separators=(",", ":"))
+    print(f"wrote {OUT}: {len(out_themes)} themes, {len(stocks)} stocks")
+
+
+if __name__ == "__main__":
+    main()
