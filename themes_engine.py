@@ -38,7 +38,7 @@ def download(tickers):
         for attempt in range(3):
             try:
                 raw = yf.download(chunk, period="2y", interval="1d", auto_adjust=True,
-                                  progress=False, group_by="column", threads=True)
+                                  progress=False, group_by="column", threads=False)
                 for f in ("Close", "High", "Low"):
                     df = raw[f]
                     if isinstance(df, pd.Series):
@@ -48,6 +48,18 @@ def download(tickers):
             except Exception as e:
                 print("download retry", attempt, e)
     allp = pd.concat(frames, axis=1) if frames else pd.DataFrame()
+    got = {c.split("|", 1)[1] for c in allp.columns if c.startswith("Close|") and allp[c].notna().any()}
+    for t in [t for t in tickers if t not in got]:  # one more try, one at a time
+        try:
+            raw = yf.download(t, period="2y", interval="1d", auto_adjust=True, progress=False, threads=False)
+            if len(raw):
+                if isinstance(raw.columns, pd.MultiIndex):
+                    raw.columns = raw.columns.get_level_values(0)
+                for f in ("Close", "High", "Low"):
+                    allp[f + "|" + t] = raw[f]
+                print("retried", t)
+        except Exception as e:
+            print("retry failed", t, e)
     allp.index = pd.to_datetime(allp.index).tz_localize(None)
     allp = allp.loc[:, ~allp.columns.duplicated()]
     part = lambda f: allp[[c for c in allp.columns if c.startswith(f + "|")]].rename(columns=lambda c: c.split("|", 1)[1])
@@ -154,7 +166,9 @@ def main():
     themes, bench = cfg["themes"], cfg.get("benchmarks", ["SPY"])
     tickers = sorted({t for th in themes for t in th["tickers"]} | set(bench))
     px, hi, lo = download(tickers)
-    print(f"prices: {px.shape[1]}/{len(tickers)} tickers, last {px.index[-1].date() if len(px) else None}")
+    px = px.loc[:, px.notna().any()]
+    as_of = (px["SPY"].dropna().index[-1] if "SPY" in px else px.index[-1])
+    print(f"prices: {px.shape[1]}/{len(tickers)} tickers, as of {as_of.date()}")
 
     one_year_ago = (px.index[-1] - pd.Timedelta(days=365)).strftime("%Y-%m-%d")
     spy = px["SPY"].dropna() if "SPY" in px else None
@@ -204,7 +218,7 @@ def main():
 
     bstats = {b: stock_stats(px[b], None) for b in bench if b in px}
     json.dump({"updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
-               "asOf": px.index[-1].strftime("%Y-%m-%d"), "bench": bstats,
+               "asOf": as_of.strftime("%Y-%m-%d"), "bench": bstats,
                "themes": out_themes}, open(OUT, "w"), separators=(",", ":"))
     print(f"wrote {OUT}: {len(out_themes)} themes, {len(stocks)} stocks")
 
