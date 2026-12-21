@@ -9,7 +9,108 @@
       "added": "2026-12-02",
       "side": "long",
       "thesis": "NSA/CISA call (2 Dec 2026) to accelerate the move to post-quantum cryptography could turn part of the migration into a hardware replacement cycle: ADCs, firewalls, edge network gear, security chips and roots of trust.",
-      "tickers": ["FFIV", "CSCO", "ANET", "RMBS", "LSCC", "IBM", "MCHP", "SILC"]
+      "tickers": [
+        "FFIV",
+        "CSCO",
+        "ANET",
+        "RMBS",
+        "LSCC",
+        "IBM",
+        "MCHP",
+        "SILC",
+        "ATEN",
+        "FTNT"
+      ],
+      "research": {
+        "title": "Deep dive: the PQC hardware refresh",
+        "asOf": "2026-12-18",
+        "summary": [
+          "The bottleneck is authentication, not encryption. Key exchange can mostly be patched in software, but post-quantum signatures are far larger (a full TLS handshake's authentication data grows roughly 8x to 37x with ML-DSA-44), and the boxes that terminate TLS at scale do that work on RSA/ECC-specific silicon.",
+          "That puts load balancers / application delivery controllers, firewalls and hardware roots of trust first in line for replacement, ahead of generic servers. Critical infrastructure and high-value transaction systems move first.",
+          "Deadlines have been pulled forward: the White House order (June 2026) sets 2030-31 for federal high-value systems, the NSA (2 Dec) asked national security system owners to accelerate immediately, Germany's BSI followed on 3 Dec, CNSA 2.0 procurement rules start 1 Jan 2027, and Cloudflare moved its own target from 2029 to 2027.",
+          "AI-assisted attack tooling is the accelerant: the same tools that make the migration urgent are already in the hands of threat actors, which keeps budgets flowing even if quantum timelines slip.",
+          "The market has moved fast: most of the basket gained 25-65% in a month and several names are at RSI 70+. The edge now is buying the best-positioned names on pullbacks to support, not chasing."
+        ],
+        "picks": [
+          {
+            "t": "FTNT",
+            "rank": 1,
+            "call": "Top pick — buy on pullback",
+            "role": "Firewalls on its own ASICs (FortiASIC): a PQC upgrade means new FortiGate hardware, not a licence key.",
+            "view": "Product revenue +37% and billings +29% in Q3 with guidance raised three times in 2026 — the refresh was already under way before the NSA alert. Largest installed base of hardware firewalls in mid-market and OT.",
+            "buyZone": "168–176",
+            "stop": "155 (50-day)",
+            "resistance": "197 (52-week high)",
+            "risks": "About 10 points of billings growth came from price rises; RSI near 70 after a 50% month."
+          },
+          {
+            "t": "FFIV",
+            "rank": 2,
+            "call": "Buy on pullback — cheapest pure play",
+            "role": "Purest application delivery controller (ADC) play — the box that terminates TLS for most large enterprises.",
+            "view": "Systems revenue +29% (FY26 +31%). FY27 guide (8–9% revenue, systems only upper single digit, EPS $18.00–18.30) was set before the NSA alert, so the hardware line has room to beat. ~25x FY27 EPS, the lowest multiple of the core names.",
+            "buyZone": "410–420",
+            "stop": "385 (50/200-day cluster)",
+            "resistance": "478–483 (52-week high)",
+            "risks": "FY27 framed as an investment year (margins and cash flow compress); refresh demand could fade after older appliances lose support in fiscal Q2."
+          },
+          {
+            "t": "LSCC",
+            "rank": 3,
+            "call": "Own, but wait for a reset",
+            "role": "Hardware root of trust: Mach-N2 control FPGAs are CNSA 2.0-compliant ahead of the 1 Jan 2027 federal procurement gate; AMI adds firmware security retrofit for installed servers.",
+            "view": "Q3 revenue +118%, Q4 guide ~+130%, 2027 growth guided at 60%+ on backlog into 2028. Highest growth in the group, but also the most stretched technically (RSI ~79).",
+            "buyZone": "150–160",
+            "stop": "140",
+            "resistance": "190 (recent high)",
+            "risks": "Valuation ~55x run-rate EPS; growth is mainly AI-server driven, PQC is the kicker; hyperscalers can design their own control logic."
+          },
+          {
+            "t": "ATEN",
+            "rank": 4,
+            "call": "Speculative add on dips",
+            "role": "Small-cap ADC / DDoS vendor — a cheaper, higher-beta version of F5.",
+            "view": "Revenue growth accelerated four quarters in a row to +23% (product +36%); FY26 guide raised twice; 2029 targets of $500m revenue and $2.00 EPS put it near 22x 2029 EPS.",
+            "buyZone": "37–40",
+            "stop": "34",
+            "resistance": "44.7 (52-week high)",
+            "risks": "Customer concentration (largest service-provider customer); memory shortages may cap shipments."
+          },
+          {
+            "t": "CSCO",
+            "rank": 5,
+            "call": "Core holding — add on weakness",
+            "role": "Largest installed base of routers, switches and firewalls; PQC drives an installed-base upgrade cycle.",
+            "view": "Slower grower but the widest exposure to the refresh across enterprise and government; at a 52-week high with RSI ~76 after +35% in a month.",
+            "buyZone": "117–122",
+            "stop": "109 (3 Dec gap)",
+            "resistance": "132 (52-week high)",
+            "risks": "Revenue ramp is likely gradual even if bookings jump; heavily owned."
+          },
+          {
+            "t": "RMBS",
+            "rank": 6,
+            "call": "Watch — needs to clear the 200-day",
+            "role": "Security IP and root-of-trust cores licensed into chips.",
+            "view": "Up ~29% in a month but still below its 200-day average (~104) and far below the 174 high. A daily close above ~104 would confirm the turn.",
+            "buyZone": "close above 104",
+            "stop": "88",
+            "resistance": "104 (200-day)",
+            "risks": "PQC is a small part of revenue today; memory-interface business is cyclical."
+          },
+          {
+            "t": "SILC",
+            "rank": 7,
+            "call": "Avoid chasing",
+            "role": "Network and crypto acceleration cards — a micro-cap pure play.",
+            "view": "Doubled in a month on thin volume. Best treated as a sentiment gauge for the theme rather than a position.",
+            "buyZone": "—",
+            "stop": "—",
+            "resistance": "63 (52-week high)",
+            "risks": "Very thin liquidity; small revenue base."
+          }
+        ]
+      }
     },
     {
       "id": "pqc_firewall",
@@ -19,7 +120,14 @@
       "added": "2026-12-02",
       "side": "long",
       "thesis": "PQC is mostly a network encryption and key-exchange problem, so vendors that terminate encrypted traffic (firewalls, SASE, CDN) see the upgrade first.",
-      "tickers": ["PANW", "FTNT", "CHKP", "NET", "ZS", "CRWD"]
+      "tickers": [
+        "PANW",
+        "FTNT",
+        "CHKP",
+        "NET",
+        "ZS",
+        "CRWD"
+      ]
     },
     {
       "id": "c26_bs_jobs",
@@ -29,7 +137,19 @@
       "added": "2025-12-17",
       "side": "long",
       "thesis": "Companies with low net income per employee that can use AI to strip out layers of management and lift margins.",
-      "tickers": ["ACN", "IBM", "ZM", "TGT", "UPS", "INTU", "DG", "GIB", "AVY", "BAH", "CTSH"]
+      "tickers": [
+        "ACN",
+        "IBM",
+        "ZM",
+        "TGT",
+        "UPS",
+        "INTU",
+        "DG",
+        "GIB",
+        "AVY",
+        "BAH",
+        "CTSH"
+      ]
     },
     {
       "id": "c26_on_device_long",
@@ -39,7 +159,12 @@
       "added": "2025-12-17",
       "side": "long",
       "thesis": "Inference moving onto phones and edge devices favours mobile SoC and analog suppliers.",
-      "tickers": ["2454.TW", "QCOM", "ADI", "AAPL"]
+      "tickers": [
+        "2454.TW",
+        "QCOM",
+        "ADI",
+        "AAPL"
+      ]
     },
     {
       "id": "c26_on_device_short",
@@ -49,7 +174,13 @@
       "added": "2025-12-17",
       "side": "short",
       "thesis": "PC, console and peripheral makers squeezed by component costs.",
-      "tickers": ["0992.HK", "7974.T", "HPQ", "DELL", "CRSR"]
+      "tickers": [
+        "0992.HK",
+        "7974.T",
+        "HPQ",
+        "DELL",
+        "CRSR"
+      ]
     },
     {
       "id": "c26_gop_house",
@@ -59,7 +190,11 @@
       "added": "2025-12-17",
       "side": "long",
       "thesis": "Event basket: Medicaid/ACA-exposed insurers benefit if Republicans lose the House in the 2026 midterms.",
-      "tickers": ["MOH", "CNC", "OSCR"]
+      "tickers": [
+        "MOH",
+        "CNC",
+        "OSCR"
+      ]
     },
     {
       "id": "c26_midterm_ads",
@@ -69,7 +204,13 @@
       "added": "2025-12-17",
       "side": "long",
       "thesis": "Event basket: broadcasters and agencies that collect midterm political ad dollars.",
-      "tickers": ["OMC", "WPP", "NXST", "TGNA", "SBGI"]
+      "tickers": [
+        "OMC",
+        "WPP",
+        "NXST",
+        "TGNA",
+        "SBGI"
+      ]
     },
     {
       "id": "c26_fat_redistribution",
@@ -79,7 +220,11 @@
       "added": "2025-12-17",
       "side": "long",
       "thesis": "RNA-based obesity drugs aimed at the weight-regain and muscle-loss problems of GLP-1s.",
-      "tickers": ["WVE", "ARWR", "ALNY"]
+      "tickers": [
+        "WVE",
+        "ARWR",
+        "ALNY"
+      ]
     },
     {
       "id": "c26_girlfriend",
@@ -89,7 +234,14 @@
       "added": "2025-12-17",
       "side": "long",
       "thesis": "Female consumer spending trends tracked through social media into luxury and premium brands.",
-      "tickers": ["MC.PA", "KER.PA", "RL", "CFR.SW", "AS", "1913.HK"]
+      "tickers": [
+        "MC.PA",
+        "KER.PA",
+        "RL",
+        "CFR.SW",
+        "AS",
+        "1913.HK"
+      ]
     },
     {
       "id": "c26_slop_bowl",
@@ -99,7 +251,13 @@
       "added": "2025-12-17",
       "side": "long",
       "thesis": "Bowl chains cutting labour through back-of-house automation, plus the automation suppliers.",
-      "tickers": ["CMG", "CAVA", "SG", "6954.T", "CPG.L"]
+      "tickers": [
+        "CMG",
+        "CAVA",
+        "SG",
+        "6954.T",
+        "CPG.L"
+      ]
     },
     {
       "id": "agentic_utilities",
@@ -109,8 +267,14 @@
       "added": null,
       "side": "long",
       "thesis": "Communications and infrastructure software that AI agents use as plumbing (messaging, voice, numbers).",
-      "tickers": ["TWLO", "BAND"]
+      "tickers": [
+        "TWLO",
+        "BAND"
+      ]
     }
   ],
-  "benchmarks": ["SPY", "QQQ"]
+  "benchmarks": [
+    "SPY",
+    "QQQ"
+  ]
 }

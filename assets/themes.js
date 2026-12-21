@@ -6,7 +6,7 @@ const THEMES = (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ok = v => v != null && Number.isFinite(+v);
   const pc = (v, d = 1) => !ok(v) ? `<span class="flat">—</span>` : `<span class="${v >= 0 ? "pos" : "neg"}">${v >= 0 ? "+" : ""}${(v * 100).toFixed(d)}%</span>`;
-  let D = null, built = false, grp = "all", sel = null, chart = null;
+  let D = null, built = false, grp = "all", sel = null, chart = null, sub = "basket";
   let tSort = { k: "m1", dir: -1 }, sSort = { k: "m1", dir: -1 };
   const COLS = [["d1", "1D"], ["w1", "1W"], ["m1", "1M"], ["m3", "3M"], ["ytd", "YTD"], ["y1", "1Y"]];
 
@@ -17,10 +17,12 @@ const THEMES = (() => {
       <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto"><table id="thTbl"></table></div></div>
       <div class="panel" id="thDetail" style="display:none">
         <h2 id="thTitle"></h2><p class="cap" id="thThesis"></p>
+        <div class="ctrls" id="thSub" style="margin-bottom:10px"></div>
+        <div id="thDeep" style="display:none"></div><div id="thBasket">
         <div id="thTiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px"></div>
         <div style="height:300px;position:relative"><canvas id="thChart"></canvas></div>
         <div style="overflow:auto;margin-top:12px"><table id="thStocks"></table></div>
-        <p class="note" id="thNote"></p>
+        <p class="note" id="thNote"></p></div>
       </div>
       <div class="panel"><h2>How to read it</h2><p class="cap">Basket returns are the equal-weighted average of the constituents, in each stock's local currency. "Since added" runs from the close on the date the theme first surfaced. Short baskets are shown from the short side, so a positive number means the short worked. "Above 50d" is the share of names trading above their 50-day average. Constituents come from publicly reported research and broker notes; full proprietary lists are not reproduced. Not investment advice.</p></div>`;
   }
@@ -53,7 +55,7 @@ const THEMES = (() => {
     });
     $("thTbl").innerHTML = h + "</tbody>";
     $("thTbl").querySelectorAll("th[data-k]").forEach(x => x.onclick = () => { const k = x.dataset.k; if (tSort.k === k) tSort.dir *= -1; else { tSort.k = k; tSort.dir = k === "name" ? 1 : -1; } table(); });
-    $("thTbl").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => { sel = tr.dataset.id; table(); detail(); });
+    $("thTbl").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => { if (sel !== tr.dataset.id) sub = "basket"; sel = tr.dataset.id; table(); detail(); $("thDetail").scrollIntoView({ behavior: "smooth", block: "start" }); });
   }
 
   function detail() {
@@ -64,6 +66,11 @@ const THEMES = (() => {
     const rel = ok(t.agg.since) && ok(t.spySince) ? t.agg.since - t.spySince : null;
     const tile = (l, v) => `<div class="panel" style="margin:0;padding:10px"><div class="flat" style="font-size:10px">${l}</div><div style="font-size:18px">${v}</div></div>`;
     $("thTiles").innerHTML = tile("Since added", pc(t.agg.since)) + tile("SPY since added", pc(t.spySince)) + tile("Excess vs SPY", pc(rel)) + tile("1 month", pc(t.agg.m1)) + tile("Above 50-day", ok(t.above50) ? Math.round(t.above50 * 100) + "%" : "—");
+    $("thSub").innerHTML = t.research ? `<span class="chip ${sub === "basket" ? "on" : ""}" data-s="basket">Basket</span><span class="chip ${sub === "deep" ? "on" : ""}" data-s="deep">${esc(t.research.title || "Deep dive")}</span>` : "";
+    $("thSub").querySelectorAll("[data-s]").forEach(c => c.onclick = () => { sub = c.dataset.s; detail(); });
+    const deep = !!(t.research && sub === "deep");
+    $("thDeep").style.display = deep ? "" : "none"; $("thBasket").style.display = deep ? "none" : "";
+    if (deep) { research(t); return; }
     if (chart) { chart.destroy(); chart = null; }
     if (t.series) {
       chart = new Chart($("thChart"), { type: "line",
@@ -93,6 +100,38 @@ const THEMES = (() => {
     $("thNote").textContent = `Prices to ${D.asOf} close (local currency). Click a ticker to open its chart.`;
     $("thStocks").querySelectorAll("th[data-k]").forEach(x => x.onclick = () => { const k = x.dataset.k; if (sSort.k === k) sSort.dir *= -1; else { sSort.k = k; sSort.dir = k === "t" ? 1 : -1; } stocks(t); });
     $("thStocks").querySelectorAll("tbody tr[data-t]").forEach(tr => tr.onclick = () => window.BMR_OPEN("chart", tr.dataset.t));
+  }
+
+  const big = v => !ok(v) ? "—" : Math.abs(v) >= 1e12 ? (v / 1e12).toFixed(2) + "T" : Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(1) + "B" : (v / 1e6).toFixed(0) + "M";
+  const n2 = (v, d = 1) => ok(v) ? (+v).toFixed(d) : "—";
+  const pp = v => ok(v) ? (v * 100).toFixed(0) + "%" : "—";
+  function research(t) {
+    const R = t.research;
+    const picks = [...(R.picks || [])].sort((a, b) => a.rank - b.rank);
+    const lvl = (p, k) => p.lv && ok(p.lv[k]) ? p.lv[k].toFixed(2) : "—";
+    const dist = (p, k) => p.lv && ok(p.lv[k]) && p.st && ok(p.st.px) ? ` <span class="flat" style="font-size:10px">(${((p.lv[k] / p.st.px - 1) * 100).toFixed(0)}%)</span>` : "";
+    let h = `<div class="panel" style="margin:0 0 12px"><h2>The thesis</h2><ul style="margin:6px 0 0 18px;line-height:1.55">${(R.summary || []).map(x => `<li style="margin-bottom:6px">${esc(x)}</li>`).join("")}</ul>
+      <p class="note">Ranking and trade levels as of ${esc(R.asOf)} close. Price, technical and fundamental columns below update with each run.</p></div>`;
+    h += `<div class="panel" style="margin:0 0 12px;padding:0;overflow:auto"><table><thead><tr><th>#</th><th>Ticker</th><th style="text-align:left">Call</th><th>Last</th><th>1M</th><th>RSI</th><th>Buy zone</th><th>Stop (daily close)</th><th>Resistance</th>
+      <th>EMA20</th><th>SMA50</th><th>SMA200</th><th>Swing support</th><th>Swing resistance</th><th>ATR</th></tr></thead><tbody>`;
+    picks.forEach(p => { const st = p.st || {};
+      h += `<tr><td class="flat">${p.rank}</td><td><b>${esc(p.t)}</b></td><td style="text-align:left;font-family:var(--ui)">${esc(p.call)}</td><td>${n2(st.px, 2)}</td><td>${pc(st.m1)}</td>
+        <td class="${st.rsi > 70 ? "neg" : st.rsi < 30 ? "pos" : "flat"}">${n2(st.rsi, 0)}</td><td style="color:var(--gold,#D2A93F)">${esc(p.buyZone)}</td><td class="neg">${esc(p.stop)}</td><td>${esc(p.resistance)}</td>
+        <td>${lvl(p, "ema20")}${dist(p, "ema20")}</td><td>${lvl(p, "sma50")}${dist(p, "sma50")}</td><td>${lvl(p, "sma200")}${dist(p, "sma200")}</td><td>${lvl(p, "sup1")}${dist(p, "sup1")}</td><td>${lvl(p, "res1")}${dist(p, "res1")}</td><td class="flat">${lvl(p, "atr")}</td></tr>`; });
+    h += `</tbody></table></div>`;
+    h += `<div class="panel" style="margin:0 0 12px;padding:0;overflow:auto"><table><thead><tr><th>Ticker</th><th>Mkt cap</th><th>Fwd P/E</th><th>Trailing P/E</th><th>Revenue growth</th><th>EPS growth</th><th>Gross margin</th><th>Op margin</th><th>FCF yield</th><th>Short % float</th><th>Analyst target</th><th>Upside</th><th>Next earnings</th></tr></thead><tbody>`;
+    picks.forEach(p => { const f = p.f || {}, px = p.st && p.st.px;
+      h += `<tr><td><b>${esc(p.t)}</b></td><td>${big(f.mcap)}</td><td>${n2(f.fpe)}</td><td>${n2(f.pe)}</td><td>${pc(f.revG, 0)}</td><td>${pc(f.epsG, 0)}</td><td>${pp(f.gm)}</td><td>${pp(f.om)}</td><td>${pp(f.fcfY)}</td><td>${pp(f.si)}</td>
+        <td>${n2(f.target, 0)}</td><td>${ok(f.target) && ok(px) ? pc(f.target / px - 1, 0) : "—"}</td><td class="flat">${esc(f.nextEarn || "—")}</td></tr>`; });
+    h += `</tbody></table><p class="note" style="padding:0 12px 10px">Fundamentals from Yahoo Finance (latest quarter year on year for growth; trailing twelve months for margins and free cash flow).</p></div>`;
+    h += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">` + picks.map(p => `<div class="panel" style="margin:0">
+      <h2>${p.rank}. ${esc(p.t)} <span class="flat" style="font-size:11px;font-weight:400">· ${esc(p.call)}</span></h2>
+      <p class="cap" style="margin-bottom:6px"><b>Role:</b> ${esc(p.role)}</p><p class="cap" style="margin-bottom:6px">${esc(p.view)}</p>
+      <p class="cap" style="margin-bottom:6px"><b>Levels:</b> buy ${esc(p.buyZone)} · stop ${p.stop === "—" ? "—" : "on a daily close below " + esc(p.stop)} · resistance ${esc(p.resistance)}</p>
+      <p class="cap neg"><b>Risks:</b> ${esc(p.risks)}</p>
+      <button class="chip" data-open="${esc(p.t)}" style="margin-top:6px">Open chart</button></div>`).join("") + `</div>`;
+    $("thDeep").innerHTML = h;
+    $("thDeep").querySelectorAll("[data-open]").forEach(b => b.onclick = () => window.BMR_OPEN("chart", b.dataset.open));
   }
 
   async function show() {
