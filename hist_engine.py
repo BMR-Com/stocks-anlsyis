@@ -11,6 +11,7 @@ Run: python hist_engine.py
 """
 import os, json
 import hist_store as HS
+import tv_closes as TVC
 
 ETFS = {
     "SPY": "SPDR S&P 500 ETF", "QQQ": "Invesco QQQ", "IWM": "iShares Russell 2000", "DIA": "SPDR Dow Jones",
@@ -108,9 +109,13 @@ def main():
             got.update(HS.yf_download(rest, start="2000-01-01", interval="1d", chunk=40))
     if old:
         got.update(HS.yf_download(old, period="1mo", interval="1d", chunk=80))
+    merged = {s: HS.merge(have.get(s), got.get(s)) for s in U}
+    # Yahoo can post stock and ETF closes hours late: fill just the missing last bar from TradingView
+    for s, b in TVC.fill({s: merged[s] for s in U if U[s]["k"] in ("stock", "etf")}).items():
+        merged[s] = HS.merge(merged[s], b)
     ok = 0
     for s, meta in U.items():
-        df = HS.merge(have.get(s), got.get(s))
+        df = merged[s]
         if df is None or not len(df):
             continue
         HS.save(s, df)
