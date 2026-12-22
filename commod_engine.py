@@ -103,7 +103,12 @@ def tv_hist(sym, ex, n_bars):
     if d is None or not len(d):
         return None
     d = d.rename(columns={"open": "Open", "high": "High", "low": "Low", "close": "Close", "volume": "Volume"})
-    return HS.clean(d)
+    d = HS.clean(d)
+    if d is not None:
+        # Monday's session opens on Sunday evening, so TradingView stamps it Sunday: move it to Monday
+        d.index = d.index.where(d.index.weekday != 6, d.index + pd.Timedelta(days=1))
+        d = d[~d.index.duplicated(keep="last")].sort_index()
+    return d
 
 
 def snap(df):
