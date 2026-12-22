@@ -1,28 +1,7 @@
 {
- "run": "2026-12-21T21:53Z",
- "done": [
-  {
-   "t": "GD",
-   "facts": 307,
-   "seg": 4,
-   "prod": 2,
-   "geo": 8,
-   "conc": 1,
-   "sup": 4,
-   "cus": 4
-  },
-  {
-   "t": "VLO",
-   "facts": 120,
-   "seg": 3,
-   "prod": 0,
-   "geo": 5,
-   "conc": 0,
-   "sup": 0,
-   "cus": 0
-  }
- ],
- "skipped": 204,
+ "run": "2026-12-22T00:58Z",
+ "done": [],
+ "skipped": 206,
  "errors": [],
- "secs": 2
+ "secs": 0
 }
