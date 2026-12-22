@@ -653,7 +653,7 @@ const FIN = (() => {
   const TONE = { red: COL.red, amber: COL.gold, green: COL.green };
   const RSTATE = {};
   const HELP = { esc, big, pct, num, sgnPct, card: o => card(o), linkFor: (v, e) => linkFor(v, e), charts, go: (t, v) => go(t, v) };
-  const LOWER_BETTER = new Set(["dio", "dso", "sbci", "ndebitda", "capexi", "dil", "gwta", "capexda"]);
+  const LOWER_BETTER = new Set(["dio", "dso", "sbci", "ndebitda", "ndadj", "capexi", "dil", "gwta", "capexda"]);
   function spark(vals, w = 120, h = 28, color = COL.blue) {
     const v = (vals || []).map(x => x == null || !Number.isFinite(x) ? null : x), ok = v.filter(x => x != null);
     if (ok.length < 2) return "";

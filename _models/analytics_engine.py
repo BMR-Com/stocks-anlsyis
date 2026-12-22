@@ -402,6 +402,21 @@ def altman(c, RA, i):
     return {"z": z, "market_value": bool(mve), "fy": RA["labels"][i]}
 
 
+def company_adj(t, fin):
+    """Company-published adjusted EBITDA (hand-kept in company_ebitda.json). Usable only while it covers the latest quarter on file."""
+    m = (jload(Path(__file__).resolve().parent / "company_ebitda.json", {}) or {}).get(t)
+    if not m:
+        return None
+    if m.get("none"):
+        return {"none": m["none"]}
+    ends = [p.get("end") for p in ((fin.get("quarterly") or {}).get("p") or []) if p.get("end")]
+    if not ends or max(ends) != m["qtr"]:
+        return None
+    ttm = m["fy"] + m["ytd"] - m["ytd_prior"]
+    y1 = m["netdebt_y1"] / m["ttm_y1"] if m.get("ttm_y1") and m.get("netdebt_y1") else None
+    return {"ebitda": ttm * 1e6, "netdebt": m["netdebt"] * 1e6, "x": m["netdebt"] / ttm, "x_y1": y1, "qtr": m["qtr"], "note": m.get("note"), "src": m.get("src")}
+
+
 def flags(c, grp, RA, RT, fil):
     F = []
     add = lambda sev, area, msg, val=None: F.append({"sev": sev, "area": area, "msg": msg, "v": val})
@@ -452,11 +467,16 @@ def flags(c, grp, RA, RT, fil):
         if imp and imp > 0:
             add("med", "Balance sheet", f"Goodwill impairment of {imp/1e9:.2f}bn in {RA['labels'][i]}", imp)
         nd = RA["ndebitda"][i]
-        if nd is not None and nd > 3 and not fin:
+        adj = company_adj(c.t, c.fin) or {}
+        if adj.get("x") is not None:
+            if adj["x"] > 3 and not fin:
+                add("high" if adj["x"] > 4.5 else "med", "Leverage", f"Net debt is {adj['x']:.1f}x company-adjusted EBITDA (last 12 months)", adj["x"])
+        elif nd is not None and nd > 3 and not fin:
             add("high" if nd > 4.5 else "med", "Leverage", f"Net debt is {nd:.1f}x EBITDA", nd)
         ic = RA["icov"][i]
         if ic is not None and ic < 4 and not fin:
-            add("high" if ic < 2 else "med", "Leverage", f"Operating profit covers interest only {ic:.1f}x" if ic > 0 else "Operating loss: nothing covers interest from operations", ic)
+            add("high" if ic < 2 else "med", "Leverage", (f"Operating profit covers interest only {ic:.1f}x" if ic > 0 else "Operating loss: nothing covers interest from operations")
+                + (" (reported profit, which includes hedge swings)" if adj.get("x") is not None else ""), ic)
         bbv = c.a("bb")[i] or 0
         iss, rep = c.a("debtiss")[i] or 0, c.a("debtrep")[i] or 0
         if fcf is not None and bbv > max(fcf, 0) * 1.1 and iss > rep and bbv > 0 and not fin:
@@ -774,8 +794,16 @@ def main():
         cc = capital_cycle(RA)
         mgmt = management(c, RA, c.yf, mg)
         infl = inflections(c, RT, Rq)
+        adj = company_adj(t, c.fin)
+        K = kpis(c, c.grp, RT, RA)
+        if adj and adj.get("x") is not None:
+            at = next((n for n, k in enumerate(K) if k["k"] == "ndebitda"), len(K) - 1)
+            if at < len(K) and K[at]["k"] == "ndebitda":
+                K[at]["l"] = "Net debt / EBITDA, reported"
+            K.insert(at, {"k": "ndadj", "l": "Net debt / EBITDA, company-adjusted", "kind": "x", "v": adj["x"], "y1": adj["x_y1"], "y3": None, "pctl10y": None,
+                          "src": "ttm", "asof": RT["labels"][-1], "spark": [], "sparkL": []})
         obj = {"t": t, "n": c.fin.get("n"), "grp": c.grp, "grpLabel": GROUP_LABEL[c.grp], "cur": c.cur, "updated": NOW,
-               "kpis": kpis(c, c.grp, RT, RA), "flags": F, "beneish": bm, "piotroski": pf, "altman": az,
+               "kpis": K, **({"adj": adj} if adj else {}), "flags": F, "beneish": bm, "piotroski": pf, "altman": az,
                "moat": mo, "forces": forces(c, RA, gmed[c.grp]), "porter": PORTER.get(c.grp), "cycle": cc, "mgmt": mgmt, "inflections": infl,
                "annual": {k: RA[k] for k in ("labels", "roic", "gm", "om", "fcfm", "capexi", "capexda", "revg", "dso", "dio", "sbci", "ndebitda")}}
         c.out = obj

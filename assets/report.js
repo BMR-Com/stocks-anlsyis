@@ -334,7 +334,7 @@ const REPORT = (() => {
   }
 
   /* ---------- visual key-metric cards (Analytics view) */
-  const LOWER_BETTER = new Set(["dio", "dso", "sbci", "ndebitda", "capexi", "dil", "gwta", "capexda"]);
+  const LOWER_BETTER = new Set(["dio", "dso", "sbci", "ndebitda", "ndadj", "capexi", "dil", "gwta", "capexda"]);
   function sparkArea(vals, w = 240, h = 56, color = C.blue) {
     const v = (vals || []).map(x => x == null || !Number.isFinite(x) ? null : x), ok = v.filter(x => x != null);
     if (ok.length < 2) return "";

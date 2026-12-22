@@ -1,0 +1,7 @@
+{
+ "_note": "Adjusted EBITDA as published by each company, USD millions. Typed in by hand from earnings releases after each quarter. ttm = last fiscal year + this year to date - last year to date. Net debt = balance-sheet debt less unrestricted cash. A row is used only while 'qtr' matches the latest quarter in data/sec/fin; after that the engine falls back to the reported figure.",
+ "TLN": {"qtr": "2026-09-30", "fy": 1035, "ytd": 1516, "ytd_prior": 653, "netdebt": 9234, "netdebt_y1": 2489, "ttm_y1": 817, "note": "The Cornerstone plants, bought June 2026, count in debt in full but in EBITDA for only part of the year.", "src": "https://ir.talenenergy.com/node/9611/pdf"},
+ "VST": {"qtr": "2026-09-30", "fy": 5912, "ytd": 5639, "ytd_prior": 4170, "netdebt": 18403, "note": "Before the Cogentrix purchase closed on Oct 30, 2026. Vistra gives about 2.8x including it.", "src": "https://www.sec.gov/Archives/edgar/data/0001692819/000169281926000023/vistra-20260930xearningsre.htm"},
+ "NRG": {"qtr": "2026-09-30", "fy": 4087, "ytd": 4310, "ytd_prior": 3240, "netdebt": 22775, "note": "Before the planned $2bn debt paydown from the LS Power plant sale.", "src": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000022/nrgq32026ex991.htm"},
+ "CEG": {"none": "Constellation does not publish adjusted EBITDA; it guides on adjusted operating earnings per share. The ratio shown uses reported figures."}
+}

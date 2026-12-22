@@ -20,7 +20,9 @@ SYMBOLS   = ["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","AVGO","AMD","NFL
              "HOOD","COIN","PLTR","MU","SMCI","MARA","SOFI","UBER","BAC","JPM",
              "XOM","INTC","DIS","BABA","QQQ","SPY","IWM",
              # post-quantum crypto hardware theme (Dec 2026)
-             "FFIV","CSCO","ANET","RMBS","LSCC","IBM","MCHP","SILC"]
+             "FFIV","CSCO","ANET","RMBS","LSCC","IBM","MCHP","SILC",
+             # power producers (PJM theme, Dec 2026)
+             "TLN","VST","CEG","NRG"]
 PERIOD    = "1y"        # 6mo, 1y, 2y, 5y, max
 INTERVAL  = "1d"        # 1d, 1h, 1wk  (daily is most reliable on Yahoo)
 PIVOT_L   = 3          # bars to the left/right that define a swing pivot

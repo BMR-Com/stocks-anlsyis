@@ -320,10 +320,13 @@ const FUND = (() => {
     const finCo = /bank|insurance|capital markets|credit services|asset management|financial data|mortgage/i.test(f.industry || "") || (s && s.an && s.an.grp === "financials");
     if (finCo) h += sec("Balance sheet", [["Beta", n(f.beta), "5y monthly vs S&P 500", ""], ["Price / book", x(f.priceToBook), "", ""], ["ROE", pct(f.roe), "", ""]],
       "Cash, debt and net-cash figures are left out for banks, brokers and insurers: deposits and funding are their raw material, so those totals mislead.");
-    else h += sec("Balance sheet", [["Cash", big(f.totalCash), "", ""], ["Debt", big(f.totalDebt), "", ""],
-      ["Net cash", big(f.netCash), ok(f.netCash) && ok(f.ebitda) && f.netCash < 0 ? `net debt ${x(-f.netCash / f.ebitda)} EBITDA` : "", ok(f.netCash) ? (f.netCash >= 0 ? "good" : ok(f.ebitda) && -f.netCash / f.ebitda > 3 ? "bad" : "") : ""],
+    const ADJ = s && s.an && s.an.adj;
+    if (!finCo) h += sec("Balance sheet", [["Cash", big(f.totalCash), "", ""], ["Debt", big(f.totalDebt), "", ""],
+      ADJ && ok(ADJ.x)
+        ? ["Net cash", big(-ADJ.netdebt), `net debt ${x(ADJ.x)} company-adjusted EBITDA of ${big(ADJ.ebitda)}`, ADJ.x > 3 ? "bad" : ""]
+        : ["Net cash", big(f.netCash), ok(f.netCash) && ok(f.ebitda) && f.netCash < 0 ? `net debt ${x(-f.netCash / f.ebitda)} EBITDA` : "", ok(f.netCash) ? (f.netCash >= 0 ? "good" : ok(f.ebitda) && -f.netCash / f.ebitda > 3 ? "bad" : "") : ""],
       ["Debt / equity", x(f.debtToEquity, 2), "", ""], ["Current ratio", x(f.currentRatio, 2), ok(f.quickRatio) ? `quick ${x(f.quickRatio, 2)}` : "", ok(f.currentRatio) && f.currentRatio < 1 ? "bad" : ""],
-      ["Beta", n(f.beta), "5y monthly vs S&P 500", ""]]);
+      ["Beta", n(f.beta), "5y monthly vs S&P 500", ""]], ADJ ? esc(ADJ.none || `Adjusted EBITDA is the company's own figure for the four quarters to ${ADJ.qtr}. It strips out unrealised hedge gains and losses, which swing reported profit at power producers. ${ADJ.note || ""}`) : "");
     h += sec("The Street", street(f, e.street, price), e.street ? "" : "Estimate revisions and rating changes arrive with the next data run.");
     if ((e.street && (e.street.trend || []).length) || ok(f.targetMean)) {
       const tl = f.targetLow, th = f.targetHigh, tm = f.targetMean;
