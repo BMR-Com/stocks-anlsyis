@@ -315,7 +315,7 @@ METRICS = {
     "gwimp": ("Goodwill impairment", "flow", ["GoodwillImpairmentLoss"], ["ImpairmentLossRecognisedInProfitOrLossGoodwill"]),
     "intpaid": ("Interest paid", "flow", ["InterestPaidNet", "InterestPaid"], ["InterestPaidClassifiedAsOperatingActivities"]),
 }
-FIN_VERSION = 2  # bump when METRICS change so every company's companyfacts is rebuilt once
+FIN_VERSION = 3  # bump when METRICS change so every company's companyfacts is rebuilt once
 MAX_OF = {"rev"}  # take the largest candidate (total revenue) when concepts disagree
 
 
@@ -361,7 +361,10 @@ def flow_periods(rows, additive=True):
         sd, ed = d8(s), d8(e)
         dur = (ed - sd).days
         v = r["val"]
-        if 340 <= dur <= 390:
+        # a full year counts only from annual reports (fiscal period FY): some filers (e.g. Amazon) also put
+        # trailing-twelve-month figures in their 10-Qs, which would otherwise show up as extra "years"
+        form = (r.get("form") or "").split("/")[0]
+        if 340 <= dur <= 390 and (r.get("fp") == "FY" or form in ("10-K", "20-F", "40-F", "10-KT")):
             annual[ed] = v
         if 75 <= dur <= 105:
             direct[ed] = v

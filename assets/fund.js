@@ -22,7 +22,7 @@ const FUND = (() => {
     if (!(t in SEC)) {
       if (RIDX === undefined) RIDX = await J("data/sec/rep/index.json");
       const row = ((RIDX && RIDX.rows) || []).find(r => r.t === t) || null;
-      SEC[t] = row ? { row, an: await J(`data/sec/an/${t}.json`), rep: await J(`data/sec/rep/${t}.json`) } : null;
+      SEC[t] = row ? { row, an: await J(`data/sec/an/${t}.json`), rep: await J(`data/sec/rep/${t}.json`), fin: await J(`data/sec/fin/${t}.json`) } : null;
     }
     return SEC[t];
   }
@@ -71,6 +71,7 @@ const FUND = (() => {
         <div class="fv-big num">$${n(row.fv)} <span class="${cls(up)}">${spct(up, 0)}</span></div>
         <div class="fsub">vs price $${n(row.price)} when the report ran · bear $${n(v.bear)} · bull $${n(v.bull)} · uncertainty ${esc(row.unc || "—")} · ${esc(v.starsTxt || "")}</div>
         <div class="fsub">Price implies ${pct(row.implied)} revenue growth a year vs cost of capital ${pct(row.wacc)} · report ${esc((r.updated || "").slice(0, 10))}</div>
+        ${gauge(row, v, ok(row.price) ? row.price : price)}
         ${extreme ? `<div class="fwarn">Model output is far from the market price. Treat as a sign the growth or margin path is uncertain, not as a target — check the bear case and the inputs.</div>` : ""}
         <button class="fbtn" data-go="report">Full report →</button> <button class="fbtn" data-go="stats">Valuation history →</button>
       </div><div class="fv-r"><div class="lbl">Scorecard (0–100, vs sector)</div>${bars}</div></div>`;
@@ -140,6 +141,115 @@ const FUND = (() => {
     return h;
   }
 
+
+  /* ---------------- visual layer ---------------- */
+  let PK; const CH = [];
+  const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+  const C = () => ({ up: css("--up") || "#34C289", dn: css("--down") || "#E06A50", gold: css("--gold") || "#D2A93F", blue: css("--blue") || "#5AA9E6",
+    vio: css("--violet") || "#8C7BE0", txt: css("--txt") || "#E7EDE9", mut: css("--muted") || "#8A9A92", line: css("--line") || "#22302A" });
+  const kill = () => { while (CH.length) { try { CH.pop().destroy(); } catch (e) { } } };
+  const mk = (id, cfg) => { const el = $(id); if (!el || typeof Chart === "undefined") return; CH.push(new Chart(el, cfg)); };
+  const baseOpts = (extra = {}) => { const c = C(); return Object.assign({ responsive: true, maintainAspectRatio: false, animation: false,
+    plugins: { legend: { labels: { color: c.mut, boxWidth: 10, font: { size: 10.5 } } }, tooltip: { mode: "index", intersect: false } },
+    scales: { x: { ticks: { color: c.mut, font: { size: 10 } }, grid: { color: "rgba(255,255,255,.04)" } },
+      y: { ticks: { color: c.mut, font: { size: 10 } }, grid: { color: "rgba(255,255,255,.05)" } } } }, extra); };
+  async function pickRow(t) { if (PK === undefined) PK = await J("data/sec/pick.json"); return PK && (PK.rows || []).find(r => r.t === t) || null; }
+  const bn = v => ok(v) ? v / 1e9 : null;
+
+  function hero(sym, f, chart, price, s) {
+    const cs = chart.candles || [], last = cs.at(-1), prev = cs.at(-2);
+    const d1 = last && prev ? last.close / prev.close - 1 : null;
+    const hi = ok(f.fiftyTwoWeekHigh) ? f.fiftyTwoWeekHigh : (cs.length ? Math.max(...cs.map(k => k.high)) : null);
+    const lo = ok(f.fiftyTwoWeekLow) ? f.fiftyTwoWeekLow : (cs.length ? Math.min(...cs.map(k => k.low)) : null);
+    const pos = ok(hi) && ok(lo) && hi > lo && ok(price) ? Math.max(0, Math.min(1, (price - lo) / (hi - lo))) : null;
+    const name = (s && s.an && s.an.n) || (s && s.rep && s.rep.n) || chart.name || sym;
+    const chip = (k, v) => `<span class="fchip"><em>${k}</em>${v}</span>`;
+    return `<div class="panel fhero"><div class="fh-l">
+        <div class="fh-name">${esc(name)} <span class="flat" style="font-size:12px;font-weight:500">${esc(sym)}</span></div>
+        <div class="flat" style="font-size:11.5px">${esc([f.sector, f.industry].filter(Boolean).join(" · "))}</div>
+        <div class="fh-px num">$${n(price)} <span class="${cls(d1)}" style="font-size:15px">${spct(d1, 2)}</span></div>
+        ${pos != null ? `<div class="frange"><div class="frange-bar"><i style="left:${(pos * 100).toFixed(1)}%"></i></div>
+          <div class="frange-lbl num"><span>$${n(lo)}</span><span class="flat">52-week range · ${Math.round(pos * 100)}% of range</span><span>$${n(hi)}</span></div></div>` : ""}
+        <div class="fchips">${chip("Mkt cap", big(f.marketCap))}${chip("Fwd P/E", x(f.forwardPE))}${chip("EV/EBITDA", x(f.evToEbitda))}${chip("FCF yield", pct(f.fcfYield))}${chip("Div yield", pct(f.dividendYield, 2))}${chip("Beta", n(f.beta))}</div>
+      </div><div class="fh-r"><canvas id="fdPx"></canvas></div></div>`;
+  }
+
+  function gauge(row, v, price) {
+    if (!row || !ok(row.fv) || !ok(v.bear) || !ok(v.bull)) return "";
+    const lo = Math.min(v.bear, price, row.fv) * 0.92, hi = Math.max(v.bull, price, row.fv) * 1.05, P = z => ((z - lo) / (hi - lo) * 100).toFixed(1), Q = z => Math.max(10, Math.min(90, +P(z))).toFixed(1);
+    return `<div class="fgauge"><div class="fg-track"><b style="left:${P(v.bear)}%;width:${(P(v.bull) - P(v.bear)).toFixed(1)}%"></b>
+        <i class="fg-fv" style="left:${P(row.fv)}%" title="fair value"></i><i class="fg-px" style="left:${P(price)}%" title="price"></i></div>
+      <div class="fg-lbl num"><span style="left:${Q(v.bear)}%">bear $${n(v.bear, 0)}</span><span style="left:${Q(row.fv)}%" class="pos">fair $${n(row.fv, 0)}</span><span style="left:${Q(v.bull)}%">bull $${n(v.bull, 0)}</span></div>
+      <div class="fg-lbl2 num"><span style="left:${Q(price)}%">▲ price $${n(price, 0)}</span></div></div>`;
+  }
+
+  function pioDots(an) {
+    const p = an && an.piotroski; if (!p || !ok(p.score)) return "";
+    const dots = Array.from({ length: p.of || 9 }, (_, i) => `<i class="${i < p.score ? "on" : ""}"></i>`).join("");
+    const z = an.altman && an.altman.z, b = an.beneish && an.beneish.m;
+    const zPos = ok(z) ? Math.max(0, Math.min(100, z / 6 * 100)) : null;
+    return `<div class="fq"><div class="fq-row"><span>Piotroski F</span><span class="fdots">${dots}</span><b>${p.score}/${p.of || 9}</b></div>
+      ${ok(z) ? `<div class="fq-row"><span>Altman Z</span><span class="fzbar"><i style="left:${zPos}%"></i></span><b class="${z > 2.99 ? "pos" : z < 1.81 ? "neg" : ""}">${n(z, 1)}</b></div>` : ""}
+      ${ok(b) ? `<div class="fq-row"><span>Beneish M</span><span class="fzbar ben"><i style="left:${Math.max(0, Math.min(100, (b + 4) / 4 * 100))}%"></i></span><b class="${b > -1.78 ? "neg" : "pos"}">${n(b)}</b></div>` : ""}
+      ${an.moat && ok(an.moat.score) ? `<div class="fq-row"><span>Moat</span><span class="fzbar moat"><i style="left:${an.moat.score}%"></i></span><b>${Math.round(an.moat.score)}</b></div>` : ""}
+      ${an.cycle && an.cycle.phase ? `<div class="fq-row"><span>Capital cycle</span><span class="${an.cycle.tone === "green" ? "pos" : an.cycle.tone === "red" ? "neg" : ""}" style="font-size:12px">${esc(an.cycle.phase)}</span><b></b></div>` : ""}</div>`;
+  }
+
+  function drawCharts(ctx) {
+    kill(); const c = C(); const { chart, s, pk, f, e, price, sym } = ctx;
+    // price + 50/200
+    const cs = (chart.candles || []).slice(-260);
+    if (cs.length) {
+      const closes = (chart.candles || []).map(k => k.close), N = closes.length, sma = w => cs.map((_, i) => { const j = N - cs.length + i; if (j + 1 < w) return null; let t = 0; for (let k = j - w + 1; k <= j; k++) t += closes[k]; return t / w; });
+      const up = cs.at(-1).close >= cs[0].close;
+      mk("fdPx", { type: "line", data: { labels: cs.map(k => k.time), datasets: [
+        { label: "Close", data: cs.map(k => k.close), borderColor: up ? c.up : c.dn, backgroundColor: up ? "rgba(52,194,137,.10)" : "rgba(224,106,80,.10)", fill: true, pointRadius: 0, borderWidth: 1.6, tension: .15 },
+        { label: "50-day", data: sma(50), borderColor: c.gold, pointRadius: 0, borderWidth: 1, borderDash: [4, 3] },
+        { label: "200-day", data: sma(200), borderColor: c.blue, pointRadius: 0, borderWidth: 1, borderDash: [4, 3] }] },
+        options: baseOpts({ plugins: { legend: { display: true, position: "top", align: "end", labels: { color: c.mut, boxWidth: 8, font: { size: 10 } } }, tooltip: { mode: "index", intersect: false } },
+          scales: { x: { ticks: { color: c.mut, maxTicksLimit: 6, font: { size: 10 } }, grid: { display: false } }, y: { position: "right", ticks: { color: c.mut, font: { size: 10 } }, grid: { color: "rgba(255,255,255,.05)" } } } }) });
+    }
+    // radar of picker themes
+    if (pk && pk.themes) {
+      const th = Object.keys(pk.themes);
+      mk("fdRadar", { type: "radar", data: { labels: th, datasets: [{ label: sym, data: th.map(k => pk.themes[k] ?? 50), borderColor: c.up, backgroundColor: "rgba(52,194,137,.18)", pointRadius: 2, borderWidth: 1.5 },
+        { label: "Median", data: th.map(() => 50), borderColor: "rgba(255,255,255,.25)", borderDash: [3, 3], pointRadius: 0, borderWidth: 1, fill: false }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } },
+          scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 }, grid: { color: "rgba(255,255,255,.08)" }, angleLines: { color: "rgba(255,255,255,.08)" }, pointLabels: { color: c.mut, font: { size: 10.5 } } } } } });
+    }
+    // 10-year financials
+    const A = s && s.fin && s.fin.annual;
+    if (A && A.p && A.p.length) {
+      const L = A.p.map(p => p.label), m = A.m, g = k => (m[k] || []).map(v => ok(v) ? v : null);
+      const rev = g("rev"), opi = g("opi"), ni = g("ni"), gp = g("gp"), ocf = g("ocf"), cap = g("capex"), sbc = g("sbc"), bb = g("bb"), dv = g("div"), so = g("so");
+      const mg = (a) => a.map((v, i) => ok(v) && ok(rev[i]) && rev[i] ? v / rev[i] * 100 : null);
+      const fcf = ocf.map((v, i) => ok(v) ? v - Math.abs(cap[i] || 0) : null);
+      mk("fdRev", { type: "bar", data: { labels: L, datasets: [
+        { type: "bar", label: "Revenue $bn", data: rev.map(bn), backgroundColor: "rgba(90,169,230,.55)", yAxisID: "y", order: 2 },
+        { type: "bar", label: "Net income $bn", data: ni.map(bn), backgroundColor: "rgba(52,194,137,.65)", yAxisID: "y", order: 2 },
+        { type: "line", label: "Gross margin %", data: mg(gp), borderColor: c.gold, pointRadius: 2, borderWidth: 1.5, yAxisID: "y1", order: 1 },
+        { type: "line", label: "Operating margin %", data: mg(opi), borderColor: c.vio, pointRadius: 2, borderWidth: 1.5, yAxisID: "y1", order: 1 }] },
+        options: baseOpts({ scales: { x: { ticks: { color: c.mut, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: c.mut, font: { size: 10 } }, grid: { color: "rgba(255,255,255,.05)" } },
+          y1: { position: "right", ticks: { color: c.mut, font: { size: 10 }, callback: v => v + "%" }, grid: { display: false } } } }) });
+      mk("fdCash", { type: "bar", data: { labels: L, datasets: [
+        { label: "Free cash flow", data: fcf.map(bn), backgroundColor: "rgba(52,194,137,.65)" },
+        { label: "Buybacks", data: bb.map(v => bn(ok(v) ? Math.abs(v) : null)), backgroundColor: "rgba(140,123,224,.6)" },
+        { label: "Dividends", data: dv.map(v => bn(ok(v) ? Math.abs(v) : null)), backgroundColor: "rgba(210,169,63,.6)" },
+        { label: "Stock pay", data: sbc.map(bn), backgroundColor: "rgba(224,106,80,.6)" }] },
+        options: baseOpts({ scales: { x: { ticks: { color: c.mut, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: c.mut, font: { size: 10 }, callback: v => "$" + v + "bn" }, grid: { color: "rgba(255,255,255,.05)" } } } }) });
+      if (so.some(ok)) mk("fdShares", { type: "line", data: { labels: L, datasets: [{ label: "Diluted shares (bn)", data: (g("shd").some(ok) ? g("shd") : so).map(bn), borderColor: c.blue, backgroundColor: "rgba(90,169,230,.12)", fill: true, pointRadius: 2, borderWidth: 1.5 }] },
+        options: baseOpts({ plugins: { legend: { display: false } } }) });
+    }
+    // peers forward P/E
+    const peers = s && s.an && (s.an.peers || []).filter(p => ok(p.fpe) && p.fpe > 0 && p.fpe < 150).sort((a, b) => a.fpe - b.fpe).slice(0, 14);
+    if (peers && peers.length > 2) mk("fdPeers", { type: "bar", data: { labels: peers.map(p => p.t), datasets: [{ label: "Forward P/E", data: peers.map(p => p.fpe), backgroundColor: peers.map(p => p.t === sym ? c.gold : "rgba(90,169,230,.45)") }] },
+      options: baseOpts({ indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { ticks: { color: c.mut, font: { size: 10 } }, grid: { color: "rgba(255,255,255,.05)" } }, y: { ticks: { color: c.mut, font: { size: 10 } }, grid: { display: false } } } }) });
+    // EPS estimate drift
+    const tr = e.street && (e.street.trend || []).filter(r => r.p === "0y" || r.p === "+1y");
+    if (tr && tr.length) mk("fdEps", { type: "line", data: { labels: ["90d ago", "60d", "30d ago", "7d ago", "Now"], datasets: tr.map((r, i) => ({ label: r.p === "0y" ? "This year EPS" : "Next year EPS",
+      data: [r.d90, r.d60 ?? null, r.d30, r.d7, r.cur], borderColor: i ? c.vio : c.up, pointRadius: 3, borderWidth: 1.8, spanGaps: true })) }, options: baseOpts() });
+  }
+
   async function render(sym, data) {
     const body = $("fundBody"); if (!body) return;
     const e = data.extra || {}, chart = data.chart || {};
@@ -149,12 +259,31 @@ const FUND = (() => {
     const asOf = e.asOf || chart.asOf || "";
     const age = daysOld(asOf);
     const isEtf = ["ETF", "MUTUALFUND"].includes((f.quoteType || "").toUpperCase()) || ["SPY", "QQQ", "IWM", "DIA"].includes(sym);
-    let h = `<div class="fhead"><div><b style="font-size:16px">${esc(sym)}</b> <span class="flat">${esc([f.sector, f.industry].filter(Boolean).join(" · "))}</span></div>
-      <div class="flat num" style="font-size:11px">Yahoo snapshot as of ${esc(asOf.slice(0, 10) || "—")}${age > 3 ? ` <span class="neg">(${Math.round(age)} days old)</span>` : ""}</div></div>`;
-    if (isEtf) { body.innerHTML = h + etf(e, f, chart) + `<p class="note">Source: Yahoo Finance fund data; performance from daily closes.</p>`; return; }
+    const stamp = `<div class="flat num" style="font-size:11px;text-align:right;margin:-4px 0 8px">Yahoo snapshot as of ${esc(asOf.slice(0, 10) || "—")}${age > 3 ? ` <span class="neg">(${Math.round(age)} days old)</span>` : ""}</div>`;
+    if (isEtf) { body.innerHTML = hero(sym, f, chart, price, null) + stamp + etf(e, f, chart) + `<p class="note">Source: Yahoo Finance fund data; performance from daily closes.</p>`; drawCharts({ chart, s: null, pk: null, f, e, price, sym }); return; }
 
     const s = await secFor(sym);
+    const pk = s ? await pickRow(sym) : null;
+    let h = hero(sym, f, chart, price, s) + stamp;
     if (s) h += verdict(s, price);
+    // visual grid: picker profile + quality, 10-year financials, peers, shares
+    const card = (title, inner, cap) => `<div class="panel fcard"><h2>${title}</h2>${cap ? `<p class="cap">${cap}</p>` : ""}${inner}</div>`;
+    if (s) {
+      const rk = pk ? `<div class="fpk"><div><div class="lbl">Stock Picker score</div><div class="fpk-n num">${pk.score ?? "—"}<span>/100</span></div><div class="flat" style="font-size:11px">rank ${pk.rank ?? "—"} of ${PK && PK.n || "—"} · ${pk.sectorPct ?? "—"}th pct in sector</div></div></div>` : "";
+      h += `<div class="fviz">
+        ${pk ? card("Factor profile", `${rk}<div class="fbox" style="height:230px"><canvas id="fdRadar"></canvas></div>`, "Percentile on each theme within its sector (50 = median).") : ""}
+        ${card("Quality and risk", pioDots(s.an) + `<div style="margin-top:8px">${(s.an.flags || []).filter(r => r.sev !== "low").slice(0, 4).map(r => `<div class="fflag"><span class="tag2 ${r.sev === "high" ? "p" : ""}" style="${r.sev === "med" ? "background:rgba(210,169,63,.14);color:var(--gold)" : ""}">${esc(r.sev)}</span> <b>${esc(r.area)}</b> — ${esc(r.msg)}</div>`).join("")}</div>`)}
+      </div>`;
+      if (s.fin && s.fin.annual && (s.fin.annual.p || []).length) h += `<div class="fviz">
+        ${card("Revenue, profit and margins", `<div class="fbox"><canvas id="fdRev"></canvas></div>`, "Fiscal years from SEC filings.")}
+        ${card("Where the cash goes", `<div class="fbox"><canvas id="fdCash"></canvas></div>`, "Free cash flow (operating cash flow minus capex) against buybacks, dividends and stock-based pay.")}
+      </div>`;
+      const hasPeers = s.an && (s.an.peers || []).filter(p => ok(p.fpe) && p.fpe > 0).length > 2;
+      h += `<div class="fviz">
+        ${hasPeers ? card("Forward P/E against peers", `<div class="fbox" style="height:${Math.min(14, (s.an.peers || []).length) * 20 + 40}px"><canvas id="fdPeers"></canvas></div>`) : ""}
+        ${s.fin ? card("Share count", `<div class="fbox" style="height:200px"><canvas id="fdShares"></canvas></div>`, "Falling = buybacks outrun dilution.") : ""}
+      </div>`;
+    }
 
     // valuation — vs peer medians from the SEC peer set where covered
     const peers = s && s.an && s.an.peers ? s.an.peers.filter(p => p.t !== sym) : [];
@@ -167,14 +296,11 @@ const FUND = (() => {
       ["EV / EBITDA", x(f.evToEbitda), "", ""], ["EV / sales", x(f.evToRevenue || f.priceToSales), ok(f.evToRevenue) ? "" : "price / sales", ""],
       ["Price / book", x(f.priceToBook), "", ""],
       ["FCF yield", pct(f.fcfYield), "free cash flow / market cap", ok(f.fcfYield) ? (f.fcfYield > 0.05 ? "good" : f.fcfYield < 0.015 ? "bad" : "") : ""],
-      ["Dividend yield", pct(f.dividendYield, 2), ok(f.fiveYearAvgDividendYield) ? `5y avg ${pct(f.fiveYearAvgDividendYield, 2)} · payout ${pct(f.payoutRatio, 0)}` : `payout ${pct(f.payoutRatio, 0)}`, ""],
+      ["Dividend yield (trailing)", pct(f.dividendYield, 2), [ok(f.fwdDividendYield) && Math.abs(f.fwdDividendYield - (f.dividendYield || 0)) > 0.001 ? `forward ${pct(f.fwdDividendYield, 2)}` : "", ok(f.fiveYearAvgDividendYield) ? `5y avg ${pct(f.fiveYearAvgDividendYield, 2)}` : "", `payout ${pct(f.payoutRatio, 0)}`].filter(Boolean).join(" · "), ""],
     ], peers.length ? `Peers: ${esc(peers.slice(0, 12).map(p => p.t).join(", "))}${peers.length > 12 ? "…" : ""}` : "");
 
     if (s && s.an) {
       h += sec("Growth, margins and returns — SEC filings", kpiTiles(s.an), "Green/red = better/worse than the sector median by more than 5%. Percentile = where today sits in the company's own last 10 years.");
-      h += sec("Quality and risk checks", quality(s.an));
-      const fl = (s.an.flags || []).filter(r => r.sev !== "low").slice(0, 6);
-      if (fl.length) h += `<div class="panel" style="padding:10px 14px">${fl.map(r => `<div class="fflag"><span class="tag2 ${r.sev === "high" ? "p" : ""}" style="${r.sev === "med" ? "background:rgba(210,169,63,.14);color:var(--gold)" : ""}">${esc(r.sev)}</span> <b>${esc(r.area)}</b> — ${esc(r.msg)}</div>`).join("")}</div>`;
       h += sec("Capital allocation", capital(s.an));
     } else {
       h += sec("Growth, margins and returns — Yahoo (trailing 12 months)", [
@@ -191,9 +317,21 @@ const FUND = (() => {
       ["Debt / equity", x(f.debtToEquity, 2), "", ""], ["Current ratio", x(f.currentRatio, 2), ok(f.quickRatio) ? `quick ${x(f.quickRatio, 2)}` : "", ok(f.currentRatio) && f.currentRatio < 1 ? "bad" : ""],
       ["Beta", n(f.beta), "5y monthly vs S&P 500", ""]]);
     h += sec("The Street", street(f, e.street, price), e.street ? "" : "Estimate revisions and rating changes arrive with the next data run.");
+    if ((e.street && (e.street.trend || []).length) || ok(f.targetMean)) {
+      const tl = f.targetLow, th = f.targetHigh, tm = f.targetMean;
+      let tb = "";
+      if (ok(tl) && ok(th) && ok(tm) && ok(price) && th > tl) {
+        const lo = Math.min(tl, price) * .95, hi = Math.max(th, price) * 1.03, P = z => ((z - lo) / (hi - lo) * 100).toFixed(1), Q = z => Math.max(10, Math.min(90, +P(z))).toFixed(1);
+        tb = `<div class="fgauge" style="margin-top:10px"><div class="fg-track"><b style="left:${P(tl)}%;width:${(P(th) - P(tl)).toFixed(1)}%;background:rgba(140,123,224,.35)"></b><i class="fg-fv" style="left:${P(tm)}%"></i><i class="fg-px" style="left:${P(price)}%"></i></div>
+          <div class="fg-lbl num"><span style="left:${Q(tl)}%">low $${n(tl, 0)}</span><span style="left:${Q(tm)}%" class="pos">mean $${n(tm, 0)}</span><span style="left:${Q(th)}%">high $${n(th, 0)}</span></div><div class="fg-lbl2 num"><span style="left:${Q(price)}%">▲ price $${n(price, 0)}</span></div></div>`;
+      }
+      h += `<div class="fviz">${e.street && (e.street.trend || []).length ? `<div class="panel fcard"><h2>EPS estimates over the last 90 days</h2><p class="cap">Rising lines = analysts revising up.</p><div class="fbox" style="height:200px"><canvas id="fdEps"></canvas></div></div>` : ""}
+        ${tb ? `<div class="panel fcard"><h2>Analyst price targets</h2><p class="cap">${f.analysts || "—"} analysts · range of targets against today's price.</p>${tb}</div>` : ""}</div>`;
+    }
     h += sec("Price performance", perf(chart.candles));
     h += `<p class="note">Sources: Yahoo Finance (snapshot, estimates)${s ? "; SEC EDGAR XBRL filings and NYU Stern (Damodaran) data sets for the report layer" : ""}. Not investment advice.</p>`;
     body.innerHTML = h;
+    drawCharts({ chart, s, pk, f, e, price, sym });
     body.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const v = b.dataset.go; history.replaceState(null, "", `#fin/${sym}/${v}`); window.BMR_SHOW("fin").then(() => FIN.go(sym, v)); });
   }
   return { render };

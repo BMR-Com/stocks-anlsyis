@@ -291,7 +291,7 @@ def street_view(tk):
                     continue
                 cur = _num(r.get("current"))
                 st["trend"].append({"p": str(per), "cur": cur, "d7": _num(r.get("7daysAgo")),
-                                    "d30": _num(r.get("30daysAgo")), "d90": _num(r.get("90daysAgo"))})
+                                    "d30": _num(r.get("30daysAgo")), "d60": _num(r.get("60daysAgo")), "d90": _num(r.get("90daysAgo"))})
     except Exception:
         pass
     try:
@@ -358,13 +358,16 @@ def build_extra(tk):
     price = g("currentPrice", "regularMarketPrice", "navPrice", "previousClose")
     # Yahoo now returns dividendYield and fiveYearAvgDividendYield in percent (0.81 = 0.81%) while
     # payoutRatio and the margins stay decimal. Store everything as decimals; prefer rate / price.
+    # trailing yield = dividends actually paid over the last year / price; the forward rate is kept separately
+    # (Yahoo's forward dividendRate is sometimes wrong, e.g. NVDA showing $1.00 against $0.04 paid)
     dy = None
-    if g("dividendRate") and price:
-        dy = g("dividendRate") / price
-    elif g("dividendYield") is not None:
-        dy = g("dividendYield") / 100.0
+    if g("trailingAnnualDividendRate") is not None and price:
+        dy = g("trailingAnnualDividendRate") / price
     elif g("trailingAnnualDividendYield") is not None:
         dy = g("trailingAnnualDividendYield")
+    elif g("dividendYield") is not None:
+        dy = g("dividendYield") / 100.0
+    fdy = (g("dividendRate") / price) if (g("dividendRate") and price) else None
     d2e = g("debtToEquity")                     # Yahoo gives percent (84.3 = 0.84x)
     mcap, fcf, ocf = g("marketCap"), g("freeCashflow"), g("operatingCashflow")
     out["fundamentals"] = {
@@ -388,7 +391,7 @@ def build_extra(tk):
         "debtToEquity": (d2e / 100.0) if d2e is not None else None,
         "currentRatio": g("currentRatio"), "quickRatio": g("quickRatio"),
         "trailingEps": g("trailingEps"), "forwardEps": g("forwardEps"),
-        "dividendYield": dy, "fiveYearAvgDividendYield": (g("fiveYearAvgDividendYield") / 100.0) if g("fiveYearAvgDividendYield") is not None else None,
+        "dividendYield": dy, "fwdDividendYield": fdy, "fiveYearAvgDividendYield": (g("fiveYearAvgDividendYield") / 100.0) if g("fiveYearAvgDividendYield") is not None else None,
         "payoutRatio": g("payoutRatio"),
         "fiftyTwoWeekHigh": g("fiftyTwoWeekHigh"), "fiftyTwoWeekLow": g("fiftyTwoWeekLow"),
         "targetMean": g("targetMeanPrice"), "targetMedian": g("targetMedianPrice"),
