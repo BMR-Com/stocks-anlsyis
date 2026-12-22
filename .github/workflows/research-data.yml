@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: TradingView feed add-on (LME zinc, nickel, lead and ICE gasoil); kept separate so a failed install can't stop the run
-        run: pip install --no-cache-dir tvdatafeed-enhanced==2.2.1
+        run: pip install --no-cache-dir tvdatafeed-enhanced==2.2.1 websocket-client
         continue-on-error: true
       - name: Thematic watchlists
         run: python themes_engine.py
