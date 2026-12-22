@@ -359,7 +359,7 @@ def build_extra(tk):
     # Yahoo now returns dividendYield and fiveYearAvgDividendYield in percent (0.81 = 0.81%) while
     # payoutRatio and the margins stay decimal. Store everything as decimals; prefer rate / price.
     # trailing yield = dividends actually paid over the last year / price; the forward rate is kept separately
-    # (Yahoo's forward dividendRate is sometimes wrong, e.g. NVDA showing $1.00 against $0.04 paid)
+    # and leads on the page: after a raise the trailing figure lags (e.g. NVDA going from $0.01 to $0.25 a quarter in 2026)
     dy = None
     if g("trailingAnnualDividendRate") is not None and price:
         dy = g("trailingAnnualDividendRate") / price

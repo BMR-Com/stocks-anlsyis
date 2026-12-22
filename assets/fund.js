@@ -39,6 +39,14 @@ const FUND = (() => {
     return f;
   }
 
+  /* dividend yield: forward (current declared rate) first, trailing (paid over the last year) beside it.
+     Files written before fwdDividendYield existed hold the forward yield in dividendYield. */
+  function divYield(f) {
+    if (!("fwdDividendYield" in f)) return { v: f.dividendYield, kind: "forward", tr: null };
+    if (ok(f.fwdDividendYield)) return { v: f.fwdDividendYield, kind: "forward", tr: f.dividendYield };
+    return { v: f.dividendYield, kind: "trailing", tr: null };
+  }
+
   /* tile: [label, value, sub, tone]  tone: "good" | "bad" | "" */
   const tile = ([k, v, sub, tone]) => `<div class="stat"><div class="k">${k}</div><div class="v ${tone === "good" ? "pos" : tone === "bad" ? "neg" : ""}">${v}</div>${sub ? `<div class="fsub">${sub}</div>` : ""}</div>`;
   const sec = (title, tiles, note) => tiles.length ? `<div class="sechead">${title}</div><div class="fgrid">${tiles.map(tile).join("")}</div>${note ? `<p class="note">${note}</p>` : ""}` : "";
@@ -170,7 +178,7 @@ const FUND = (() => {
         <div class="fh-px num">$${n(price)} <span class="${cls(d1)}" style="font-size:15px">${spct(d1, 2)}</span></div>
         ${pos != null ? `<div class="frange"><div class="frange-bar"><i style="left:${(pos * 100).toFixed(1)}%"></i></div>
           <div class="frange-lbl num"><span>$${n(lo)}</span><span class="flat">52-week range · ${Math.round(pos * 100)}% of range</span><span>$${n(hi)}</span></div></div>` : ""}
-        <div class="fchips">${chip("Mkt cap", big(f.marketCap))}${chip("Fwd P/E", x(f.forwardPE))}${chip("EV/EBITDA", x(f.evToEbitda))}${chip("FCF yield", pct(f.fcfYield))}${chip("Div yield", pct(f.dividendYield, 2))}${chip("Beta", n(f.beta))}</div>
+        <div class="fchips">${chip("Mkt cap", big(f.marketCap))}${chip("Fwd P/E", x(f.forwardPE))}${chip("EV/EBITDA", x(f.evToEbitda))}${chip("FCF yield", pct(f.fcfYield))}${chip("Div yield", pct(divYield(f).v, 2))}${chip("Beta", n(f.beta))}</div>
       </div><div class="fh-r"><canvas id="fdPx"></canvas></div></div>`;
   }
 
@@ -296,7 +304,7 @@ const FUND = (() => {
       ["EV / EBITDA", x(f.evToEbitda), "", ""], ["EV / sales", x(f.evToRevenue || f.priceToSales), ok(f.evToRevenue) ? "" : "price / sales", ""],
       ["Price / book", x(f.priceToBook), "", ""],
       ["FCF yield", pct(f.fcfYield), "free cash flow / market cap", ok(f.fcfYield) ? (f.fcfYield > 0.05 ? "good" : f.fcfYield < 0.015 ? "bad" : "") : ""],
-      ["Dividend yield (trailing)", pct(f.dividendYield, 2), [ok(f.fwdDividendYield) && Math.abs(f.fwdDividendYield - (f.dividendYield || 0)) > 0.001 ? `forward ${pct(f.fwdDividendYield, 2)}` : "", ok(f.fiveYearAvgDividendYield) ? `5y avg ${pct(f.fiveYearAvgDividendYield, 2)}` : "", `payout ${pct(f.payoutRatio, 0)}`].filter(Boolean).join(" · "), ""],
+      [`Dividend yield (${divYield(f).kind})`, pct(divYield(f).v, 2), [ok(divYield(f).tr) ? `trailing ${pct(divYield(f).tr, 2)}` : "", ok(f.fiveYearAvgDividendYield) ? `5y avg ${pct(f.fiveYearAvgDividendYield, 2)}` : "", `payout ${pct(f.payoutRatio, 0)}`].filter(Boolean).join(" · "), ""],
     ], peers.length ? `Peers: ${esc(peers.slice(0, 12).map(p => p.t).join(", "))}${peers.length > 12 ? "…" : ""}` : "");
 
     if (s && s.an) {
