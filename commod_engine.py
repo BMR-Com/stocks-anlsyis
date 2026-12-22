@@ -41,13 +41,13 @@ BCOM = [
     ("KW", "Wheat (KC HRW)", "Grains", 1.7911, 1.7539, "c/bu", "KE=F", ("KE", ".CBT", "HKNUZ"), [], None),
     ("HG", "Copper (COMEX)", "Industrial metals", 6.3620, 6.5208, "$/lb", "HG=F", ("HG", ".CMX", "HKNUZ"), [], None),
     ("LA", "Aluminium (LME)", "Industrial metals", 3.9706, 3.9062, "$/t", None, None,
-     [("AH1!", "LME")], ("ALI=F", "COMEX aluminium (proxy for LME)")),
+     [], ("ALI=F", "COMEX aluminium (proxy for LME)")),
     ("LX", "Zinc (LME)", "Industrial metals", 2.2499, 2.2139, "$/t", None, None,
-     [("ZS1!", "LME")], None),
+     [], None),
     ("LN", "Nickel (LME)", "Industrial metals", 2.2278, 2.1567, "$/t", None, None,
-     [("NI1!", "LME")], None),
+     [], None),
     ("LL", "Lead (LME)", "Industrial metals", 0.9498, 0.9559, "$/t", None, None,
-     [("PB1!", "LME")], None),
+     [], None),
     ("GC", "Gold", "Precious metals", 14.8957, 14.9298, "$/oz", "GC=F", ("GC", ".CMX", "GJMQVZ"), [], None),
     ("SI", "Silver", "Precious metals", 3.9436, 4.5560, "$/oz", "SI=F", ("SI", ".CMX", "HKNUZ"), [], None),
     ("SB", "Sugar No.11", "Softs", 2.9514, 2.7022, "c/lb", "SB=F", ("SB", ".NYB", "HKNV"), [], None),
@@ -57,8 +57,9 @@ BCOM = [
     ("LC", "Live cattle", "Livestock", 3.8580, 4.1998, "c/lb", "LE=F", ("LE", ".CME", "GJMQVZ"), [], None),
     ("LH", "Lean hogs", "Livestock", 1.7786, 1.7417, "c/lb", "HE=F", ("HE", ".CME", "GJKMNQVZ"), [], None),
 ]
-TV_SEARCH = {"QS": ("gasoil", "ICEEUR"), "LA": ("aluminium", "LME"), "LX": ("zinc", "LME"),
-             "LN": ("nickel", "LME"), "LL": ("lead", "LME")}
+TV_SEARCH = {}   # the search address refuses requests without a login
+# LME zinc (ZS1!), nickel (NI1!) and lead (PB1!) exist on TradingView but return nothing without a login (tested
+# 2026-12-22), so they are not requested and stay off the tab until there is a free feed.
 
 
 def next_contracts(root, suffix, months, n=N_CONTRACTS, today=None):

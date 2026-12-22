@@ -99,12 +99,23 @@ def clean(df):
     return df if len(df) else None
 
 
+def settled(df):
+    """Keep finished sessions only: drop bars dated after today in New York, and today's own bar before 16:20 ET."""
+    if df is None or not len(df):
+        return df
+    now = pd.Timestamp.now(tz="America/New_York")
+    day = pd.Timestamp(now.date())
+    if (now.hour, now.minute) < (16, 20):
+        day -= pd.Timedelta(days=1)
+    return df[df.index <= day]
+
+
 def merge(old, new):
     new = clean(new)
     if new is None:
         return old
     if old is None or not len(old):
-        return new
+        return settled(new)
     ov = old.index.intersection(new.index)
     if len(ov):
         r = (new.loc[ov, "Close"] / old.loc[ov, "Close"]).median()
@@ -116,7 +127,7 @@ def merge(old, new):
             if r > 0:
                 old["Volume"] = old["Volume"] / r
     out = pd.concat([old[~old.index.isin(new.index)], new]).sort_index()
-    return out
+    return settled(out)
 
 
 def save(sym, df):
