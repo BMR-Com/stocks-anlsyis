@@ -270,6 +270,203 @@
         "TWLO",
         "BAND"
       ]
+    },
+    {
+      "id": "c27_t01_ai_games",
+      "name": "T1 · AI games and ad platforms",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Value from AI-generated games accrues to platforms that own developer tools and user access.",
+      "tickers": [
+        "U",
+        "RBLX",
+        "APP",
+        "ZETA"
+      ]
+    },
+    {
+      "id": "c27_t02_cheap_memory",
+      "name": "T2 · Cheaper memory beneficiaries",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Falling memory prices widen margins for edge-AI device makers, server chip suppliers and consumer hardware.",
+      "tickers": [
+        "1810.HK",
+        "688008.SS",
+        "2379.TW",
+        "RMBS",
+        "HPQ",
+        "SONO",
+        "NOD.OL",
+        "DGII",
+        "ZBRA",
+        "7751.T"
+      ]
+    },
+    {
+      "id": "c27_t03_short_ai_scarcity",
+      "name": "T3 · AI hardware scarcity premium (short)",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "short",
+      "thesis": "Power and data-centre delays could push GPU and rack deliveries into 2028, hitting equipment orders while valuations stay stretched.",
+      "tickers": [
+        "042700.KS",
+        "AAOI",
+        "2577.HK",
+        "8299.TWO",
+        "6976.T",
+        "SIVE.ST"
+      ]
+    },
+    {
+      "id": "c27_t04_agent_auth",
+      "name": "T4 · AI agent authentication",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "As agents start moving money and acting for users, banks and platforms need identity checks and transaction authorisation.",
+      "tickers": [
+        "OSPN",
+        "MITK",
+        "YOU",
+        "WAY"
+      ]
+    },
+    {
+      "id": "c27_t05_dc_noise",
+      "name": "T5 · Data-centre noise reduction",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Community pushback on noisy data centres drives demand for sound walls and quieter equipment, without needing new AI capex.",
+      "tickers": [
+        "SMID",
+        "CECO",
+        "SPXC"
+      ]
+    },
+    {
+      "id": "c27_t06_sovereign_ai",
+      "name": "T6 · Sovereign AI",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Governments become buyers and financiers of AI infrastructure if commercial capital pulls back.",
+      "tickers": [
+        "FRMI",
+        "OVH.PA",
+        "PROX.BR",
+        "9432.T",
+        "3778.T"
+      ]
+    },
+    {
+      "id": "c27_t07_listings",
+      "name": "T7 · Listing platforms wrongly sold on AI",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Agents still need platforms that hold real listings and transaction credibility.",
+      "tickers": [
+        "G24.DE",
+        "HEM.ST",
+        "REA.AX",
+        "AUTO.L",
+        "CARG"
+      ]
+    },
+    {
+      "id": "c27_t09_beef",
+      "name": "T9 · Where's the beef (beef processing)",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Beef stays expensive even as cattle get cheaper, supporting processor margins.",
+      "tickers": [
+        "TSN",
+        "MBRF3.SA",
+        "JBS"
+      ]
+    },
+    {
+      "id": "c27_t13_dental",
+      "name": "T13 · Dentistry and oral aesthetics",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "GLP-1 weight loss and cosmetic demand lift dental implants, aligners and supplies.",
+      "tickers": [
+        "STMN.SW",
+        "NVST",
+        "ALGN",
+        "HSIC"
+      ]
+    },
+    {
+      "id": "c27_t19_spectrum",
+      "name": "T19 · Broadcast spectrum revaluation",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Broadcasters' spectrum gains value for robotics and wireless use as the FCC frees bandwidth.",
+      "tickers": [
+        "SBGI",
+        "NXST",
+        "SSP",
+        "GTN"
+      ]
+    },
+    {
+      "id": "c27_t20_manu",
+      "name": "T20 · Manchester United (short)",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "short",
+      "thesis": "Single-name short.",
+      "tickers": [
+        "MANU"
+      ]
+    },
+    {
+      "id": "c27_t23_energy_build",
+      "name": "T23 · US energy infrastructure construction",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "New permitting law speeds approvals for gas pipelines, transmission and geothermal.",
+      "tickers": [
+        "MTZ",
+        "DTM",
+        "ORA"
+      ]
+    },
+    {
+      "id": "c27_t27_exec_options",
+      "name": "T27 · CEO option grants as AI signal",
+      "group": "Citrini 27 for 2027",
+      "source": "Citrini Research, 27 Trades for 2027 (public press coverage)",
+      "added": "2026-12-18",
+      "side": "long",
+      "thesis": "Large CEO option grants suggest management expects AI-driven change. Direction not stated publicly; tracked as long.",
+      "tickers": [
+        "YEXT",
+        "SMWB"
+      ]
     }
   ],
   "benchmarks": [
