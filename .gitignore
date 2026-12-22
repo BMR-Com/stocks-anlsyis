@@ -1,2 +1,6 @@
 cache13f/
 __pycache__/
+
+# private research output (never publish)
+data/portfolio/_backtest.json
+_private/

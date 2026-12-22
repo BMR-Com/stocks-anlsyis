@@ -24,6 +24,9 @@
 <script src="assets/fin.js?v=8"></script>
 <script src="assets/fund.js?v=2"></script>
 <script src="assets/picker.js?v=1"></script>
+<script src="assets/market.js?v=1"></script>
+<script src="assets/portfolio.js?v=1"></script>
+<script src="assets/breakout.js?v=1"></script>
 <script src="assets/themes.js?v=2"></script>
 <style>
   :root{--ink:#0E1512;--panel:#131C18;--panel-2:#0F1713;--line:#22302A;--line-soft:#1A2620;
@@ -127,7 +130,10 @@
   <div class="srcbadge" id="srcNote">—</div>
 </header>
 <nav id="nav">
-  <button data-tab="picker" class="on">Stock Picker</button>
+  <button data-tab="market" class="on">Market</button>
+  <button data-tab="picker">Stock Picker</button>
+  <button data-tab="portfolio">Research Portfolio</button>
+  <button data-tab="breakout">Weekly Breakouts</button>
   <button data-tab="themes">Themes</button>
   <button data-tab="scanner">Scanner</button>
   <button data-tab="optscan">Options Scanner</button>
@@ -162,6 +168,10 @@
     </div>
     <p class="note" id="scanNote"></p>
   </section>
+
+  <section class="tabpage" id="tab-market"></section>
+  <section class="tabpage" id="tab-portfolio"></section>
+  <section class="tabpage" id="tab-breakout"></section>
 
   <!-- STOCK PICKER (assets/picker.js) -->
   <section class="tabpage" id="tab-picker"></section>
@@ -476,6 +486,9 @@ async function show(tab){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   document.querySelectorAll(".tabpage").forEach(p=>p.classList.toggle("on",p.id==="tab-"+tab));
   setHash(tab);
+  if(tab==="market"){await MKT.show();return;}
+  if(tab==="portfolio"){await PORT.show();return;}
+  if(tab==="breakout"){await BRK.show();return;}
   if(tab==="picker"){await PICK.show();return;}
   if(tab==="themes"){await THEMES.show();return;}
   if(tab==="scanner"){renderScanner();return;}
@@ -525,7 +538,7 @@ async function init(){
   if(ht==="chart"&&hs)chartSym=hs;if(ht==="season"&&hs)seasSym=hs;
   if(hs&&syms.includes(hs.toUpperCase()))SYM=hs.toUpperCase();
   sel.value=SYM;await load(SYM);headerQuote();
-  await show(document.getElementById("tab-"+ht)?ht:"picker");
+  await show(document.getElementById("tab-"+ht)?ht:"market");
 }
 
 /* ========== SAMPLES (fallback if data/ not served) ========== */

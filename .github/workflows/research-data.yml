@@ -36,6 +36,22 @@ jobs:
       - name: BCOM commodities (continuous + contracts)
         run: python commod_engine.py
         continue-on-error: true
+      - name: Daily market summary (Market tab)
+        run: python market_engine.py
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      - name: Research portfolio (paper, monthly rebalance)
+        run: python portfolio_engine.py
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      - name: Weekly breakouts
+        run: python breakout_engine.py
+        continue-on-error: true
+        timeout-minutes: 10
       - name: Commit data
         run: |
           git config user.name  "github-actions[bot]"
