@@ -29,9 +29,8 @@ jobs:
             RUN=$(python3 -c "
           import json, datetime as dt
           try:
-              a = json.load(open('data/scan.json'))['asOf'][:19]
-              age = (dt.datetime.utcnow() - dt.datetime.fromisoformat(a)).total_seconds() / 3600
-              print(1 if age > 14 else 0)
+              last = json.load(open('data/SPY.json'))['candles'][-1]['time']   # did yesterday's close actually arrive?
+              print(1 if last < (dt.date.today() - dt.timedelta(days=1)).isoformat() else 0)
           except Exception:
               print(1)
           ")

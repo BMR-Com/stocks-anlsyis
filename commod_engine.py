@@ -30,7 +30,7 @@ BCOM = [
     ("CL", "WTI crude", "Energy", 6.6398, 6.4144, "$/bbl", "CL=F", ("CL", ".NYM", M), [], None),
     ("NG", "Natural gas", "Energy", 7.1979, 7.0217, "$/MMBtu", "NG=F", ("NG", ".NYM", M), [], None),
     ("QS", "Low sulphur gasoil", "Energy", 2.8906, 3.0133, "$/t", None, None,
-     [("G1!", "ICEEUR"), ("LGO1!", "ICEEUR"), ("GO1!", "ICEEUR")], None),
+     [("ULS1!", "ICEEUR")], None),
     ("HO", "ULS diesel", "Energy", 2.1923, 2.2390, "$/gal", "HO=F", ("HO", ".NYM", M), [], None),
     ("XB", "RBOB gasoline", "Energy", 2.1547, 2.0957, "$/gal", "RB=F", ("RB", ".NYM", M), [], None),
     ("C", "Corn", "Grains", 5.5282, 5.2388, "c/bu", "ZC=F", ("ZC", ".CBT", "HKNUZ"), [], None),
@@ -41,13 +41,13 @@ BCOM = [
     ("KW", "Wheat (KC HRW)", "Grains", 1.7911, 1.7539, "c/bu", "KE=F", ("KE", ".CBT", "HKNUZ"), [], None),
     ("HG", "Copper (COMEX)", "Industrial metals", 6.3620, 6.5208, "$/lb", "HG=F", ("HG", ".CMX", "HKNUZ"), [], None),
     ("LA", "Aluminium (LME)", "Industrial metals", 3.9706, 3.9062, "$/t", None, None,
-     [("MAL1!", "LME"), ("AH1!", "LME"), ("ALI1!", "LME")], ("ALI=F", "COMEX aluminium (proxy for LME)")),
+     [("AH1!", "LME")], ("ALI=F", "COMEX aluminium (proxy for LME)")),
     ("LX", "Zinc (LME)", "Industrial metals", 2.2499, 2.2139, "$/t", None, None,
-     [("MZN1!", "LME"), ("ZS1!", "LME"), ("ZNC1!", "LME")], None),
+     [("ZS1!", "LME")], None),
     ("LN", "Nickel (LME)", "Industrial metals", 2.2278, 2.1567, "$/t", None, None,
-     [("MNI1!", "LME"), ("NI1!", "LME")], None),
+     [("NI1!", "LME")], None),
     ("LL", "Lead (LME)", "Industrial metals", 0.9498, 0.9559, "$/t", None, None,
-     [("MPB1!", "LME"), ("PB1!", "LME")], None),
+     [("PB1!", "LME")], None),
     ("GC", "Gold", "Precious metals", 14.8957, 14.9298, "$/oz", "GC=F", ("GC", ".CMX", "GJMQVZ"), [], None),
     ("SI", "Silver", "Precious metals", 3.9436, 4.5560, "$/oz", "SI=F", ("SI", ".CMX", "HKNUZ"), [], None),
     ("SB", "Sugar No.11", "Softs", 2.9514, 2.7022, "c/lb", "SB=F", ("SB", ".NYB", "HKNV"), [], None),
@@ -88,7 +88,17 @@ def tv_client():
 
 def tv_hist(sym, ex, n_bars):
     from tvDatafeed import Interval
-    d = tv_client().get_hist(symbol=sym, exchange=ex, interval=Interval.in_daily, n_bars=n_bars)
+    # the package waits for ever on a symbol TradingView will not serve, so cut each call off after 40 seconds
+    import signal
+    def _stop(*_):
+        raise TimeoutError("no answer in 40 seconds")
+    prev = signal.signal(signal.SIGALRM, _stop)
+    signal.alarm(40)
+    try:
+        d = tv_client().get_hist(symbol=sym, exchange=ex, interval=Interval.in_daily, n_bars=n_bars)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, prev)
     if d is None or not len(d):
         return None
     d = d.rename(columns={"open": "Open", "high": "High", "low": "Low", "close": "Close", "volume": "Volume"})
@@ -179,6 +189,7 @@ def main():
                         stored[skey] = df
                         rec.update(sym=skey, source=f"TradingView {tex}:{tsym}")
                         break
+                    rec["note"] = f"TradingView {tex}:{tsym}: no current data returned"
                 except Exception as e:
                     rec["note"] = f"TradingView {tex}:{tsym} failed: {str(e)[:80]}"
                 time.sleep(1)
