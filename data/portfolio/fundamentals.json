@@ -1,0 +1,1863 @@
+{
+ "updated": "2026-12-22",
+ "frames_ok": true,
+ "error": null,
+ "coverage": {
+  "universe": 395,
+  "with_data": 303,
+  "sec_frames": 271,
+  "companyfacts_fallback": 32
+ },
+ "data": {
+  "A": {
+   "gpa": 0.2843,
+   "ag": 0.0755,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AAPL": {
+   "gpa": 0.5146,
+   "ag": 0.1023,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ABBV": {
+   "gpa": 0.3207,
+   "ag": -0.0089,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ABNB": {
+   "gpa": 0.4573,
+   "ag": 0.0596,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ABT": {
+   "gpa": 0.2884,
+   "ag": 0.0651,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ACN": {
+   "gpa": 0.3437,
+   "ag": 0.0807,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ADBE": {
+   "gpa": 0.7194,
+   "ag": -0.0243,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ADI": {
+   "gpa": 0.1411,
+   "ag": 0.0005,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ADM": {
+   "gpa": 0.0961,
+   "ag": -0.0166,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ADP": {
+   "gpa": 0.1118,
+   "ag": 0.3205,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ADSK": {
+   "gpa": 0.5259,
+   "ag": 0.1508,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ALB": {
+   "gpa": 0.0408,
+   "ag": -0.0142,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ALGN": {
+   "gpa": 0.4349,
+   "ag": 0.0031,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ALLE": {
+   "gpa": 0.3519,
+   "ag": 0.164,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AMAT": {
+   "gpa": 0.3668,
+   "ag": 0.1292,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AMCR": {
+   "gpa": 0.0765,
+   "ag": 1.2917,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AMD": {
+   "gpa": 0.223,
+   "ag": 0.1112,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AME": {
+   "gpa": 0.166,
+   "ag": 0.0982,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AMGN": {
+   "gpa": 0.2728,
+   "ag": -0.0136,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AMZN": {
+   "gpa": 0.4407,
+   "ag": 0.3091,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ANET": {
+   "gpa": 0.2966,
+   "ag": 0.3848,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AOS": {
+   "gpa": 0.4733,
+   "ag": -0.03,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "APD": {
+   "gpa": 0.0917,
+   "ag": 0.0306,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "APH": {
+   "gpa": 0.2351,
+   "ag": 0.6901,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "APP": {
+   "gpa": 0.6633,
+   "ag": 0.2369,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "APTV": {
+   "gpa": 0.1665,
+   "ag": -0.0019,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AVGO": {
+   "gpa": 0.2548,
+   "ag": 0.0275,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AVY": {
+   "gpa": 0.2893,
+   "ag": 0.0473,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AXON": {
+   "gpa": 0.2369,
+   "ag": 0.5645,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "AZO": {
+   "gpa": 0.5068,
+   "ag": 0.126,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BA": {
+   "gpa": 0.0255,
+   "ag": 0.0759,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BAX": {
+   "gpa": 0.1685,
+   "ag": -0.2221,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BBY": {
+   "gpa": 0.6389,
+   "ag": -0.0076,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BDX": {
+   "gpa": 0.1506,
+   "ag": 0.0032,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BE": {
+   "gpa": 0.1336,
+   "ag": 0.6545,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BG": {
+   "gpa": 0.0766,
+   "ag": 0.7883,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BIIB": {
+   "gpa": 0.2543,
+   "ag": 0.0496,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BKNG": {
+   "gpa": 0.4887,
+   "ag": 0.2829,
+   "fy": "FY2017",
+   "end": "2017-12-31",
+   "src": "sec-companyfacts"
+  },
+  "BMY": {
+   "gpa": 0.3805,
+   "ag": -0.0277,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BR": {
+   "gpa": 0.2473,
+   "ag": 0.0497,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BSX": {
+   "gpa": 0.3172,
+   "ag": 0.1086,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CAH": {
+   "gpa": 0.1406,
+   "ag": 0.2358,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CARR": {
+   "gpa": 0.1599,
+   "ag": 0.1396,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "CAT": {
+   "gpa": 0.2316,
+   "ag": 0.1233,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CCL": {
+   "gpa": 0.1913,
+   "ag": -0.0013,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "CDNS": {
+   "gpa": 0.4506,
+   "ag": 0.1313,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "CDW": {
+   "gpa": 0.3041,
+   "ag": 0.092,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CEG": {
+   "gpa": 0.082,
+   "ag": 0.0817,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "CF": {
+   "gpa": 0.1934,
+   "ag": 0.0462,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CHD": {
+   "gpa": 0.3113,
+   "ag": 0.0033,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CI": {
+   "gpa": 0.1619,
+   "ag": 0.0131,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CIEN": {
+   "gpa": 0.3403,
+   "ag": 0.0573,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CL": {
+   "gpa": 0.7502,
+   "ag": 0.0177,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CLX": {
+   "gpa": 0.5724,
+   "ag": 0.0065,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CMI": {
+   "gpa": 0.2505,
+   "ag": 0.0777,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CNC": {
+   "gpa": 0.1851,
+   "ag": -0.0691,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CNP": {
+   "gpa": 0.201,
+   "ag": 0.0632,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "COHR": {
+   "gpa": 0.1354,
+   "ag": 0.0627,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "COO": {
+   "gpa": 0.2159,
+   "ag": 0.0165,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "COP": {
+   "gpa": 0.3003,
+   "ag": -0.0068,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "COR": {
+   "gpa": 0.1465,
+   "ag": 0.1348,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "COST": {
+   "gpa": 0.427,
+   "ag": 0.1281,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CRH": {
+   "gpa": 0.2319,
+   "ag": 0.1525,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CRM": {
+   "gpa": 0.2872,
+   "ag": 0.0911,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CRWD": {
+   "gpa": 0.3241,
+   "ag": 0.2741,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CSCO": {
+   "gpa": 0.2982,
+   "ag": 0.0164,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CTAS": {
+   "gpa": 0.5633,
+   "ag": 0.0818,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CVNA": {
+   "gpa": 0.3176,
+   "ag": 0.556,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CVS": {
+   "gpa": 0.2184,
+   "ag": 0.0013,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "CVX": {
+   "gpa": 0.2494,
+   "ag": 0.2611,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DD": {
+   "gpa": 0.1095,
+   "ag": -0.4111,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DDOG": {
+   "gpa": 0.4124,
+   "ag": 0.1484,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DE": {
+   "gpa": 0.1537,
+   "ag": -0.0123,
+   "fy": "FY2025",
+   "end": "2025-11-02",
+   "src": "sec-companyfacts"
+  },
+  "DECK": {
+   "gpa": 0.7698,
+   "ag": 0.0348,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DELL": {
+   "gpa": 0.2242,
+   "ag": 0.2701,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DG": {
+   "gpa": 0.4231,
+   "ag": -0.0054,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DGX": {
+   "gpa": 0.2259,
+   "ag": 0.0045,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DHI": {
+   "gpa": 0.2343,
+   "ag": -0.0111,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DHR": {
+   "gpa": 0.174,
+   "ag": 0.0764,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DIS": {
+   "gpa": 0.1888,
+   "ag": 0.0437,
+   "fy": "FY2026",
+   "end": "2026-10-03",
+   "src": "sec-companyfacts"
+  },
+  "DLTR": {
+   "gpa": 0.5236,
+   "ag": -0.2777,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DOV": {
+   "gpa": 0.2398,
+   "ag": 0.073,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DOW": {
+   "gpa": 0.0433,
+   "ag": 0.0214,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DPZ": {
+   "gpa": 1.1498,
+   "ag": -0.0118,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DRI": {
+   "gpa": 0.2073,
+   "ag": 0.0,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "DXCM": {
+   "gpa": 0.4419,
+   "ag": -0.0223,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "EBAY": {
+   "gpa": 0.4548,
+   "ag": -0.0996,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ECL": {
+   "gpa": 0.2895,
+   "ag": 0.1031,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "EL": {
+   "gpa": 0.5397,
+   "ag": -0.0064,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ELV": {
+   "gpa": 0.2447,
+   "ag": 0.0394,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "EME": {
+   "gpa": 0.3533,
+   "ag": 0.2041,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "EMR": {
+   "gpa": 0.227,
+   "ag": -0.0157,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "EQT": {
+   "gpa": 0.1702,
+   "ag": 0.0493,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ETN": {
+   "gpa": 0.2501,
+   "ag": 0.0748,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "EW": {
+   "gpa": 0.3456,
+   "ag": 0.0492,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "F": {
+   "gpa": 0.0443,
+   "ag": 0.0139,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FAST": {
+   "gpa": 0.7305,
+   "ag": 0.0755,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FCX": {
+   "gpa": 0.1254,
+   "ag": 0.0605,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FERG": {
+   "gpa": 0.5501,
+   "ag": 0.0376,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FFIV": {
+   "gpa": 0.3996,
+   "ag": 0.0663,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FICO": {
+   "gpa": 0.883,
+   "ag": 0.0865,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FIX": {
+   "gpa": 0.0626,
+   "ag": 0.3672,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FLEX": {
+   "gpa": 0.1233,
+   "ag": 0.1394,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FSLR": {
+   "gpa": 0.1592,
+   "ag": 0.0987,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FTNT": {
+   "gpa": 0.5266,
+   "ag": 0.0641,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "FTV": {
+   "gpa": 0.225,
+   "ag": -0.3102,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GD": {
+   "gpa": 0.1389,
+   "ag": 0.0245,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "GE": {
+   "gpa": 0.1109,
+   "ag": 0.0571,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "GEHC": {
+   "gpa": 0.2235,
+   "ag": 0.1154,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GEN": {
+   "gpa": 0.2478,
+   "ag": 0.0305,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GEV": {
+   "gpa": 0.1196,
+   "ag": 0.224,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GILD": {
+   "gpa": 0.3932,
+   "ag": 0.0005,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GIS": {
+   "gpa": 0.1903,
+   "ag": -0.0254,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GLW": {
+   "gpa": 0.1815,
+   "ag": 0.1169,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GNRC": {
+   "gpa": 0.2892,
+   "ag": 0.0909,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GOOG": {
+   "gpa": 0.4037,
+   "ag": 0.3221,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GOOGL": {
+   "gpa": 0.4037,
+   "ag": 0.3221,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GPC": {
+   "gpa": 0.4299,
+   "ag": 0.0785,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GRMN": {
+   "gpa": 0.3872,
+   "ag": 0.1415,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "GWW": {
+   "gpa": 0.7821,
+   "ag": 0.0151,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HAS": {
+   "gpa": 0.733,
+   "ag": -0.1243,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HCA": {
+   "gpa": 0.5167,
+   "ag": 0.0203,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "HD": {
+   "gpa": 0.5221,
+   "ag": 0.0934,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HON": {
+   "gpa": 0.1877,
+   "ag": -0.0201,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HPE": {
+   "gpa": 0.1367,
+   "ag": 0.0652,
+   "fy": "FY2025",
+   "end": "2025-10-31",
+   "src": "sec-companyfacts"
+  },
+  "HPQ": {
+   "gpa": 0.2743,
+   "ag": 0.0669,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HRL": {
+   "gpa": 0.1421,
+   "ag": -0.0065,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HSIC": {
+   "gpa": 0.366,
+   "ag": 0.0976,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HSY": {
+   "gpa": 0.2855,
+   "ag": 0.0614,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "HUBB": {
+   "gpa": 0.2508,
+   "ag": 0.2017,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "IBM": {
+   "gpa": 0.2587,
+   "ag": 0.1072,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "IDXX": {
+   "gpa": 0.7937,
+   "ag": 0.0174,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "IEX": {
+   "gpa": 0.2221,
+   "ag": 0.0269,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "IFF": {
+   "gpa": 0.1542,
+   "ag": -0.1109,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ILMN": {
+   "gpa": 0.432,
+   "ag": 0.0541,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "INCY": {
+   "gpa": 0.6854,
+   "ag": 0.278,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "INTC": {
+   "gpa": 0.0869,
+   "ag": 0.0761,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "INTU": {
+   "gpa": 0.4674,
+   "ag": -0.0047,
+   "fy": "FY2026",
+   "end": "2026-07-31",
+   "src": "sec-companyfacts"
+  },
+  "IP": {
+   "gpa": 0.1843,
+   "ag": 0.6651,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "IR": {
+   "gpa": 0.1823,
+   "ag": 0.016,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ISRG": {
+   "gpa": 0.3247,
+   "ag": 0.0915,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "IT": {
+   "gpa": 0.5526,
+   "ag": -0.0526,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ITW": {
+   "gpa": 0.5256,
+   "ag": 0.0717,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "J": {
+   "gpa": 0.257,
+   "ag": 0.0003,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "JBL": {
+   "gpa": 0.1373,
+   "ag": 0.0847,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "JCI": {
+   "gpa": 0.2262,
+   "ag": -0.0977,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "JNJ": {
+   "gpa": 0.321,
+   "ag": 0.1061,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "KDP": {
+   "gpa": 0.1623,
+   "ag": 0.038,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "KEYS": {
+   "gpa": 0.2907,
+   "ag": 0.2231,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "KHC": {
+   "gpa": 0.1016,
+   "ag": -0.0736,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "KLAC": {
+   "gpa": 0.4428,
+   "ag": 0.1146,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "KMB": {
+   "gpa": 0.3464,
+   "ag": 0.0334,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "KO": {
+   "gpa": 0.2819,
+   "ag": 0.0424,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LDOS": {
+   "gpa": 0.2297,
+   "ag": 0.0371,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LH": {
+   "gpa": 0.2182,
+   "ag": 0.0007,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LHX": {
+   "gpa": 0.1315,
+   "ag": 0.0075,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "LII": {
+   "gpa": 0.425,
+   "ag": 0.1276,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LIN": {
+   "gpa": 0.1912,
+   "ag": 0.0832,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "LITE": {
+   "gpa": 0.2614,
+   "ag": 0.2116,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LLY": {
+   "gpa": 0.4812,
+   "ag": 0.4289,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LMT": {
+   "gpa": 0.1273,
+   "ag": 0.0759,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LNT": {
+   "gpa": 0.1495,
+   "ag": 0.1002,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LOW": {
+   "gpa": 0.5335,
+   "ag": 0.2562,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LRCX": {
+   "gpa": 0.5481,
+   "ag": 0.0782,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LULU": {
+   "gpa": 0.7431,
+   "ag": 0.1122,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "LYB": {
+   "gpa": 0.0758,
+   "ag": -0.0488,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MAR": {
+   "gpa": 0.1896,
+   "ag": 0.0519,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "MAS": {
+   "gpa": 0.5151,
+   "ag": 0.0369,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MCD": {
+   "gpa": 0.2593,
+   "ag": 0.0785,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "MCHP": {
+   "gpa": 0.1899,
+   "ag": -0.0836,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MCK": {
+   "gpa": 0.1728,
+   "ag": 0.1844,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MDLZ": {
+   "gpa": 0.153,
+   "ag": 0.0437,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MDT": {
+   "gpa": 0.2584,
+   "ag": 0.0168,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "META": {
+   "gpa": 0.4502,
+   "ag": 0.3259,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MKC": {
+   "gpa": 0.1964,
+   "ag": 0.01,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MLM": {
+   "gpa": 0.101,
+   "ag": 0.0298,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MMM": {
+   "gpa": 0.2639,
+   "ag": -0.0536,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MNST": {
+   "gpa": 0.4637,
+   "ag": 0.2941,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MO": {
+   "gpa": 0.4153,
+   "ag": -0.0045,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MOS": {
+   "gpa": 0.0777,
+   "ag": 0.0679,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MPC": {
+   "gpa": 0.1579,
+   "ag": 0.0646,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MPWR": {
+   "gpa": 0.3671,
+   "ag": 0.1929,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MRK": {
+   "gpa": 0.3553,
+   "ag": 0.1687,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MRNA": {
+   "gpa": 0.0872,
+   "ag": -0.1276,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MRVL": {
+   "gpa": 0.1876,
+   "ag": 0.103,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MSFT": {
+   "gpa": 0.2914,
+   "ag": 0.2461,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MSI": {
+   "gpa": 0.3113,
+   "ag": 0.3285,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MTD": {
+   "gpa": 0.6439,
+   "ag": 0.1459,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "MU": {
+   "gpa": 0.173,
+   "ag": 0.203,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NDSN": {
+   "gpa": 0.2583,
+   "ag": 0.0152,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NEE": {
+   "gpa": 0.0802,
+   "ag": 0.1187,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "NEM": {
+   "gpa": 0.2553,
+   "ag": 0.0137,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "NFLX": {
+   "gpa": 0.394,
+   "ag": 0.0367,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NKE": {
+   "gpa": 0.5269,
+   "ag": -0.0045,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NOW": {
+   "gpa": 0.3954,
+   "ag": 0.2774,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NRG": {
+   "gpa": 0.2043,
+   "ag": 0.2131,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "NTAP": {
+   "gpa": 0.4913,
+   "ag": 0.1092,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NUE": {
+   "gpa": 0.1105,
+   "ag": 0.0343,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NVDA": {
+   "gpa": 0.7421,
+   "ag": 0.8531,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "NXPI": {
+   "gpa": 0.2529,
+   "ag": 0.0892,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "OKE": {
+   "gpa": 0.1539,
+   "ag": 0.0401,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "OKTA": {
+   "gpa": 0.2325,
+   "ag": 0.0289,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "OMC": {
+   "gpa": 0.027,
+   "ag": 0.8371,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ON": {
+   "gpa": 0.1584,
+   "ag": -0.1111,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ORCL": {
+   "gpa": 0.1694,
+   "ag": 0.5547,
+   "fy": "FY2026",
+   "end": "2026-05-31",
+   "src": "sec-companyfacts"
+  },
+  "ORLY": {
+   "gpa": 0.5547,
+   "ag": 0.1104,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "OXY": {
+   "gpa": 0.2212,
+   "ag": 0.1545,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "P": {
+   "gpa": 0.5515,
+   "ag": 0.1792,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PANW": {
+   "gpa": 0.271,
+   "ag": 0.1922,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PAYX": {
+   "gpa": 0.2928,
+   "ag": 0.5651,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PCAR": {
+   "gpa": 0.1287,
+   "ag": 0.0211,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PEP": {
+   "gpa": 0.4736,
+   "ag": 0.0797,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PFE": {
+   "gpa": 0.2234,
+   "ag": -0.0245,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PG": {
+   "gpa": 0.3388,
+   "ag": 0.0379,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PH": {
+   "gpa": 0.2397,
+   "ag": 0.0792,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PKG": {
+   "gpa": 0.1762,
+   "ag": 0.2142,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PLTR": {
+   "gpa": 0.4142,
+   "ag": 0.4037,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PM": {
+   "gpa": 0.3943,
+   "ag": 0.1198,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PNR": {
+   "gpa": 0.2461,
+   "ag": 0.0655,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PODD": {
+   "gpa": 0.608,
+   "ag": 0.0333,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PPG": {
+   "gpa": 0.2968,
+   "ag": 0.1371,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PSX": {
+   "gpa": 0.221,
+   "ag": 0.0151,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PTC": {
+   "gpa": 0.357,
+   "ag": 0.0579,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "PWR": {
+   "gpa": 0.1715,
+   "ag": 0.3341,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "Q": {
+   "gpa": 0.156,
+   "ag": 0.1464,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "QCOM": {
+   "gpa": 0.4628,
+   "ag": -0.0457,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "RCL": {
+   "gpa": 0.2127,
+   "ag": 0.1227,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "RDDT": {
+   "gpa": 0.62,
+   "ag": 0.3863,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "REGN": {
+   "gpa": 0.3018,
+   "ag": 0.0741,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "RL": {
+   "gpa": 0.7255,
+   "ag": 0.1035,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "RMD": {
+   "gpa": 0.3593,
+   "ag": 0.1907,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ROK": {
+   "gpa": 0.3576,
+   "ag": 0.0261,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ROP": {
+   "gpa": 0.1583,
+   "ag": 0.1035,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ROST": {
+   "gpa": 0.4054,
+   "ag": 0.0432,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "RSG": {
+   "gpa": 0.2734,
+   "ag": 0.0606,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "RTX": {
+   "gpa": 0.104,
+   "ag": 0.0505,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "SBUX": {
+   "gpa": 0.2989,
+   "ag": -0.1134,
+   "fy": "FY2026",
+   "end": "2026-09-27",
+   "src": "sec-companyfacts"
+  },
+  "SHW": {
+   "gpa": 0.4446,
+   "ag": 0.096,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SJM": {
+   "gpa": 0.1866,
+   "ag": -0.1172,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SMCI": {
+   "gpa": 0.0868,
+   "ag": 1.8784,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SN": {
+   "gpa": 0.5863,
+   "ag": 0.2174,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SNDK": {
+   "gpa": 0.1554,
+   "ag": null,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "SNPS": {
+   "gpa": 0.115,
+   "ag": 2.6222,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SO": {
+   "gpa": 0.092,
+   "ag": 0.0726,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "SOLV": {
+   "gpa": 0.3114,
+   "ag": -0.0113,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "STE": {
+   "gpa": 0.248,
+   "ag": 0.0583,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "STLD": {
+   "gpa": 0.1457,
+   "ag": 0.0994,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "STX": {
+   "gpa": 0.4021,
+   "ag": 0.1133,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "STZ": {
+   "gpa": 0.2173,
+   "ag": -0.0492,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SW": {
+   "gpa": 0.1338,
+   "ag": 0.0319,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SWK": {
+   "gpa": 0.216,
+   "ag": -0.0277,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SWKS": {
+   "gpa": 0.2138,
+   "ag": -0.0556,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "SYK": {
+   "gpa": 0.3358,
+   "ag": 0.1134,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "T": {
+   "gpa": 0.1781,
+   "ag": 0.0643,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "TDG": {
+   "gpa": 0.2236,
+   "ag": 0.1042,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TDY": {
+   "gpa": 0.1711,
+   "ag": 0.0764,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TEL": {
+   "gpa": 0.2379,
+   "ag": 0.1386,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TER": {
+   "gpa": 0.444,
+   "ag": 0.128,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TGT": {
+   "gpa": 0.492,
+   "ag": 0.0298,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TJX": {
+   "gpa": 0.5226,
+   "ag": 0.1266,
+   "fy": "FY2026",
+   "end": "2026-01-31",
+   "src": "sec-companyfacts"
+  },
+  "TMO": {
+   "gpa": 0.1653,
+   "ag": 0.1338,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "TMUS": {
+   "gpa": 0.2533,
+   "ag": 0.0538,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "TPR": {
+   "gpa": 0.9538,
+   "ag": -0.0994,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TRGP": {
+   "gpa": 0.2586,
+   "ag": 0.1093,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TRMB": {
+   "gpa": 0.2661,
+   "ag": -0.0186,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TSCO": {
+   "gpa": 0.5172,
+   "ag": 0.1151,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TSLA": {
+   "gpa": 0.124,
+   "ag": 0.1289,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TSN": {
+   "gpa": 0.0989,
+   "ag": -0.0346,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TTWO": {
+   "gpa": 0.3806,
+   "ag": -0.2105,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TWLO": {
+   "gpa": 0.2537,
+   "ag": -0.0096,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TXN": {
+   "gpa": 0.2915,
+   "ag": -0.026,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "TYL": {
+   "gpa": 0.1922,
+   "ag": 0.0886,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "UBER": {
+   "gpa": 0.3346,
+   "ag": 0.206,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "ULTA": {
+   "gpa": 0.6922,
+   "ag": 0.1662,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "UNH": {
+   "gpa": 0.2678,
+   "ag": 0.0379,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "UNP": {
+   "gpa": 0.161,
+   "ag": 0.0293,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "URI": {
+   "gpa": 0.2057,
+   "ag": 0.0605,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VEEV": {
+   "gpa": 0.2688,
+   "ag": 0.2234,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VLO": {
+   "gpa": 0.0937,
+   "ag": -0.0358,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "VLTO": {
+   "gpa": 0.4288,
+   "ag": 0.2009,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VMC": {
+   "gpa": 0.1302,
+   "ag": -0.0236,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VRSK": {
+   "gpa": 0.3466,
+   "ag": 0.4527,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VRSN": {
+   "gpa": 0.9712,
+   "ag": -0.1958,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "VRT": {
+   "gpa": 0.3042,
+   "ag": 0.3372,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VRTX": {
+   "gpa": 0.4036,
+   "ag": 0.138,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VST": {
+   "gpa": 0.1404,
+   "ag": 0.1001,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "VTRS": {
+   "gpa": 0.1348,
+   "ag": -0.1038,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "VZ": {
+   "gpa": 0.2014,
+   "ag": 0.0508,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "WAB": {
+   "gpa": 0.1725,
+   "ag": 0.18,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "WAT": {
+   "gpa": 0.3696,
+   "ag": 0.1149,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "WDAY": {
+   "gpa": 0.4001,
+   "ag": 0.0054,
+   "fy": "FY2026",
+   "end": "2026-01-31",
+   "src": "sec-companyfacts"
+  },
+  "WDC": {
+   "gpa": 0.145,
+   "ag": 0.0439,
+   "fy": "CY2024",
+   "src": "sec-frames"
+  },
+  "WEC": {
+   "gpa": 0.1268,
+   "ag": 0.0877,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "WM": {
+   "gpa": 0.2224,
+   "ag": 0.0285,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "WMT": {
+   "gpa": 0.6245,
+   "ag": 0.0914,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "WSM": {
+   "gpa": 0.6658,
+   "ag": 0.0208,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "WST": {
+   "gpa": 0.2585,
+   "ag": 0.172,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "XOM": {
+   "gpa": 0.1587,
+   "ag": -0.0099,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
+  "XYL": {
+   "gpa": 0.1971,
+   "ag": 0.0692,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "YUM": {
+   "gpa": 0.6992,
+   "ag": 0.2185,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ZBH": {
+   "gpa": 0.2485,
+   "ag": 0.0808,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ZBRA": {
+   "gpa": 0.305,
+   "ag": 0.067,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "ZTS": {
+   "gpa": 0.4391,
+   "ag": 0.088,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  }
+ }
+}
