@@ -163,7 +163,88 @@ def fundamentals(t):
         o["roce"] = r(g(ebit) / (g(ta) - g(cl)))
     if g(rec) and g(rec, 1) and g(rev) and g(rev, 1) and g(rec) / g(rev) > .08:
         o["recgap"] = r(g(rec) / g(rec, 1) - g(rev) / g(rev, 1))
+    try:
+        forensic(o, a, c, b, i)
+    except Exception as e:
+        print("forensic", t, str(e)[:100])
     return o
+
+
+def forensic(o, a, c, b, i):
+    """Capital-cycle and accounting checks, two to four years of statements, newest first."""
+    fin = o["sec"] in FIN
+    g = lambda v, k=0: v[k] if len(v) > k else None
+    d = lambda x, y: x / y if x is not None and y else None
+    rev, ni, ebit = row(a, "Total Revenue", "Operating Revenue"), row(a, "Net Income Common Stockholders", "Net Income"), row(a, "EBIT", "Operating Income")
+    gp, sga, dep = row(a, "Gross Profit"), row(a, "Selling General And Administration"), row(a, "Reconciled Depreciation", "Depreciation And Amortization In Income Statement")
+    pbt, tax, ii = row(a, "Pretax Income"), row(a, "Tax Provision"), row(a, "Interest Income", "Interest Income Non Operating")
+    cfo, capex, iss = row(c, "Operating Cash Flow", "Cash Flow From Continuing Operating Activities"), row(c, "Capital Expenditure"), row(c, "Issuance Of Capital Stock", "Common Stock Issuance")
+    ta, ca, cl, ppe = row(b, "Total Assets"), row(b, "Current Assets"), row(b, "Current Liabilities"), row(b, "Net PPE")
+    rec, inv, eq, debt = row(b, "Accounts Receivable", "Receivables"), row(b, "Inventory"), row(b, "Stockholders Equity", "Common Stock Equity"), row(b, "Total Debt")
+    gw, cwip = row(b, "Goodwill And Other Intangible Assets", "Goodwill"), row(b, "Construction In Progress")
+    cash = row(b, "Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents")
+    # capital cycle
+    if g(ta) and g(ta, 3) and g(ta, 3) > 0:
+        o["ag3"] = r((ta[0] / ta[3]) ** (1 / 3) - 1)
+    elif g(ta) and g(ta, 2) and g(ta, 2) > 0:
+        o["ag3"] = r((ta[0] / ta[2]) ** .5 - 1)
+    k = [(abs(x), y) for x, y in list(zip(capex, dep))[:3] if x is not None and y]
+    if len(k) >= 2:
+        o["cxd"] = r(sum(x for x, _ in k) / sum(y for _, y in k), 2)
+    rc = [d(x, y - z) if x is not None and y and z is not None and y > z else None for x, y, z in zip(ebit, ta, cl)][:4]
+    if fin:
+        rc = [d(x, y) if y and y > 0 else None for x, y in zip(ni, eq)][:4]
+    o["rch"] = [r(x, 3) for x in rc]
+    if g(cwip) and g(ppe):
+        o["cwip"] = r(cwip[0] / ppe[0], 2)
+    if any(iss[:3]) and i.get("marketCap"):
+        o["iss"] = r(sum(x or 0 for x in iss[:3]) / i["marketCap"], 3)
+    # accounting
+    ac = [d(x - y, z) for x, y, z in zip(ni, cfo, ta) if None not in (x, y, z)][:3]
+    if ac and not fin:
+        o["accr"] = r(sum(ac) / len(ac), 3)
+    if g(pbt) and g(pbt) > 0 and g(tax) is not None:
+        o["tx"] = r(tax[0] / pbt[0], 3)
+    if g(gw) and g(eq) and g(eq) > 0:
+        o["gw"] = r(gw[0] / eq[0], 2)
+    if fin:
+        return
+    if g(inv) and g(inv, 1) and g(rev) and g(rev, 1) and inv[0] / rev[0] > .08:
+        o["invgap"] = r(inv[0] / inv[1] - rev[0] / rev[1])
+    if g(ii) and g(cash) and g(cash, 1) and g(ta) and cash[0] / ta[0] > .1:
+        o["cy"] = r(ii[0] / ((cash[0] + cash[1]) / 2), 3)
+    if len(rev) > 1 and len(ta) > 1 and all(x for x in (rev[0], rev[1], ta[0], ta[1])):
+        gm = [d(g(gp, n), rev[n]) for n in (0, 1)]
+        aq = [1 - (g(ca, n) + g(ppe, n)) / ta[n] if g(ca, n) is not None and g(ppe, n) is not None else None for n in (0, 1)]
+        dr = [d(g(dep, n), g(dep, n) + g(ppe, n)) if g(dep, n) and g(ppe, n) else None for n in (0, 1)]
+        lv = [d((g(debt, n) or 0) + (g(cl, n) or 0), ta[n]) for n in (0, 1)]
+        R = lambda x, y: min(max(x / y, .2), 5) if x is not None and y and x / y > 0 else 1
+        if g(rec) and g(rec, 1) and g(cfo) is not None and g(ni) is not None:
+            o["ms"] = r(-4.84 + .92 * R(rec[0] / rev[0], rec[1] / rev[1]) + .528 * R(gm[1], gm[0]) + .404 * R(aq[0], aq[1]) + .892 * R(rev[0], rev[1]) + .115 * R(dr[1], dr[0])
+                        - .172 * R(d(g(sga), rev[0]), d(g(sga, 1), rev[1])) + 4.679 * (ni[0] - cfo[0]) / ta[0] - .327 * R(lv[0], lv[1]), 2)
+        cr = [d(g(ca, n), g(cl, n)) for n in (0, 1)]
+        T = [g(ni) is not None and ni[0] > 0, g(cfo) is not None and cfo[0] > 0, None not in (g(ni), g(ni, 1)) and ni[0] / ta[0] > ni[1] / ta[1], None not in (g(cfo), g(ni)) and cfo[0] > ni[0],
+             (g(debt) or 0) / ta[0] <= (g(debt, 1) or 0) / ta[1], None not in cr and cr[0] > cr[1], (g(iss) or 0) < .01 * ta[0], None not in gm and gm[0] > gm[1], rev[0] / ta[0] > rev[1] / ta[1]]
+        o["fs"] = sum(bool(x) for x in T)
+
+
+def flags(x):
+    """Accounting and capital-allocation warnings. One is a prompt to look; three keep a company out."""
+    f = []
+    t = lambda k, test, s: f.append(s) if x.get(k) is not None and test(x[k]) else None
+    t("ms", lambda v: v > -1.78, "Beneish earnings-quality score in the warning zone")
+    t("accr", lambda v: v > .06, "Profit runs well ahead of cash")
+    t("recgap", lambda v: v > .15, "Customer bills growing faster than sales")
+    t("invgap", lambda v: v > .25, "Stock piling up faster than sales")
+    t("tx", lambda v: v < .12, "Unusually low tax rate")
+    t("cy", lambda v: v < .02, "Earns very little on the cash it reports")
+    t("gw", lambda v: v > .5, "Goodwill and intangibles above half of equity")
+    t("iss", lambda v: v > .10, "Raised new shares worth over 10% of market value in 3 years")
+    t("fs", lambda v: v <= 3, "Weak financial-strength score")
+    t("cxd", lambda v: v > 4, "Spending over 4x depreciation on new capacity")
+    if x.get("sec") in FIN:
+        t("ag3", lambda v: v > .35, "Loan book or balance sheet growing very fast")
+    return f
 
 
 def gates(t, x, sv, gv, hold):
@@ -203,6 +284,8 @@ def gates(t, x, sv, gv, hold):
         w.append(["Data", "Cash flow history missing"])
     elif x["cc"] < .7:
         w.append(["Earnings quality", f"Only {x['cc'] * 100:.0f}% of profit turned into cash over 4 years"])
+    if len(x.get("rf") or []) >= 3:
+        w.append(["Accounting", "Three or more accounting warnings: " + "; ".join(x["rf"])])
     if (x.get("recgap") or 0) > .30:
         w.append(["Earnings quality", "Unpaid customer bills are growing much faster than sales"])
     return w
@@ -225,10 +308,10 @@ def score(rows):
         x["accel"] = min(x["ng3"], .6) if x.get("ng3") is not None else None
         x["qn"] = max(-1, min(x["qe"], 1)) if x.get("qe") is not None else None
         x["ret"] = x["roe"] if x["sec"] in FIN else x.get("roce", x["roe"])
-    for k, hi in (("ret", 1), ("cc", 1), ("rg3", 1), ("accel", 1), ("qn", 1), ("ey", 1), ("m12", 1), ("d200", 1), ("nde", 0), ("vol", 0)):
+    for k, hi in (("ret", 1), ("cc", 1), ("rg3", 1), ("accel", 1), ("qn", 1), ("ey", 1), ("m12", 1), ("d200", 1), ("nde", 0), ("vol", 0), ("fs", 1), ("ag3", 0), ("cxd", 0), ("indag", 0), ("rct", 1), ("nf", 0)):
         pctl(rows, k, bool(hi))
-    T = {"Quality": ("_ret", "_cc"), "Growth": ("_rg3", "_accel", "_qn"), "Value": ("_ey",), "Momentum": ("_m12", "_d200"), "Safety": ("_nde", "_vol")}
-    W = {"Quality": .30, "Growth": .25, "Value": .20, "Momentum": .15, "Safety": .10}
+    T = {"Quality": ("_ret", "_cc", "_fs", "_nf"), "Capital cycle": ("_ag3", "_cxd", "_indag", "_rct"), "Growth": ("_rg3", "_accel", "_qn"), "Value": ("_ey",), "Momentum": ("_m12", "_d200"), "Safety": ("_nde", "_vol")}
+    W = {"Quality": .25, "Capital cycle": .15, "Growth": .20, "Value": .20, "Momentum": .10, "Safety": .10}
     for x in rows:
         x["th"] = {k: round(stx.mean(v)) if (v := [x[f] for f in fs if x.get(f) is not None]) else None for k, fs in T.items()}
         x["score"] = round(sum((x["th"][k] if x["th"][k] is not None else 40) * w for k, w in W.items()), 1)
@@ -242,7 +325,7 @@ def main():
     ideas = jload(ROOT / "_models" / "india_ideas.json", []) or []
     extra = {s for g in ideas for s in g["s"] if s} | set((jload(ROOT / "_models" / "india_seeds.json", {}) or {}).get("s", []))
     fund = jload(OUT / "fund.json", {}) or {}
-    old = not fund.get("asof") or fund.get("v") != 3 or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
+    old = not fund.get("asof") or fund.get("v") != 4 or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
     if old or os.environ.get("INDIA_FORCE") == "1" or extra - set(fund.get("tried2") or []):
         have = {} if old else fund.get("co") or {}
         uni = universe(extra)
@@ -273,7 +356,7 @@ def main():
             time.sleep(0 if t in have else .15)
         if len(co) < 300 or miss > len(co) * .3:
             sys.exit(f"india: {miss} of {len(co)} without data, keeping the old file")
-        fund = {"v": 3, "asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried2": sorted(extra), "co": co, "thin": thin}
+        fund = {"v": 4, "asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried2": sorted(extra), "co": co, "thin": thin}
         jdump(OUT / "fund.json", fund)
         print("fundamentals", len(co), "missing", miss, "secs", round(time.time() - t0))
     co = fund["co"]
@@ -292,6 +375,10 @@ def main():
     asof = str(nif.index[-1].date())
     px = {t: q[q.index <= nif.index[-1]] for t, q in px.items()}      # Yahoo posts some stocks a day before the index: line them up
     px = {t: q for t, q in px.items() if len(q)}
+    grp = {}
+    for x in co.values():
+        if x.get("ag3") is not None:
+            grp.setdefault(x.get("ind"), []).append(x["ag3"])
     rows = []
     for t, x in co.items():
         q = px.get(t)
@@ -307,6 +394,12 @@ def main():
             x["hi"] = r(c.iloc[-1] / q["High"].iloc[-250:].max() - 1)
             x["tv"] = r((c * q["Volume"]).iloc[-60:].median() / CR, 1)
             x["vol"] = r(c.pct_change().iloc[-120:].std() * 252 ** .5, 3)
+        x["rf"] = flags(x)
+        x["nf"] = len(x["rf"])
+        if len(grp.get(x.get("ind"), [])) >= 4:
+            x["indag"] = r(stx.median(grp[x["ind"]]))
+        h = [v for v in x.get("rch") or [] if v is not None]
+        x["rct"] = r(h[0] - stx.mean(h[1:]), 3) if len(h) >= 3 else None
         x["why"] = gates(t, x, sv, gv, watch.get("hold") or {})
         rows.append(x)
     picks = {}
@@ -343,9 +436,9 @@ def main():
                     e.append(s.iloc[-1] / s.iloc[0] - 1)
             z[b] = r(sum(e) / len(e)) if e else None
         rec.append(z)
-    keep = "t n mc rk b sec ind px pd d1 m1 m6 m12 d200 hi tv pe fpe pb roe roce roa opm dy ins de nde ic cc rg3 ng3 fcf fy cur ni qe qr tgt na why th score sp gc".split()
+    keep = "t n mc rk b sec ind px pd d1 m1 m6 m12 d200 hi tv pe fpe pb roe roce roa opm dy ins de nde ic cc rg3 ng3 fcf fy cur ni qe qr ag3 indag cxd rch iss ms fs accr tx gw cwip rf tgt na why th score sp gc".split()
     P = {t for v in picks.values() for t in v}
-    out = [{k: (x[k] if k != "mc" else round(x["mc"] / CR)) for k in keep if x.get(k) not in (None, []) and (k not in ("ni", "sp", "tgt", "na", "ins", "fy") or x["t"] in P or not x["why"])} for x in rows]
+    out = [{k: (x[k] if k != "mc" else round(x["mc"] / CR)) for k in keep if x.get(k) not in (None, []) and (k not in ("ni", "sp", "tgt", "na", "ins", "fy", "rch", "iss", "accr", "tx", "gw", "cwip", "ms", "fs", "indag", "cxd", "ag3") or x["t"] in P or not x["why"])} for x in rows]
     out += [{"t": t, "n": n, "mc": m, "rk": k, "b": "L" if k <= 100 else "M" if k <= 250 else "S", "why": [["Liquidity", f"Trades only ₹{v:.1f} crore a day" if v is not None else "No recent trading data"]]} for t, (n, m, k, v) in (fund.get("thin") or {}).items()]
     cnt = {}
     for x in out:
