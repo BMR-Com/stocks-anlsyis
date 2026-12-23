@@ -54,6 +54,12 @@ jobs:
         run: python breakout_engine.py
         continue-on-error: true
         timeout-minutes: 10
+      - name: Trade Desk (market pressure, earnings reactions, insider buying, both sides)
+        run: python desk_engine.py
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
       - name: Commit data
         run: |
           git config user.name  "github-actions[bot]"

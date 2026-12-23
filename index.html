@@ -27,6 +27,7 @@
 <script src="assets/market.js?v=1"></script>
 <script src="assets/portfolio.js?v=1"></script>
 <script src="assets/breakout.js?v=1"></script>
+<script src="assets/desk.js?v=1"></script>
 <script src="assets/themes.js?v=2"></script>
 <style>
   :root{--ink:#0E1512;--panel:#131C18;--panel-2:#0F1713;--line:#22302A;--line-soft:#1A2620;
@@ -42,8 +43,8 @@
   select{font-family:var(--ui);background:var(--panel-2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 10px;font-size:13px;outline:none}
   .quote{font-family:var(--mono)}.quote .px{font-size:18px;font-weight:600}
   .srcbadge{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
-  nav{display:flex;gap:2px;padding:0 18px;border-bottom:1px solid var(--line);background:#0E1512;position:sticky;top:49px;z-index:39}
-  nav button{background:none;border:none;color:var(--muted);font-family:var(--ui);font-size:13px;font-weight:500;padding:11px 15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;padding:0 18px;border-bottom:1px solid var(--line);background:#0E1512;position:sticky;top:49px;z-index:39}
+  nav button{flex:none;background:none;border:none;color:var(--muted);font-family:var(--ui);font-size:13px;font-weight:500;padding:11px 15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
   nav button:hover{color:var(--txt)}nav button.on{color:var(--txt);border-bottom-color:var(--brand)}
   main{padding:14px 16px 60px}
   .tabpage{display:none}.tabpage.on{display:block}
@@ -134,6 +135,7 @@
   <button data-tab="picker">Stock Picker</button>
   <button data-tab="portfolio">Research Portfolio</button>
   <button data-tab="breakout">Weekly Breakouts</button>
+  <button data-tab="desk">Trade Desk</button>
   <button data-tab="themes">Themes</button>
   <button data-tab="scanner">Scanner</button>
   <button data-tab="optscan">Options Scanner</button>
@@ -172,6 +174,7 @@
   <section class="tabpage" id="tab-market"></section>
   <section class="tabpage" id="tab-portfolio"></section>
   <section class="tabpage" id="tab-breakout"></section>
+  <section class="tabpage" id="tab-desk"></section>
 
   <!-- STOCK PICKER (assets/picker.js) -->
   <section class="tabpage" id="tab-picker"></section>
@@ -489,6 +492,7 @@ async function show(tab){
   if(tab==="market"){await MKT.show();return;}
   if(tab==="portfolio"){await PORT.show();return;}
   if(tab==="breakout"){await BRK.show();return;}
+  if(tab==="desk"){await DESK.show();return;}
   if(tab==="picker"){await PICK.show();return;}
   if(tab==="themes"){await THEMES.show();return;}
   if(tab==="scanner"){renderScanner();return;}
