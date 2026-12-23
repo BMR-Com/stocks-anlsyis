@@ -2,8 +2,8 @@
 """
 India section -> data/india/india.json (tab: India, assets/india.js)
 
-Universe: the 750 largest NSE-listed companies on Yahoo. Size groups follow India's fund rule by market-value rank:
-1-100 large, 101-250 mid, 251-750 small. Hard filters come first (debt, interest cover, cash backing of profit, steady
+Universe: every NSE-listed company worth 100 crore rupees or more. Accounts are read only for those trading 3 crore a day
+or more; the rest fail the liquidity filter anyway. Size groups by market-value rank: 1-100 large, 101-250 mid, 251 on small. Hard filters come first (debt, interest cover, cash backing of profit, steady
 profit, liquidity, NSE surveillance, named governance cases); only companies that clear every one are ranked.
 Fundamentals are refreshed weekly, prices on each run. Monthly lists are frozen in data/india/lists.json and never edited.
 """
@@ -23,7 +23,7 @@ from yfinance import EquityQuery
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "data" / "india"
 NOW = dt.datetime.now(dt.timezone.utc)
-N_UNI, N_PICK, SECTOR_MAX = 750, 10, 3
+N_PICK, SECTOR_MAX, TV_READ = 10, 3, 3
 CR = 1e7                                    # one crore
 FIN = {"Financial Services"}
 
@@ -61,8 +61,8 @@ def universe(extra):
     """Yahoo's NSE screen leaves out some large names (TCS among them), so BSE listings and named seeds fill the gaps."""
     out, bse = {}, {}
     for ex, suf, into in (("NSI", ".NS", out), ("BSE", ".BO", bse)):
-        q = EquityQuery("and", [EquityQuery("eq", ["region", "in"]), EquityQuery("eq", ["exchange", ex]), EquityQuery("gt", ["intradaymarketcap", 5e9])])
-        for off in range(0, 2000, 250):
+        q = EquityQuery("and", [EquityQuery("eq", ["region", "in"]), EquityQuery("eq", ["exchange", ex]), EquityQuery("gt", ["intradaymarketcap", 1e9])])
+        for off in range(0, 4000, 250):
             got = (yf.screen(q, offset=off, size=250, sortField="intradaymarketcap", sortAsc=False) or {}).get("quotes", [])
             for x in got:
                 s = x.get("symbol") or ""
@@ -92,8 +92,7 @@ def universe(extra):
             print("duplicate", d, "->", s)
             del out[d]
     out.update(add)
-    top = sorted(out.items(), key=lambda kv: -kv[1]["mc"])[:N_UNI]
-    return dict(top), {s: v for s, v in out.items() if s in extra and s not in dict(top)}
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]["mc"]))
 
 
 def row(df, *names):
@@ -120,7 +119,7 @@ def fundamentals(t):
         return None
     o = {"sec": i.get("sector"), "ind": i.get("industry"), "pe": r(i.get("trailingPE"), 1), "fpe": r(i.get("forwardPE"), 1), "pb": r(i.get("priceToBook"), 2),
          "roe": r(i.get("returnOnEquity")), "roa": r(i.get("returnOnAssets")), "opm": r(i.get("operatingMargins")), "dy": r(i.get("trailingAnnualDividendYield")),
-         "ins": r(i.get("heldPercentInsiders")), "tgt": r(i.get("targetMeanPrice"), 1), "na": i.get("numberOfAnalystOpinions")}
+         "ins": r(i.get("heldPercentInsiders")), "qe": r(i.get("earningsQuarterlyGrowth") if i.get("earningsQuarterlyGrowth") is not None else i.get("earningsGrowth")), "qr": r(i.get("revenueGrowth")), "tgt": r(i.get("targetMeanPrice"), 1), "na": i.get("numberOfAnalystOpinions")}
     if i.get("lastSplitDate"):
         o["spl"] = dt.datetime.fromtimestamp(i["lastSplitDate"], dt.timezone.utc).date().isoformat()
     if (i.get("financialCurrency") or "INR") != "INR":
@@ -224,10 +223,11 @@ def score(rows):
     for x in rows:
         x["ey"] = 1 / x["fpe"] if (x.get("fpe") or 0) > 0 else 1 / x["pe"] if (x.get("pe") or 0) > 0 else None
         x["accel"] = min(x["ng3"], .6) if x.get("ng3") is not None else None
+        x["qn"] = max(-1, min(x["qe"], 1)) if x.get("qe") is not None else None
         x["ret"] = x["roe"] if x["sec"] in FIN else x.get("roce", x["roe"])
-    for k, hi in (("ret", 1), ("cc", 1), ("rg3", 1), ("accel", 1), ("ey", 1), ("m12", 1), ("d200", 1), ("nde", 0), ("vol", 0)):
+    for k, hi in (("ret", 1), ("cc", 1), ("rg3", 1), ("accel", 1), ("qn", 1), ("ey", 1), ("m12", 1), ("d200", 1), ("nde", 0), ("vol", 0)):
         pctl(rows, k, bool(hi))
-    T = {"Quality": ("_ret", "_cc"), "Growth": ("_rg3", "_accel"), "Value": ("_ey",), "Momentum": ("_m12", "_d200"), "Safety": ("_nde", "_vol")}
+    T = {"Quality": ("_ret", "_cc"), "Growth": ("_rg3", "_accel", "_qn"), "Value": ("_ey",), "Momentum": ("_m12", "_d200"), "Safety": ("_nde", "_vol")}
     W = {"Quality": .30, "Growth": .25, "Value": .20, "Momentum": .15, "Safety": .10}
     for x in rows:
         x["th"] = {k: round(stx.mean(v)) if (v := [x[f] for f in fs if x.get(f) is not None]) else None for k, fs in T.items()}
@@ -240,17 +240,27 @@ def main():
     sv = {s: k for k, v in watch["surveillance"].items() if k not in ("asof", "src") for s in v.split()}
     gv = watch["governance"]
     ideas = jload(ROOT / "_models" / "india_ideas.json", []) or []
-    extra = {s for g in ideas for s in g["s"] if s}
+    extra = {s for g in ideas for s in g["s"] if s} | set((jload(ROOT / "_models" / "india_seeds.json", {}) or {}).get("s", []))
     fund = jload(OUT / "fund.json", {}) or {}
-    old = not fund.get("asof") or fund.get("v") != 2 or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
+    old = not fund.get("asof") or fund.get("v") != 3 or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
     if old or os.environ.get("INDIA_FORCE") == "1" or extra - set(fund.get("tried2") or []):
         have = {} if old else fund.get("co") or {}
-        uni, more = universe(extra)
-        if len(uni) < 300:
+        uni = universe(extra)
+        if len(uni) < 1000:
             sys.exit(f"india: only {len(uni)} companies from the screener")
-        co, miss, t0 = {}, 0, time.time()
-        for k, (t, u) in enumerate([*uni.items(), *more.items()]):
-            if time.time() - t0 > 3000:
+        co, miss, t0, names, tv = {}, 0, time.time(), list(uni), {}
+        for k in range(0, len(names), 150):
+            d = yf.download([sym(t) for t in names[k:k + 150]], period="3mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
+            for s in d.columns.get_level_values(0).unique():
+                q = d[s].dropna(subset=["Close"])
+                if len(q):
+                    tv[s.replace(".NS", "")] = float((q["Close"] * q["Volume"]).median() / CR)
+        thin = {t: [u["n"], round(u["mc"] / CR), k + 1, r(tv.get(t), 2)] for k, (t, u) in enumerate(uni.items()) if (tv.get(t) or 0) < TV_READ}
+        print("universe", len(uni), "too thin", len(thin), "no price", sum(t not in tv for t in uni), "secs", round(time.time() - t0))
+        for k, (t, u) in enumerate(uni.items()):
+            if t in thin:
+                continue
+            if time.time() - t0 > 3300:
                 print("time limit at", k)
                 break
             try:
@@ -263,7 +273,7 @@ def main():
             time.sleep(0 if t in have else .15)
         if len(co) < 300 or miss > len(co) * .3:
             sys.exit(f"india: {miss} of {len(co)} without data, keeping the old file")
-        fund = {"v": 2, "asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried2": sorted(extra), "co": co}
+        fund = {"v": 3, "asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried2": sorted(extra), "co": co, "thin": thin}
         jdump(OUT / "fund.json", fund)
         print("fundamentals", len(co), "missing", miss, "secs", round(time.time() - t0))
     co = fund["co"]
@@ -285,7 +295,7 @@ def main():
     rows = []
     for t, x in co.items():
         q = px.get(t)
-        x = {"t": t, **x, "b": "L" if x["rk"] <= 100 else "M" if x["rk"] <= 250 else "S" if x["rk"] <= N_UNI else "X"}
+        x = {"t": t, **x, "b": "L" if x["rk"] <= 100 else "M" if x["rk"] <= 250 else "S"}
         if q is not None and len(q):
             c = q["Close"]
             x["px"] = r(c.iloc[-1], 2)
@@ -297,7 +307,7 @@ def main():
             x["hi"] = r(c.iloc[-1] / q["High"].iloc[-250:].max() - 1)
             x["tv"] = r((c * q["Volume"]).iloc[-60:].median() / CR, 1)
             x["vol"] = r(c.pct_change().iloc[-120:].std() * 252 ** .5, 3)
-        x["why"] = gates(t, x, sv, gv, watch.get("hold") or {}) + ([["Size", f"Outside the {N_UNI} largest"]] if x["b"] == "X" else [])
+        x["why"] = gates(t, x, sv, gv, watch.get("hold") or {})
         rows.append(x)
     picks = {}
     for b in "LMS":
@@ -333,17 +343,18 @@ def main():
                     e.append(s.iloc[-1] / s.iloc[0] - 1)
             z[b] = r(sum(e) / len(e)) if e else None
         rec.append(z)
-    keep = "t n mc rk b sec ind px pd d1 m1 m6 m12 d200 hi tv pe fpe pb roe roce roa opm dy ins de nde ic cc rg3 ng3 fcf fy cur ni tgt na why th score sp gc".split()
+    keep = "t n mc rk b sec ind px pd d1 m1 m6 m12 d200 hi tv pe fpe pb roe roce roa opm dy ins de nde ic cc rg3 ng3 fcf fy cur ni qe qr tgt na why th score sp gc".split()
     P = {t for v in picks.values() for t in v}
-    out = [{k: (x[k] if k != "mc" else round(x["mc"] / CR)) for k in keep if x.get(k) not in (None, []) and (k not in ("ni", "sp", "tgt", "na", "ins", "fy") or x["t"] in P)} for x in rows]
+    out = [{k: (x[k] if k != "mc" else round(x["mc"] / CR)) for k in keep if x.get(k) not in (None, []) and (k not in ("ni", "sp", "tgt", "na", "ins", "fy") or x["t"] in P or not x["why"])} for x in rows]
+    out += [{"t": t, "n": n, "mc": m, "rk": k, "b": "L" if k <= 100 else "M" if k <= 250 else "S", "why": [["Liquidity", f"Trades only ₹{v:.1f} crore a day" if v is not None else "No recent trading data"]]} for t, (n, m, k, v) in (fund.get("thin") or {}).items()]
     cnt = {}
-    for x in rows[:N_UNI]:
+    for x in out:
         for a in {w[0] for w in x["why"]}:
             cnt[a] = cnt.get(a, 0) + 1
     jdump(OUT / "india.json", {"updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "fund": fund["asof"], "nifty": {"px": r(nif.iloc[-1], 1), "d1": r(nif.iloc[-1] / nif.iloc[-2] - 1), "m6": r(nif.iloc[-1] / nif.iloc[-127] - 1), "d200": r(nif.iloc[-1] / nif.iloc[-200:].mean() - 1)},
                                 "surv": {"asof": watch["surveillance"]["asof"], "src": watch["surveillance"]["src"]}, "gov": gv, "picks": picks, "clear": {b: sum(1 for x in rows if x["b"] == b and not x["why"]) for b in "LMS"},
                                 "cut": cnt, "rec": rec, "ideas": ideas, "rows": out})
-    print("india", asof, "rows", len(rows), "cut", cnt)
+    print("india", asof, "rows", len(out), "read", len(rows), "clear", {b: sum(1 for x in rows if x["b"] == b and not x["why"]) for b in "LMS"}, "cut", cnt)
     by = {x["t"]: x for x in rows}
     for b, v in picks.items():
         for t in v:

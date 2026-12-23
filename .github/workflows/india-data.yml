@@ -6,7 +6,7 @@ on:
     - cron: "40 11 * * 1-6"
   push:
     branches: [main]
-    paths: [india_engine.py, _models/india_watch.json, _models/india_ideas.json]
+    paths: [india_engine.py, _models/india_watch.json, _models/india_ideas.json, _models/india_seeds.json]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with:
