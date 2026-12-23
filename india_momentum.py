@@ -10,13 +10,12 @@ expanding their balance sheet fast, inverse-volatility weights and a market chec
 A company must first clear the safety filters of india_engine.py: no named governance case, not on an NSE surveillance
 list, debt, cash backing, accounting and liquidity limits, and a profit in its latest year.
 
-The list is frozen on the first run of each month and tracked from the NEXT close, the first one an investor could have
-used; nothing is back-filled. Benchmarks are exchange-traded funds, because Yahoo posts their closes with the stocks and
-the index itself often a day late.
+A new list is fixed on the first run of a month and tracked from the first close that comes after it was published, the
+first one an investor could have used; nothing is back-filled. Benchmarks are exchange-traded funds, because Yahoo posts
+their closes with the stocks and the index itself often a day late.
 """
 import datetime as dt
 import math
-import os
 import statistics as stx
 import sys
 from pathlib import Path
@@ -107,9 +106,11 @@ def rank(D):
 
 def choose(D):
     """The best name of every sector that has one ahead of the typical company, then the highest ranks, at most three to a sector."""
-    pick = list(D[D.rsp >= 50].drop_duplicates("sec").index)[:N]
+    S = D[D.px > D.s50]                                            # a new list starts with names above their 50-day average
+    S = S if len(S) >= N else D
+    pick = list(S[S.rsp >= 50].drop_duplicates("sec").index)[:N]
     n = D.loc[pick, "sec"].value_counts().to_dict()
-    for t in D.index:
+    for t in S.index:
         if len(pick) >= N:
             break
         if t not in pick and n.get(D.at[t, "sec"], 0) < SEC_MAX:
@@ -150,6 +151,40 @@ def prices(names, period):
     return px
 
 
+def topup(px, names, ist):
+    """Yahoo withdraws the newest NSE daily bar for some hours overnight. Rebuild it from that day's half-hour bars."""
+    day = ist.date() - dt.timedelta(days=(ist.hour, ist.minute) < (15, 50))
+    while day.weekday() > 4:
+        day -= dt.timedelta(days=1)
+    short, n = [s for s in names if s in px and px[s].index[-1].date() < day], 0
+    if len(short) < len(names) / 10:
+        return
+    for k in range(0, len(short), 130):
+        d = yf.download(short[k:k + 130], period="5d", interval="30m", auto_adjust=False, group_by="ticker", threads=True, progress=False)
+        for s in d.columns.get_level_values(0).unique() if d is not None and len(d) else []:
+            q = d[s].dropna(subset=["Close"])
+            q = q[[x.date() == day for x in q.index.tz_convert("Asia/Kolkata")]]
+            if len(q) < 8 or not .75 < q["Close"].iloc[-1] / px[s]["Close"].iloc[-1] < 1.3:   # no full session, or a split not yet in the older bars
+                continue
+            b = px[s].iloc[-1:].copy()
+            b.index = [pd.Timestamp(day)]
+            b["Open"], b["High"], b["Low"], b["Close"], b["Volume"] = q["Open"].iloc[0], q["High"].max(), q["Low"].min(), q["Close"].iloc[-1], q["Volume"].sum()
+            px[s] = pd.concat([px[s], b])
+            n += 1
+    print("momentum: rebuilt", day, "for", n, "of", len(short))
+
+
+def entry(m, cal):
+    """The first close after the list was published and after the prices it was built on."""
+    return next((x for x in cal if x > pd.Timestamp(m["d"]) and x + pd.Timedelta(hours=15, minutes=30) > pd.Timestamp(m["made"])), None)
+
+
+def due(m, day):
+    """A new list in the first week of a month, unless the last one is under 20 days old."""
+    age = (day - pd.Timestamp(m["d"])).days
+    return m["d"][:7] != str(day.date())[:7] and (day.day <= 7 and age >= 20 or age >= 45)
+
+
 def main():
     base = E.jload(OUT / "india.json", {}) or {}
     co = (E.jload(OUT / "fund.json", {}) or {}).get("co") or {}
@@ -158,11 +193,9 @@ def main():
         sys.exit("momentum: india.json missing or too short")
     names = [x["t"] for x in rows]
     ask = [E.sym(t) for t in names] + [s for v in BENCH.values() for s in v] + ["^NSEI", "^INDIAVIX"]
-    px = prices(ask, "7y" if os.environ.get("INDIA_PANEL") else "2y")
-    if os.environ.get("INDIA_PANEL"):                              # for private checks only, never committed
-        px.update(prices([s for s in os.environ.get("INDIA_EXTRA", "").split() if s not in px], "2y"))
-        pd.to_pickle({s: q[["Open", "High", "Low", "Close", "Volume"]].astype("float32") for s, q in px.items()}, "panel.pkl.gz")
+    px = prices(ask, "2y")
     ist = E.NOW + dt.timedelta(hours=5, minutes=30)
+    topup(px, ask, ist)
     if (ist.hour, ist.minute) < (15, 50):                          # session still open: finished days only
         px = {s: q[[x.date() < ist.date() for x in q.index]] for s, q in px.items()}
     last = stx.mode([px[E.sym(t)].index[-1] for t in names if E.sym(t) in px])
@@ -208,39 +241,30 @@ def main():
 
     # frozen monthly lists
     track = E.jload(OUT / "mom_track.json", []) or []
-    if all(bench.values()) and (not track or track[-1]["d"][:7] != asof[:7]):
+    if all(bench.values()) and (not track or due(track[-1], last)):
         prev = track[-1]["w"] if track else {}
         new = {t: round(float(w[t]) * gate["exp"], 4) for t in P.index}
         turn = sum(abs(new.get(t, 0) - prev.get(t, 0)) for t in set(new) | set(prev))
-        track.append({"d": asof, "bench": bench, "w": new, "exp": gate["exp"], "turn": round(turn, 3), "cost": round(turn * COST, 5)})
-    nav, bn, line, cal = 1., {k: 1. for k in BENCH}, [], nb.index
-    nxt = lambda d: next((x for x in cal if x > pd.Timestamp(d)), None)   # entry at the close after the list was fixed
+        track.append({"d": asof, "made": ist.strftime("%Y-%m-%dT%H:%M"), "bench": bench, "w": new, "exp": gate["exp"], "turn": round(turn, 3), "cost": round(turn * COST, 5)})
+    nav, bn, line, cal = 1., [1.] * len(BENCH), [], nb.index
     for i, m in enumerate(track):
-        a, z = nxt(m["d"]), nxt(track[i + 1]["d"]) if i + 1 < len(track) else last
-        z = z if z is not None else last
-        if a is None and not m.get("end"):
-            continue
-        if m.get("end"):                                           # finished month: result stored when it closed
-            nav *= 1 + m["end"]["p"]
-            bn = {k: bn[k] * (1 + m["end"][k]) for k in BENCH}
-            line.append([str(z.date()), r(nav), *[r(bn[k]) for k in BENCH]])
-            continue
-        days, g, b, BS = cal, -m["cost"], {k: 0. for k in BENCH}, {k: px.get(s) for k, s in m["bench"].items()}
-        days = days[((days > a) if i else (days >= a)) & (days <= z)]   # a new list's first day is the old list's last
-        for dday in days:
-            g = -m["cost"]
-            for t, x in m["w"].items():
-                q = px.get(E.sym(t))
-                s = q["Close"][(q.index >= a) & (q.index <= dday)] if q is not None else []
-                g += x * (s.iloc[-1] / s.iloc[0] - 1) if len(s) else 0
-            b = {k: s["Close"][(s.index >= a) & (s.index <= dday)] if s is not None else [] for k, s in BS.items()}
-            b = {k: s.iloc[-1] / s.iloc[0] - 1 if len(s) else 0. for k, s in b.items()}
-            line.append([str(dday.date()), r(nav * (1 + g)), *[r(bn[k] * (1 + b[k])) for k in BENCH]])
-        if i + 1 < len(track) and nxt(track[i + 1]["d"]) is not None:
-            m["end"] = {"p": r(g, 6), **{k: r(v, 6) for k, v in b.items()}}
-        nav *= 1 + g
-        bn = {k: bn[k] * (1 + b[k]) for k in BENCH}
+        nx = entry(track[i + 1], cal) if i + 1 < len(track) else None
+        path = m.get("path")                                       # finished month: its daily path was stored when it closed
+        if path is None:
+            a, path = entry(m, cal), []
+            if a is None:
+                continue
+            since = lambda s, d: (lambda c: c.iloc[-1] / c.iloc[0] - 1 if len(c) else 0.)(px[s]["Close"][(px[s].index >= a) & (px[s].index <= d)] if s in px else [])
+            for d in cal[(cal > a if i else cal >= a) & (cal <= (nx if nx is not None else last))]:   # a new list's first day is the old list's last
+                path.append([str(d.date()), r(sum(x * since(E.sym(t), d) for t, x in m["w"].items()) - m["cost"], 6), *[r(since(m["bench"][k], d), 6) for k in BENCH]])
+            if nx is not None:
+                m["path"] = path
+        line += [[d, r(nav * (1 + g)), *[r(v * (1 + x)) for v, x in zip(bn, b)]] for d, g, *b in path]
+        if path:
+            nav, bn = nav * (1 + path[-1][1]), [v * (1 + x) for v, x in zip(bn, path[-1][2:])]
     E.jdump(OUT / "mom_track.json", track)
+    first = entry(track[0], cal) if track else None
+    turn = next(x for x in pd.date_range(track[-1]["d"], periods=4, freq="MS") if (x - pd.Timestamp(track[-1]["d"])).days >= 14) if track else None   # month of the next change
 
     def card(t, f, wt=None):
         stop = max(f.px - 3 * f.atr, min(f.low20, f.s50) - .25 * f.atr)
@@ -263,7 +287,7 @@ def main():
     clean = lambda o: {k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in o.items()}
     E.jdump(OUT / "momentum.json", {"updated": E.NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "uni": len(rows), "elig": len(R), "secs": sorted(P.sec.unique()), "none": sorted({x["sec"] for x in rows if x.get("sec")} - set(P.sec)), "gate": gate, "cut": cnt,
                                    "hold": [clean({**card(t, f, held[t]), **({"out": note[t]} if note[t] else {})}) for t, f in H.iterrows()], "next": [clean(card(t, f)) for t, f in rest.head(10).iterrows()], "brk": [clean(card(t, f)) for t, f in bo.iterrows()],
-                                   "track": {"start": str(nxt(track[0]["d"]).date()) if track and nxt(track[0]["d"]) is not None else None, "set": track[-1]["d"] if track else None, "lists": len(track), "line": line, "now": track[-1] if track else None}})
+                                   "track": {"start": str(first.date()) if first is not None else None, "next": turn.strftime("%B %Y") if turn is not None else None, "set": track[-1]["d"] if track else None, "lists": len(track), "line": line, "now": track[-1] if track else None}})
     print("momentum", asof, "universe", len(rows), "eligible", len(R), "gate", gate, "cut", cnt)
     for t, f in H.iterrows():
         x = card(t, f, held[t])
