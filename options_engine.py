@@ -322,8 +322,11 @@ def main():
         a = a[["symbol", "expiry", "dte", "strike", "right", "bid", "ask", "last", "vol", "oi", "yiv", "iv"]]
         ad = os.path.join(OUT, "archive", trade_date[:7])
         os.makedirs(ad, exist_ok=True)
-        with gzip.open(os.path.join(ad, f"{trade_date}.csv.gz"), "wt") as f:
-            a.round({"iv": 4, "yiv": 4}).to_csv(f, index=False)
+        fp, ny = os.path.join(ad, f"{trade_date}.csv.gz"), pd.Timestamp.now("America/New_York")
+        # one file per day, written by the first run after the close: every rewrite would add another 1 MB to the repo history
+        if not os.path.exists(fp) and (ny.strftime("%Y-%m-%d") > trade_date or ny.hour >= 16):
+            with gzip.open(fp, "wt") as f:
+                a.round({"iv": 4, "yiv": 4}).to_csv(f, index=False)
     print(f"done: {len(monitor)} ok, failed {failed}")
 
 

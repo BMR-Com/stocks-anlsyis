@@ -10,6 +10,7 @@ import json
 
 import numpy as np
 import pandas as pd
+import yfinance as yf
 
 import india_engine as E
 from market_engine import all_rets, quadrant, rrg
@@ -21,7 +22,7 @@ r = E.r
 
 
 def nifty(px, days):
-    """Nifty 50 by day. Yahoo often posts its last close a day late, so an index fund's move fills the gap."""
+    """Nifty 50 by day. Yahoo often posts its last closes late, so an index fund's move fills a gap and the quote page corrects the last two."""
     n, f = px["^NSEI"]["Close"].reindex(days), None
     for s in ("NIFTYBEES.NS", "NIFTYIETF.NS", "SETFNIF50.NS"):
         if s in px and px[s].index[-1] == days[-1]:
@@ -31,7 +32,15 @@ def nifty(px, days):
         for i in range(1, len(days)):
             if pd.isna(n.iloc[i]) and pd.notna(n.iloc[i - 1]):
                 n.iloc[i] = n.iloc[i - 1] * f.iloc[i] / f.iloc[i - 1]
-    return n.ffill()
+    n = n.ffill()
+    try:
+        q = yf.Ticker("^NSEI").info
+        p, z = q["regularMarketPrice"], q["regularMarketPreviousClose"]
+        if abs(p / n.iloc[-1] - 1) < .003 and abs(z / n.iloc[-2] - 1) < .005:
+            n.iloc[-1], n.iloc[-2] = p, z
+    except Exception as e:
+        print("no index quote", repr(e)[:80])
+    return n
 
 
 def build(px, rows, last):

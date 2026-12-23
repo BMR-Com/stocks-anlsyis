@@ -34,7 +34,8 @@ const INDIA = (() => {
   #tab-india .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}#tab-india a{color:var(--up)}
   #tab-india .cut{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:13px;margin:6px 0}#tab-india .cut i{display:block;height:12px;background:var(--down);border-radius:2px}
   #tab-india ul.gov{margin:8px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.5}#tab-india ul.gov li{padding:7px 0;border-top:1px solid var(--line)}
-  @media(max-width:900px){#tab-india .g2{grid-template-columns:minmax(0,1fr)}#tab-india .cut{grid-template-columns:120px 1fr 40px}}`;
+  @media(max-width:900px){#tab-india .g2{grid-template-columns:minmax(0,1fr)}#tab-india .cut{grid-template-columns:120px 1fr 40px}}
+  @media(max-width:760px){#tab-india #inNav{display:grid;grid-template-columns:1fr 1fr}#tab-india #inNav small{display:none}}`;
 
   const spark = v => { if (!v || v.length < 5) return ""; const a = Math.min(...v), z = Math.max(...v), up = v[v.length - 1] >= v[0];
     return `<svg width="84" height="24" viewBox="0 0 84 24" aria-hidden="true"><polyline fill="none" stroke="${up ? "var(--up)" : "var(--down)"}" stroke-width="1.5" points="${v.map((y, i) => `${(i / (v.length - 1) * 82 + 1).toFixed(1)},${(22 - (y - a) / ((z - a) || 1) * 20).toFixed(1)}`).join(" ")}"/></svg>`; };
