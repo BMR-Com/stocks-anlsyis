@@ -6,7 +6,7 @@ on:
     - cron: "40 11 * * 1-6"
   push:
     branches: [main]
-    paths: [india_engine.py, _models/india_watch.json, _models/india_ideas.json, _models/india_seeds.json]
+    paths: [india_engine.py, india_momentum.py, _models/india_watch.json, _models/india_ideas.json, _models/india_seeds.json]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python india_engine.py
+      - name: Momentum 20
+        run: python india_momentum.py
       - name: Commit data
         if: always()
         run: |

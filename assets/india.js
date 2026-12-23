@@ -14,7 +14,7 @@ const INDIA = (() => {
   const day = s => { const d = new Date(s + "T12:00:00Z"); return isNaN(d) ? "—" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
   const link = u => /^https:\/\//.test(u || "") ? u : "#";
   const NM = { L: "Large cap", M: "Mid cap", S: "Small cap", X: "Micro cap" }, SUB = { L: "Top 100 by market value", M: "Ranks 101–250", S: "Rank 251 and below" };
-  let D = null, M = {}, b = "L", open = null, q = "", lim = 25, grp = 0;
+  let D = null, Q = null, mo = null, M = {}, b = "L", open = null, q = "", lim = 25, grp = 0;
 
   const CSS = `
   #tab-india h1{margin:2px 2px 4px;font-size:20px;font-weight:650}#tab-india .sub{font-size:13px;color:var(--muted);margin:0 2px 14px;max-width:95ch;line-height:1.5}
@@ -61,6 +61,22 @@ const INDIA = (() => {
     document.querySelectorAll("#inGrp button").forEach((z, i) => z.setAttribute("aria-pressed", i === grp));
   }
 
+  function momTable(R, w) {
+    return `<div class="scr"><table><thead><tr><th>Company</th>${w ? "<th>Weight</th>" : ""}<th>Price</th><th>12-month momentum</th><th></th><th>From 12-month high</th><th>Trend checks</th><th style="text-align:left">Now</th><th>Support</th><th>Stop</th></tr></thead><tbody>${R.map(x => `<tr class="row" data-m="${esc(x.t)}"><td><button class="tb" aria-expanded="${mo === x.t}">${esc(x.t)}</button>${x.gc ? "" : ` <span title="Not checked by hand yet" style="color:var(--gold)">!</span>`}<div class="nm">${esc(x.n)}<br>${esc(x.sec)} · ${NM[x.b]}</div></td>${w ? `<td class="sc">${pl(x.w, 1)}</td>` : ""}<td>${rs(x.px)}<div class="nm">${pc(x.d1, 1)}</div></td><td>${pc(x.mom12)}</td><td>${spark(x.sp)}</td><td>${pc(x.hi)}</td><td>${x.tm} of 8</td><td style="text-align:left;white-space:normal;min-width:150px;font-family:var(--ui)">${esc(x.set)}</td><td>${rs(x.sup)}</td><td>${rs(x.stop)}</td></tr>${mo === x.t ? `<tr><td class="det" colspan="10"><div class="dg"><div><dl><dt>1 month</dt><dd>${pc(x.m1)}</dd><dt>3 months</dt><dd>${pc(x.m3)}</dd><dt>12 months</dt><dd>${pc(x.m12)}</dd><dt>Stronger than</dt><dd>${n(x.rsp, 0, "%")} of large and mid caps</dd></dl></div><div><dl><dt>50-day average</dt><dd>${rs(x.s50)}</dd><dt>200-day average</dt><dd>${rs(x.s200)}</dd><dt>12-month high</dt><dd>${rs(x.h52)}</dd><dt>RSI</dt><dd>${n(x.rsi, 0)}</dd><dt>Yearly volatility</dt><dd>${pl(x.vol)}</dd></dl></div><div><dl><dt>Forward P/E</dt><dd>${n(x.fpe)}</dd><dt>Profit, latest quarter</dt><dd>${pc(x.qe)}</dd></dl><p style="margin:8px 0 0"><b>Governance check</b><br>${x.gc ? `${esc(x.gc.what)} ${x.gc.src ? `<a href="${esc(link(x.gc.src))}" target="_blank" rel="noopener">Source</a>` : ""} <span class="flat">Checked ${day(x.gc.d)}.</span>` : `<span style="color:var(--gold)">Not checked by hand yet.</span>`}</p></div></div></td></tr>` : ""}`).join("")}</tbody></table></div>`;
+  }
+
+  function mom() {
+    const z = $("inMom");
+    if (!z) return;
+    if (!Q) { z.innerHTML = ""; return; }
+    const L = Q.track.line || [], e = L[L.length - 1], more = (T, R) => R && R.length ? `<p style="font-size:13px;margin:10px 0 0"><b>${T}</b> ${R.map(x => `${esc(x.t)} <span class="flat">(${esc(x.set.toLowerCase())})</span>`).join(", ")}</p>` : "";
+    z.innerHTML = `<div class="panel"><h2>Momentum 20: large and mid caps</h2><p class="cap">The strongest, steadiest uptrends among the ${Q.uni} largest companies, to ${day(Q.asof)}. ${Q.elig} are in an uptrend and clear the safety filters. The best stock of every sector that has one is in, with at most three from any sector.${Q.none && Q.none.length ? ` No stock qualified from ${Q.none.map(esc).join(", ")}.` : ""}</p>
+    <p style="font-size:14px;margin:0 0 8px">${L.length > 1 ? `Since ${day(Q.track.start)}: <b>${pc(e[1] - 1, 1)}</b> after costs, against ${pc(e[2] - 1, 1)} for a Nifty 50 fund and ${pc(e[3] - 1, 1)} for a Midcap 150 fund.` : `Tracking starts from the close of ${day(Q.track.start || Q.asof)}, against a Nifty 50 fund and a Midcap 150 fund.`} ${Q.gate.exp < 1 ? "<b>The market check is off, so half is in cash.</b>" : "The market check is on, so it is fully invested."}</p>
+    ${momTable(Q.hold, true)}${more("Next in line:", Q.next)}${more("Fresh breakouts outside the list:", Q.brk)}
+    <p class="cap" style="margin:10px 0 0">Ranked on 12-month gains that skip the latest month, how steadily they built, trend strength, and return on capital against balance-sheet growth. Steadier stocks get more weight. Stocks that jump about, trade thinly or sit below their 200-day average are left out. The list changes once a month; stop and support levels update daily. It has no track record yet, and momentum can reverse fast. Research only, not investment advice.</p></div>`;
+    z.querySelectorAll("tr.row").forEach(t => t.onclick = () => { mo = mo === t.dataset.m ? null : t.dataset.m; mom(); });
+  }
+
   function look() {
     const s = q.trim().toLowerCase();
     const R = D.rows.filter(x => !s || x.t.toLowerCase().includes(s) || x.n.toLowerCase().includes(s) || (x.sec || "").toLowerCase().includes(s)).sort((a, z) => a.rk - z.rk);
@@ -72,6 +88,7 @@ const INDIA = (() => {
     $("tab-india").innerHTML = `<h1>India</h1><p class="sub">${clear} of ${tot.toLocaleString("en-IN")} NSE-listed companies clear every filter; the ten best in each size group are below, at most three from one sector. Prices to ${day(D.asof)}, accounts read ${day(D.fund)}. Nifty 50 ${(+N.px).toLocaleString("en-IN")} (${pc(N.d1, 1)} on ${N.d && N.d !== D.asof ? day(N.d) : "the day"}, ${pc(N.d200, 1)} against its 200-day average). Research only, not investment advice.</p>
     <div class="seg" id="inSeg">${"LMS".split("").map(k => `<button type="button" data-b="${k}">${NM[k]}<small>${SUB[k]} · ${D.clear[k]} clear</small></button>`).join("")}</div>
     <div class="panel"><p class="cap" style="margin-top:0">Click a company for its score, accounts and governance check. The score uses quality (returns, cash, accounting checks), capital cycle (how fast the company and its industry are adding capacity), growth, value, momentum and safety.</p><div id="inList"></div></div>
+    <div id="inMom"></div>
     <div class="g2"><div class="panel"><h2>Why companies were left out</h2><p class="cap">A company can fail on more than one count. Limits: debt up to 1× equity and 2.5× EBITDA, profit at least 4× interest, 70% of profit turned into cash, return on equity of 12% or more, no loss in the years on file (up to four), ₹5 crore traded a day, fewer than three accounting warnings. Companies trading under ₹3 crore a day, or worth under ₹100 crore, are not read further. Lenders are judged on return on assets of 1% or more, because debt is their raw material.</p>${cut.map(c => `<div class="cut"><span>${esc(c[0])}</span><i style="width:${Math.max(1, c[1] / mx * 100)}%"></i><b>${c[1]}</b></div>`).join("")}</div>
     <div class="panel"><h2>Kept out over governance</h2><p class="cap">Named cases stay out whatever their numbers. These are reported probes, orders and settlements; an allegation is not a finding. Surveillance names use the NSE lists of ${day(D.surv.asof)} (<a href="${esc(link(D.surv.src))}" target="_blank" rel="noopener">copy used</a>).</p><ul class="gov">${Object.entries(D.gov).map(([t, g]) => `<li><b>${esc(t)}</b> ${esc(g.what)} <a href="${esc(link(g.src))}" target="_blank" rel="noopener">Source</a></li>`).join("")}</ul></div></div>
     <div class="panel"><h2>Ideas from investors, run through the same filters</h2><p class="cap">Names that known investors have presented in public. Being listed here is not a recommendation by them today; the result column is this site's own screen.</p><div class="seg" id="inGrp" style="margin-top:10px">${D.ideas.map((g, i) => `<button type="button" data-i="${i}">${esc(g.name)}<small>${Object.keys(g.s).length} ${Object.keys(g.s).length === 1 ? "company" : "companies"}</small></button>`).join("")}</div><div id="inIdea"></div></div>
@@ -81,13 +98,14 @@ const INDIA = (() => {
     $("inSeg").onclick = e => { const z = e.target.closest("button"); if (z) { b = z.dataset.b; open = null; list(); } };
     $("inQ").oninput = e => { q = e.target.value; look(); };
     $("inGrp").onclick = e => { const z = e.target.closest("button"); if (z) { grp = +z.dataset.i; ideas(); } };
-    list(); look(); ideas();
+    list(); mom(); look(); ideas();
   }
 
   async function show() {
     if (!$("indiaCss")) { const st = document.createElement("style"); st.id = "indiaCss"; st.textContent = CSS; document.head.appendChild(st); }
     if (D) return;
-    try { const z = await fetch("data/india/india.json", { cache: "no-cache" }); if (z.ok) D = await z.json(); } catch (e) { }
+    const grab = async u => { try { const z = await fetch(u, { cache: "no-cache" }); return z.ok ? await z.json() : null; } catch (e) { return null; } };
+    [D, Q] = await Promise.all([grab("data/india/india.json"), grab("data/india/momentum.json")]);
     if (!D) { $("tab-india").innerHTML = `<div class="panel"><p class="cap">India data arrives with the next run.</p></div>`; return; }
     M = Object.fromEntries(D.rows.map(x => [x.t, x])); render();
   }
