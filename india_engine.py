@@ -77,10 +77,14 @@ def universe(extra):
             continue
         try:
             i = yf.Ticker(sym(s)).info or {}
-            if i.get("marketCap") and i.get("quoteType") == "EQUITY":
-                add[s] = {"n": i.get("longName") or i.get("shortName") or s, "mc": float(i["marketCap"])}
-        except Exception:
-            pass
+            mc = i.get("marketCap") or bse.get(s, {}).get("mc") or (i.get("sharesOutstanding") or 0) * (i.get("currentPrice") or i.get("previousClose") or 0)
+            if mc and (i.get("sector") or i.get("quoteType") == "EQUITY"):
+                add[s] = {"n": i.get("longName") or i.get("shortName") or s, "mc": float(mc)}
+            elif s in extra:
+                print("no market value", s, {k: i.get(k) for k in ("quoteType", "sector", "marketCap", "sharesOutstanding", "currentPrice")})
+        except Exception as e:
+            if s in extra:
+                print("lookup failed", s, str(e)[:120])
         time.sleep(.1)
     print("universe nse", len(out), "bse", len(bse), "added", len(add), sorted(add, key=lambda s: -add[s]["mc"])[:40])
     for s, v in add.items():                                         # same company under a second symbol: keep the added one
@@ -233,7 +237,7 @@ def main():
     extra = {s for g in ideas for s in g["s"] if s}
     fund = jload(OUT / "fund.json", {}) or {}
     old = not fund.get("asof") or fund.get("v") != 2 or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
-    if old or os.environ.get("INDIA_FORCE") == "1" or extra - set(fund.get("tried") or []):
+    if old or os.environ.get("INDIA_FORCE") == "1" or extra - set(fund.get("tried2") or []):
         have = {} if old else fund.get("co") or {}
         uni, more = universe(extra)
         if len(uni) < 300:
@@ -253,7 +257,7 @@ def main():
             time.sleep(0 if t in have else .15)
         if len(co) < 300 or miss > len(co) * .3:
             sys.exit(f"india: {miss} of {len(co)} without data, keeping the old file")
-        fund = {"v": 2, "asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried": sorted(extra), "co": co}
+        fund = {"v": 2, "asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried2": sorted(extra), "co": co}
         jdump(OUT / "fund.json", fund)
         print("fundamentals", len(co), "missing", miss, "secs", round(time.time() - t0))
     co = fund["co"]
