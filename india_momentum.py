@@ -142,7 +142,7 @@ def prices(names, period):
                 px[s] = q
     for k in range(0, len(names), 130):
         take(yf.download(names[k:k + 130], period=period, interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False))
-    for s in [s for s in names if s not in px][:25]:
+    for s in [s for s in names if s not in px][:40]:
         try:
             take(yf.download([s], period=period, interval="1d", auto_adjust=False, group_by="ticker", threads=False, progress=False), s)
         except Exception as e:
@@ -160,6 +160,7 @@ def main():
     ask = [E.sym(t) for t in names] + [s for v in BENCH.values() for s in v] + ["^NSEI", "^INDIAVIX"]
     px = prices(ask, "7y" if os.environ.get("INDIA_PANEL") else "2y")
     if os.environ.get("INDIA_PANEL"):                              # for private checks only, never committed
+        px.update(prices([s for s in os.environ.get("INDIA_EXTRA", "").split() if s not in px], "2y"))
         pd.to_pickle({s: q[["Open", "High", "Low", "Close", "Volume"]].astype("float32") for s, q in px.items()}, "panel.pkl.gz")
     ist = E.NOW + dt.timedelta(hours=5, minutes=30)
     if (ist.hour, ist.minute) < (15, 50):                          # session still open: finished days only

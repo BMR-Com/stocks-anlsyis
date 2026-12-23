@@ -13,6 +13,10 @@ on:
         description: Save a price panel for private checks (kept one day)
         type: boolean
         default: false
+      extra:
+        description: More Yahoo symbols for that panel, separated by spaces
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -38,6 +42,7 @@ jobs:
         run: python india_momentum.py
         env:
           INDIA_PANEL: ${{ inputs.panel && '1' || '' }}
+          INDIA_EXTRA: ${{ inputs.extra }}
       - if: inputs.panel
         uses: actions/upload-artifact@v4
         with:
