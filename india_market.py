@@ -34,8 +34,9 @@ def nifty(px, days):
                 n.iloc[i] = n.iloc[i - 1] * f.iloc[i] / f.iloc[i - 1]
     n = n.ffill()
     try:
-        q = yf.Ticker("^NSEI").info
-        p, z = q["regularMarketPrice"], q["regularMarketPreviousClose"]
+        t = yf.Ticker("^NSEI")
+        t.history(period="1d", interval="5m")                      # the intraday chart carries the official previous close
+        p, z = t.history_metadata["regularMarketPrice"], t.history_metadata.get("previousClose") or t.history_metadata["chartPreviousClose"]
         if abs(p / n.iloc[-1] - 1) < .003 and abs(z / n.iloc[-2] - 1) < .005:
             n.iloc[-1], n.iloc[-2] = p, z
     except Exception as e:
@@ -115,7 +116,7 @@ def build(px, rows, last):
     vix = px.get("^INDIAVIX")
     E.jdump(OUT := E.OUT / "map.json", {
         "updated": E.NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": str(asof.date()), "per": PER, "cols": ["t", "n", "sec", "ind", "mc", "px", *PER, "fl", "rs", "dh"], "secs": secs, "inds": inds,
-        "nifty": {"px": r(B.iloc[-1], 1), **{k: r(v) for k, v in br.items()}, "d50": r(B.iloc[-1] / B.iloc[-50:].mean() - 1), "d200": r(B.iloc[-1] / B.iloc[-200:].mean() - 1)}, "vix": r(vix["Close"].iloc[-1], 1) if vix is not None else None,
+        "nifty": {"px": r(B.iloc[-1], 1), "prev": r(B.iloc[-2], 1), **{k: r(v) for k, v in br.items()}, "d50": r(B.iloc[-1] / B.iloc[-50:].mean() - 1), "d200": r(B.iloc[-1] / B.iloc[-200:].mean() - 1)}, "vix": r(vix["Close"].iloc[-1], 1) if vix is not None else None,
         "br": {"n": len(rows), "up": int((d > 0).sum()), "dn": int((d < 0).sum()), "a50": r((C.iloc[-1] > s50).mean(), 3), "a50w": r((C.iloc[-6] > C.rolling(50).mean().iloc[-6]).mean(), 3), "a200": r((C.iloc[-1] > s200).mean(), 3), "nh": sum(1 for x in out if x[12] & 4), "nl": sum(1 for x in out if x[12] & 8)},
         "weeks": [str(pd.Timestamp(x).date()) for x in ends], "sectors": S, "themes": T, "stocks": out})
     print("map", asof.date(), len(out), "stocks", len(S), "sectors", len(T), "themes", OUT.stat().st_size // 1024, "KB")
