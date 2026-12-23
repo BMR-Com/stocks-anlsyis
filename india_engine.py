@@ -72,8 +72,8 @@ def universe(extra):
                 break
     add = {}
     seen = {v["n"].lower() for v in out.values()}
-    for s in sorted(set(bse) - set(out), key=lambda s: -bse[s]["mc"])[:260] + [s for s in extra if s not in out and s not in bse]:
-        if s in bse and bse[s]["n"].lower() in seen:
+    for s in sorted(set(bse) - set(out), key=lambda s: -bse[s]["mc"])[:260] + [s for s in extra if s not in out]:
+        if s in bse and bse[s]["n"].lower() in seen and s not in extra and bse[s]["mc"] < 2e11:
             continue
         try:
             i = yf.Ticker(sym(s)).info or {}
@@ -83,6 +83,10 @@ def universe(extra):
             pass
         time.sleep(.1)
     print("universe nse", len(out), "bse", len(bse), "added", len(add), sorted(add, key=lambda s: -add[s]["mc"])[:40])
+    for s, v in add.items():                                         # same company under a second symbol: keep the added one
+        for d in [k for k, w in out.items() if w["n"].lower() == v["n"].lower()]:
+            print("duplicate", d, "->", s)
+            del out[d]
     out.update(add)
     top = sorted(out.items(), key=lambda kv: -kv[1]["mc"])[:N_UNI]
     return dict(top), {s: v for s, v in out.items() if s in extra and s not in dict(top)}
@@ -139,6 +143,10 @@ def fundamentals(t):
         o["nde"] = r((g(debt) - (g(cash) or 0)) / g(ebitda), 2)
     if g(ebit) is not None and g(intr):
         o["ic"] = r(g(ebit) / abs(g(intr)), 1)
+    if o.get("roe") is None and g(ni) is not None and g(eq) and g(eq) > 0:
+        o["roe"] = r(g(ni) / g(eq))
+    if o.get("roa") is None and g(ni) is not None and g(ta):
+        o["roa"] = r(g(ni) / g(ta))
     n = [(x, y) for x, y in list(zip(cfo, ni))[:4] if x is not None and y is not None]
     if len(n) >= 3 and sum(y for _, y in n) > 0:
         o["cc"] = r(sum(x for x, _ in n) / sum(y for _, y in n), 2)
@@ -224,7 +232,7 @@ def main():
     ideas = jload(ROOT / "_models" / "india_ideas.json", []) or []
     extra = {s for g in ideas for s in g["s"] if s}
     fund = jload(OUT / "fund.json", {}) or {}
-    old = not fund.get("asof") or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
+    old = not fund.get("asof") or fund.get("v") != 2 or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
     if old or os.environ.get("INDIA_FORCE") == "1" or extra - set(fund.get("tried") or []):
         have = {} if old else fund.get("co") or {}
         uni, more = universe(extra)
@@ -245,7 +253,7 @@ def main():
             time.sleep(0 if t in have else .15)
         if len(co) < 300 or miss > len(co) * .3:
             sys.exit(f"india: {miss} of {len(co)} without data, keeping the old file")
-        fund = {"asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried": sorted(extra), "co": co}
+        fund = {"v": 2, "asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried": sorted(extra), "co": co}
         jdump(OUT / "fund.json", fund)
         print("fundamentals", len(co), "missing", miss, "secs", round(time.time() - t0))
     co = fund["co"]

@@ -87,7 +87,42 @@
   "NUVAMA": {
    "what": "Income-tax survey in July 2025 linked to the Jane Street case, plus a high promoter-encumbrance tag.",
    "src": "https://www.multibagg.ai/market-pulse/articles/nuvama-fy26-promoter-encumbrance-filing-cmtwswb0x00002mp8wbah3id0"
+  },
+  "FORCEMOT": {
+   "what": "SEBI asked in March 2026 for details of past results and insiders around a share-price move. The company says it found no irregularity.",
+   "src": "https://ianslive.in/force-motors-receives-query-from-sebi-over-past-financial-disclosure-stock-movement--20260305192352"
   }
  },
- "checked": {}
+ "checked": {
+  "BSE": {
+   "d": "2026-12-23",
+   "what": "One small SEBI fine (₹25 lakh, June 2025) over how it released company announcements. Nothing else found.",
+   "src": "https://sambadenglish.com/economy/sebi-slaps-25-lakh-penalty-on-bse-for-regulatory-violations-9419758"
+  },
+  "APOLLOHOSP": {
+   "d": "2026-12-23",
+   "what": "No probe found. About 5–6% of public institutions voted against reappointing two promoter directors in Aug 2026.",
+   "src": "https://www.gunpowderalerts.in/blog/bse-pharma-sector-regulatory-filings-india-2026-08-25"
+  },
+  "ANANDRATHI": {
+   "d": "2026-12-23",
+   "what": "No probe found; the 2025-26 compliance report was filed on time.",
+   "src": "https://www.whalesbook.com/corporate-news/English/bankingfinance/Anand-Rathi-Wealth-FY26-Report-Affirms-SEBI-Compliance-Governance/69e36f4871f6be70c53c1453"
+  },
+  "PRIVISCL": {
+   "d": "2026-12-23",
+   "what": "Promoters report no pledged shares for 2025-26. A merger scheme with group companies is under way, so read its terms.",
+   "src": "https://scanx.trade/stock-market-news/companies/privi-speciality-chemicals-promoters-report-no-encumbrance-on-shares-for-fy26/41676599"
+  },
+  "KARURVYSYA": {
+   "d": "2026-12-23",
+   "what": "Small RBI fines in 2021, 2023 and 2025 for rule breaches. No current probe found.",
+   "src": "https://www.moneylife.in/article/rbi-imposes-rs3560-lakh-penalty-on-federal-bank-and-karur-vysya-bank-for-noncompliance-with-directions/76338.html"
+  },
+  "THYROCARE": {
+   "d": "2026-12-23",
+   "what": "The promoter had pledged its whole stake; the pledge was fully released on 17 Aug 2026.",
+   "src": "https://www.investywise.com/docon-technologies-private-limited-pledge-release-on-thyrocare-shares"
+  }
+ }
 }
