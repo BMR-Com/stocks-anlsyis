@@ -28,6 +28,7 @@
 <script src="assets/portfolio.js?v=1"></script>
 <script src="assets/breakout.js?v=1"></script>
 <script src="assets/desk.js?v=2"></script>
+<script src="assets/india.js?v=1"></script>
 <script src="assets/themes.js?v=2"></script>
 <style>
   :root{--ink:#0E1512;--panel:#131C18;--panel-2:#0F1713;--line:#22302A;--line-soft:#1A2620;
@@ -136,6 +137,7 @@
   <button data-tab="portfolio">Research Portfolio</button>
   <button data-tab="breakout">Weekly Breakouts</button>
   <button data-tab="desk">Trade Desk</button>
+  <button data-tab="india">India</button>
   <button data-tab="themes">Themes</button>
   <button data-tab="scanner">Scanner</button>
   <button data-tab="optscan">Options Scanner</button>
@@ -175,6 +177,7 @@
   <section class="tabpage" id="tab-portfolio"></section>
   <section class="tabpage" id="tab-breakout"></section>
   <section class="tabpage" id="tab-desk"></section>
+  <section class="tabpage" id="tab-india"></section>
 
   <!-- STOCK PICKER (assets/picker.js) -->
   <section class="tabpage" id="tab-picker"></section>
@@ -494,6 +497,7 @@ async function show(tab){
   if(tab==="portfolio"){await PORT.show();return;}
   if(tab==="breakout"){await BRK.show();return;}
   if(tab==="desk"){await DESK.show();return;}
+  if(tab==="india"){await INDIA.show();return;}
   if(tab==="picker"){await PICK.show();return;}
   if(tab==="themes"){await THEMES.show();return;}
   if(tab==="scanner"){renderScanner();return;}

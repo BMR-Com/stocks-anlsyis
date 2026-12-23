@@ -1,8 +1,93 @@
 {
  "_note": "Hand-kept. 'surveillance' is a dated copy of the NSE ASM / GSM lists. 'governance' holds named cases with a source; a case is kept out of the lists whatever its numbers. Wording follows the source and an allegation is not a finding. Remove a case only when a source shows it closed.",
- "surveillance": {"asof": "2026-12-23", "src": "https://phoenixscreener.com/asm-gsm-list",
+ "surveillance": {
+  "asof": "2026-12-23",
+  "src": "https://phoenixscreener.com/asm-gsm-list",
   "ASM long-term": "BLISSGVS BODALCHEM KABRAEXTRU KAPSTON MOREPENLAB NINSYS SIGMAADV STLTECH TBZ RAYMOND MODISONLTD HFCL UFBL AAATECH AAREYDRUGS AASTHA AATMAJ AHCL ALPINETEX ATHERENERG AVADHSUGAR AVALON AVATAR BHAGERIA BIRLACABLE BLUEPEBBLE BNAGROCHEM COOLCAPS CUPID DAVANGERE DEVX DHTL E2E EBGNG ELITECON EMPOWER FILATEX FROG GCSL GOLDTECH GREAVESCOT GSTL HIGREEN HMAAGRO HOMESFY HUBTOWN ICIL INDORAMA INDSWFTLAB JKIPL KANORICHEM KREBSBIO LCCINFOTEC LGHL LIBERTSHOE MANAKSTEEL MANILAM MANINDS MEDICO MENONBE MILKYMIST MIRZAINT MTARTECH NAMOEWASTE NEOGEN NEWJAISA NIMBSPROJ NRL OPTIEMUS OWAIS PAISALO PASHUPATI PEARLPOLY PRAXIS PREMIERPOL PRIZOR QUICKHEAL RATNAVEER RHETAN RTL RUBICON RUBYMILLS SAHASRA SAKAR SBCL SGMART SHANTIGOLD SHILPAMED SHIVAMAUTO SHUKRAMED SKCIL SKP SKYGOLD SKYTECH SMVD SPECTRUM SPORTKING SSWL STLNETWORK SUDEEPPHRM TECHERA TFCILTD THESL TOYAMSL TREEHOUSE TURTLEMINT UNIVASTU VELJAN VENUSREM VGL WELCORP WHEELS YASHO YUDIZ",
   "ASM short-term": "EMUDHRA PSRAJ ACSTECH AKI BAJAJHCARE BPLPHARMA DHRUV DIVYADHAN GRANDOAK HLEGLAS INTENTECH ITALIANE JAINIK KALYANIFRG KITEX LAXMICOT MANAKALUCO MBLINFRA MEGATHERM MINALIND MODTHREAD NEELAM NELCAST NIRAJISPAT POLYSIL PRIMECAB RITEZONE RKFAL SARTELE SETL SHKSIL SHREESIDHI SUPTANERY SUVIDHAA SUYOG SYNCOMF TAC TCC VEEFIN VICTORYEV WALPAR WOL3D WOMANCART",
-  "GSM": "ASIL ATNINTER VISUINTL UNIVAFOODS BLUECHIP CBAZAAR DIGJAMLMTD MORARJEE QUINTEGRA SUPREMEENG BALKRISHNA FLEXITUFF ROLLT TARAPUR TECILCHEM TIJARIA TNTELE GLFL ORTEL SECURKLOUD AGSTRA ANKITMETAL ARSHIYA CMICABLES DSKULKARNI EDUCOMP EQUIPPP FEL FELDVR FLFL GENSOL GOLDENTOBC GVKPIL LAKPRE MEP PERFECT RHFL SANWARIA SETUINFRA SHRENIK SITINET TVVISION AQYLON BLAL BLUECOAST BURNPUR CELEBRITY CURAA DCMFINSERV DNAMEDIA EMAMIREAL EUROTEXIND GLOBALE GTECJAINX HCL-INSYS HMT IL&FSTRANS INFOMEDIA JALAN KEEPLEARN NAGAFERT NEXTMEDIA ORTINGLOBE RADAAN RAJVIR REGENCERAM SHANTI SHYAMTEL SPELS TCIFINANCE TIPSFILMS VASA VIVIDHA WINNY"},
- "governance": {}, "checked": {}
+  "GSM": "ASIL ATNINTER VISUINTL UNIVAFOODS BLUECHIP CBAZAAR DIGJAMLMTD MORARJEE QUINTEGRA SUPREMEENG BALKRISHNA FLEXITUFF ROLLT TARAPUR TECILCHEM TIJARIA TNTELE GLFL ORTEL SECURKLOUD AGSTRA ANKITMETAL ARSHIYA CMICABLES DSKULKARNI EDUCOMP EQUIPPP FEL FELDVR FLFL GENSOL GOLDENTOBC GVKPIL LAKPRE MEP PERFECT RHFL SANWARIA SETUINFRA SHRENIK SITINET TVVISION AQYLON BLAL BLUECOAST BURNPUR CELEBRITY CURAA DCMFINSERV DNAMEDIA EMAMIREAL EUROTEXIND GLOBALE GTECJAINX HCL-INSYS HMT IL&FSTRANS INFOMEDIA JALAN KEEPLEARN NAGAFERT NEXTMEDIA ORTINGLOBE RADAAN RAJVIR REGENCERAM SHANTI SHYAMTEL SPELS TCIFINANCE TIPSFILMS VASA VIVIDHA WINNY"
+ },
+ "governance": {
+  "ADANIENT": {
+   "what": "Settled SEBI proceedings over disclosures and governance on 22 Sept 2026, without admitting or denying the findings.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "ATGL": {
+   "what": "Settled SEBI proceedings over disclosures and governance on 22 Sept 2026, without admitting or denying the findings.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "AWL": {
+   "what": "Settled SEBI proceedings over disclosures and governance on 22 Sept 2026, without admitting or denying the findings.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "ADANIGREEN": {
+   "what": "Settled SEBI proceedings over disclosures and governance on 22 Sept 2026, without admitting or denying the findings.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "ADANIENSOL": {
+   "what": "Settled SEBI proceedings over disclosures and governance on 22 Sept 2026, without admitting or denying the findings.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "ADANIPORTS": {
+   "what": "Adani group company, kept out together with the group's named cases.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "ADANIPOWER": {
+   "what": "Adani group company, kept out together with the group's named cases.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "ACC": {
+   "what": "Adani group company, kept out together with the group's named cases.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "AMBUJACEM": {
+   "what": "Adani group company, kept out together with the group's named cases.",
+   "src": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
+  },
+  "CEMPRO": {
+   "what": "Controlled by an Adani group entity (67.46%), kept out together with the group's named cases.",
+   "src": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/145434"
+  },
+  "INDUSINDBK": {
+   "what": "Serious Fraud Investigation Office probe into accounting discrepancies, opened May 2026.",
+   "src": "https://www.sahi.com/news/indusind-bank-clarifies-0-regulatory-contact-after-3-stock-slide-on-whistleblower-report-2211-PE1_COR"
+  },
+  "VEDL": {
+   "what": "Enforcement Directorate searched group premises in June 2026 over alleged foreign-exchange violations.",
+   "src": "https://www.inventiva.co.in/stories/ed-vedanta-adani-and-the-cost-of-crony-capitalism/"
+  },
+  "HINDZINC": {
+   "what": "Vedanta subsidiary, kept out together with its parent, whose premises were searched in June 2026.",
+   "src": "https://www.inventiva.co.in/stories/ed-vedanta-adani-and-the-cost-of-crony-capitalism/"
+  },
+  "RAJESHEXPO": {
+   "what": "SEBI interim order of June 2026 alleges misstated accounts and fund diversion; promoter barred from dealing in the shares.",
+   "src": "https://www.moneylife.in/article/rajesh-export-promoter-rajesh-mehta-barred-from-trading-in-company-shares-after-sebi-alleges-1515-lakh-crore-financial-misrepresentation/80662.html"
+  },
+  "SPICEJET": {
+   "what": "Trading suspended in December 2026; SEBI is examining the auditors' resignation.",
+   "src": "https://www.zeebiz.com/companies/news-sebi-examining-spicejet-auditor-resignation-says-tuhin-kanta-pandey-407515"
+  },
+  "RELINFRA": {
+   "what": "SEBI notice alleges diversion of funds, which the company disputes; long-standing auditor is leaving.",
+   "src": "https://www.tipranks.com/news/company-announcements/reliance-infrastructure-auditor-to-resign-amid-sebi-allegations-and-governance-dispute"
+  },
+  "KALYANKJIL": {
+   "what": "Promoters have pledged 24.85% of their holding (Sept 2026); the limit here is 20%.",
+   "src": "https://trendlyne.com/equity/447071/KALYANKJIL/kalyan-jewellers-india-ltd/"
+  },
+  "KPIL": {
+   "what": "Promoters have pledged 24.56% of their holding (Sept 2026 results); the limit here is 20%.",
+   "src": "https://www.screener.in/screens/3513/promoter-pledges/?order=desc&page=2"
+  },
+  "BLS": {
+   "what": "Reported Spanish visa-fraud investigation in 2026, and a government tender ban that a court set aside in Dec 2025.",
+   "src": "https://www.sovrenn.com/knowledge/why-is-bls-international-stock-falling-a-deep-dive-into-the-unravelling-of-a-visa-outsourcing-giant"
+  },
+  "NUVAMA": {
+   "what": "Income-tax survey in July 2025 linked to the Jane Street case, plus a high promoter-encumbrance tag.",
+   "src": "https://www.multibagg.ai/market-pulse/articles/nuvama-fy26-promoter-encumbrance-filing-cmtwswb0x00002mp8wbah3id0"
+  }
+ },
+ "checked": {}
 }

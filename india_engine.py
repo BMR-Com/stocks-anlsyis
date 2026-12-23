@@ -53,19 +53,39 @@ def r(x, n=4):
     return round(x, n) if x is not None else None
 
 
-def universe():
-    q = EquityQuery("and", [EquityQuery("eq", ["region", "in"]), EquityQuery("eq", ["exchange", "NSI"]), EquityQuery("gt", ["intradaymarketcap", 5e9])])
-    out = {}
-    for off in range(0, 1500, 250):
-        got = (yf.screen(q, offset=off, size=250, sortField="intradaymarketcap", sortAsc=False) or {}).get("quotes", [])
-        for x in got:
-            s = x.get("symbol") or ""
-            if s.endswith(".NS") and x.get("quoteType") == "EQUITY" and x.get("marketCap"):
-                out[s[:-3]] = {"n": x.get("longName") or x.get("shortName") or s, "mc": float(x["marketCap"])}
-        if len(got) < 250 or len(out) >= N_UNI:
-            break
+def sym(t):
+    return t if "." in t else t + ".NS"
+
+
+def universe(extra):
+    """Yahoo's NSE screen leaves out some large names (TCS among them), so BSE listings and named seeds fill the gaps."""
+    out, bse = {}, {}
+    for ex, suf, into in (("NSI", ".NS", out), ("BSE", ".BO", bse)):
+        q = EquityQuery("and", [EquityQuery("eq", ["region", "in"]), EquityQuery("eq", ["exchange", ex]), EquityQuery("gt", ["intradaymarketcap", 5e9])])
+        for off in range(0, 2000, 250):
+            got = (yf.screen(q, offset=off, size=250, sortField="intradaymarketcap", sortAsc=False) or {}).get("quotes", [])
+            for x in got:
+                s = x.get("symbol") or ""
+                if s.endswith(suf) and x.get("quoteType") == "EQUITY" and x.get("marketCap"):
+                    into[s[:-3]] = {"n": x.get("longName") or x.get("shortName") or s, "mc": float(x["marketCap"])}
+            if len(got) < 250:
+                break
+    add = {}
+    seen = {v["n"].lower() for v in out.values()}
+    for s in sorted(set(bse) - set(out), key=lambda s: -bse[s]["mc"])[:260] + [s for s in extra if s not in out and s not in bse]:
+        if s in bse and bse[s]["n"].lower() in seen:
+            continue
+        try:
+            i = yf.Ticker(sym(s)).info or {}
+            if i.get("marketCap") and i.get("quoteType") == "EQUITY":
+                add[s] = {"n": i.get("longName") or i.get("shortName") or s, "mc": float(i["marketCap"])}
+        except Exception:
+            pass
+        time.sleep(.1)
+    print("universe nse", len(out), "bse", len(bse), "added", len(add), sorted(add, key=lambda s: -add[s]["mc"])[:40])
+    out.update(add)
     top = sorted(out.items(), key=lambda kv: -kv[1]["mc"])[:N_UNI]
-    return dict(top)
+    return dict(top), {s: v for s, v in out.items() if s in extra and s not in dict(top)}
 
 
 def row(df, *names):
@@ -79,7 +99,7 @@ def row(df, *names):
 
 
 def fundamentals(t):
-    tk = yf.Ticker(t + ".NS")
+    tk = yf.Ticker(sym(t))
     i = {}
     for k in range(3):
         try:
@@ -201,35 +221,38 @@ def main():
     watch = jload(ROOT / "_models" / "india_watch.json", {})
     sv = {s: k for k, v in watch["surveillance"].items() if k not in ("asof", "src") for s in v.split()}
     gv = watch["governance"]
+    ideas = jload(ROOT / "_models" / "india_ideas.json", []) or []
+    extra = {s for g in ideas for s in g["s"] if s}
     fund = jload(OUT / "fund.json", {}) or {}
     old = not fund.get("asof") or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
-    if old or os.environ.get("INDIA_FORCE") == "1":
-        uni = universe()
+    if old or os.environ.get("INDIA_FORCE") == "1" or extra - set(fund.get("tried") or []):
+        have = {} if old else fund.get("co") or {}
+        uni, more = universe(extra)
         if len(uni) < 300:
             sys.exit(f"india: only {len(uni)} companies from the screener")
         co, miss, t0 = {}, 0, time.time()
-        for k, (t, u) in enumerate(uni.items()):
+        for k, (t, u) in enumerate([*uni.items(), *more.items()]):
             if time.time() - t0 > 3000:
                 print("time limit at", k)
                 break
             try:
-                f = fundamentals(t)
+                f = {a: b for a, b in have[t].items() if a not in ("n", "mc", "rk")} if have.get(t, {}).get("sec") else fundamentals(t)
             except Exception as e:
                 f = None
                 print(t, str(e)[:80])
             miss += f is None
             co[t] = {**u, "rk": k + 1, **(f or {})}
-            time.sleep(.15)
+            time.sleep(0 if t in have else .15)
         if len(co) < 300 or miss > len(co) * .3:
             sys.exit(f"india: {miss} of {len(co)} without data, keeping the old file")
-        fund = {"asof": NOW.date().isoformat(), "co": co}
+        fund = {"asof": NOW.date().isoformat() if old or not fund.get("asof") else fund["asof"], "tried": sorted(extra), "co": co}
         jdump(OUT / "fund.json", fund)
         print("fundamentals", len(co), "missing", miss, "secs", round(time.time() - t0))
     co = fund["co"]
     names = list(co)
     px = {}
     for k in range(0, len(names), 150):
-        d = yf.download([t + ".NS" for t in names[k:k + 150]] + (["^NSEI"] if k == 0 else []), period="13mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
+        d = yf.download([sym(t) for t in names[k:k + 150]] + (["^NSEI"] if k == 0 else []), period="13mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         for s in d.columns.get_level_values(0).unique():
             q = d[s].dropna(subset=["Close"])
             if len(q) > 30:
@@ -239,10 +262,12 @@ def main():
         px = {t: q[[x.date() < ist.date() for x in q.index]] for t, q in px.items()}
     nif = px["^NSEI"]["Close"]
     asof = str(nif.index[-1].date())
+    px = {t: q[q.index <= nif.index[-1]] for t, q in px.items()}      # Yahoo posts some stocks a day before the index: line them up
+    px = {t: q for t, q in px.items() if len(q)}
     rows = []
     for t, x in co.items():
         q = px.get(t)
-        x = {"t": t, **x, "b": "L" if x["rk"] <= 100 else "M" if x["rk"] <= 250 else "S"}
+        x = {"t": t, **x, "b": "L" if x["rk"] <= 100 else "M" if x["rk"] <= 250 else "S" if x["rk"] <= N_UNI else "X"}
         if q is not None and len(q):
             c = q["Close"]
             x["px"] = r(c.iloc[-1], 2)
@@ -254,7 +279,7 @@ def main():
             x["hi"] = r(c.iloc[-1] / q["High"].iloc[-250:].max() - 1)
             x["tv"] = r((c * q["Volume"]).iloc[-60:].median() / CR, 1)
             x["vol"] = r(c.pct_change().iloc[-120:].std() * 252 ** .5, 3)
-        x["why"] = gates(t, x, sv, gv)
+        x["why"] = gates(t, x, sv, gv) + ([["Size", f"Outside the {N_UNI} largest"]] if x["b"] == "X" else [])
         rows.append(x)
     picks = {}
     for b in "LMS":
@@ -294,12 +319,12 @@ def main():
     P = {t for v in picks.values() for t in v}
     out = [{k: (x[k] if k != "mc" else round(x["mc"] / CR)) for k in keep if x.get(k) not in (None, []) and (k not in ("ni", "sp", "tgt", "na", "ins", "fy") or x["t"] in P)} for x in rows]
     cnt = {}
-    for x in rows:
+    for x in rows[:N_UNI]:
         for a in {w[0] for w in x["why"]}:
             cnt[a] = cnt.get(a, 0) + 1
     jdump(OUT / "india.json", {"updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "fund": fund["asof"], "nifty": {"px": r(nif.iloc[-1], 1), "d1": r(nif.iloc[-1] / nif.iloc[-2] - 1), "m6": r(nif.iloc[-1] / nif.iloc[-127] - 1), "d200": r(nif.iloc[-1] / nif.iloc[-200:].mean() - 1)},
                                 "surv": {"asof": watch["surveillance"]["asof"], "src": watch["surveillance"]["src"]}, "gov": gv, "picks": picks, "clear": {b: sum(1 for x in rows if x["b"] == b and not x["why"]) for b in "LMS"},
-                                "cut": cnt, "rec": rec, "rows": out})
+                                "cut": cnt, "rec": rec, "ideas": ideas, "rows": out})
     print("india", asof, "rows", len(rows), "cut", cnt)
     by = {x["t"]: x for x in rows}
     for b, v in picks.items():
