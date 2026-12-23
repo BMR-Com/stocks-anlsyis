@@ -1,7 +1,18 @@
 {
- "run": "2026-12-22T04:04Z",
- "done": [],
+ "run": "2026-12-23T00:08Z",
+ "done": [
+  {
+   "t": "MRNA",
+   "facts": 93,
+   "seg": 0,
+   "prod": 8,
+   "geo": 3,
+   "conc": 6,
+   "sup": 4,
+   "cus": 1
+  }
+ ],
  "skipped": 206,
  "errors": [],
- "secs": 0
+ "secs": 2
 }
