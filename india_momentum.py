@@ -10,11 +10,13 @@ expanding their balance sheet fast, inverse-volatility weights and a market chec
 A company must first clear the safety filters of india_engine.py: no named governance case, not on an NSE surveillance
 list, debt, cash backing, accounting and liquidity limits, and a profit in its latest year.
 
-The list is frozen on the first run of each month and tracked from that close; nothing is back-filled. Benchmarks are
-exchange-traded funds, because Yahoo posts their closes with the stocks and the index itself often a day late.
+The list is frozen on the first run of each month and tracked from the NEXT close, the first one an investor could have
+used; nothing is back-filled. Benchmarks are exchange-traded funds, because Yahoo posts their closes with the stocks and
+the index itself often a day late.
 """
 import datetime as dt
 import math
+import os
 import statistics as stx
 import sys
 from pathlib import Path
@@ -31,7 +33,7 @@ VOL_MAX, JUMP_MAX, TV_MIN = .04, .15, 10       # daily s.d., biggest one-day gai
 COST = .002                                    # per side, on traded value
 VIX_OFF, OFF = 25, .5
 BLOCK = {"Governance", "Surveillance", "Debt", "Accounting", "Liquidity", "Earnings quality"}
-BENCH = {"n50": "NIFTYBEES.NS", "mid": "MID150BEES.NS"}
+BENCH = {"n50": ["NIFTYBEES.NS", "NIFTYIETF.NS", "SETFNIF50.NS"], "mid": ["MID150BEES.NS", "MIDCAPETF.NS", "MIDCAPIETF.NS", "HDFCMID150.NS", "MID150CASE.NS"]}
 r = E.r
 
 
@@ -128,6 +130,26 @@ def choose(D):
     return P, w
 
 
+def prices(names, period):
+    """Daily bars by Yahoo symbol, split-adjusted. Names a batch drops are asked for once more on their own."""
+    px = {}
+    def take(d, one=None):
+        if d is None or not len(d):
+            return
+        for s in ([one] if one and d.columns.nlevels == 1 else d.columns.get_level_values(0).unique()):
+            q = (d if one and d.columns.nlevels == 1 else d[s]).dropna(subset=["Close"])
+            if len(q) > 60:
+                px[s] = q
+    for k in range(0, len(names), 130):
+        take(yf.download(names[k:k + 130], period=period, interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False))
+    for s in [s for s in names if s not in px][:25]:
+        try:
+            take(yf.download([s], period=period, interval="1d", auto_adjust=False, group_by="ticker", threads=False, progress=False), s)
+        except Exception as e:
+            print("no prices", s, str(e)[:80])
+    return px
+
+
 def main():
     base = E.jload(OUT / "india.json", {}) or {}
     co = (E.jload(OUT / "fund.json", {}) or {}).get("co") or {}
@@ -135,41 +157,35 @@ def main():
     if len(rows) < 200:
         sys.exit("momentum: india.json missing or too short")
     names = [x["t"] for x in rows]
-    px = {}
-    ask = [E.sym(t) for t in names] + list(BENCH.values()) + ["^NSEI", "^INDIAVIX"]
-    for k in range(0, len(ask), 130):
-        d = yf.download(ask[k:k + 130], period="2y", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
-        for s in d.columns.get_level_values(0).unique():
-            q = d[s].dropna(subset=["Close"])
-            if len(q) > 60:
-                px[s] = q
+    ask = [E.sym(t) for t in names] + [s for v in BENCH.values() for s in v] + ["^NSEI", "^INDIAVIX"]
+    px = prices(ask, "7y" if os.environ.get("INDIA_PANEL") else "2y")
+    if os.environ.get("INDIA_PANEL"):                              # for private checks only, never committed
+        pd.to_pickle({s: q[["Open", "High", "Low", "Close", "Volume"]].astype("float32") for s, q in px.items()}, "panel.pkl.gz")
     ist = E.NOW + dt.timedelta(hours=5, minutes=30)
     if (ist.hour, ist.minute) < (15, 50):                          # session still open: finished days only
         px = {s: q[[x.date() < ist.date() for x in q.index]] for s, q in px.items()}
     last = stx.mode([px[E.sym(t)].index[-1] for t in names if E.sym(t) in px])
     px = {s: q[q.index <= last] for s, q in px.items()}
     asof = str(last.date())
-    if any(b not in px or px[b].index[-1] != last for b in BENCH.values()):
-        print("momentum: benchmark fund not posted for", asof, {b: str(px[b].index[-1].date()) if b in px else None for b in BENCH.values()})
+    bench = {k: next((s for s in v if s in px and px[s].index[-1] == last), None) for k, v in BENCH.items()}
+    print("momentum benchmarks", bench)
     F, out = {}, {}
     for x in rows:
         t, q = x["t"], px.get(E.sym(x["t"]))
         w = safe(x, co)
-        if w:
-            out[t] = w[0][0]
-            continue
         f = features(q) if q is not None and q.index[-1] == last else None
+        if w or f is None:
+            out[t] = w[0][0] if w else "Under a year of prices" if q is not None and len(q) < 253 else "No price for the day"
         if f is None:
-            out[t] = "Under a year of prices" if q is not None and len(q) < 253 else "No price for the day"
             continue
         c = co.get(t) or {}
         F[t] = {**f, "n": x["n"], "sec": x["sec"], "ind": x.get("ind"), "b": x["b"], "mc": x["mc"], "pe": x.get("pe"), "fpe": x.get("fpe"), "qe": x.get("qe"),
                 "ret": c.get("roe") if x["sec"] in E.FIN else c.get("roce", c.get("roe")), "ag3": c.get("ag3")}
     D = pd.DataFrame.from_dict(F, orient="index")
     D["ret"], D["ag3"] = D["ret"].astype(float), D["ag3"].astype(float)
-    D["rsp"] = pct(D.rs)
+    D["rsp"] = pct(D.rs)                                           # against every large and mid cap with a year of prices
     why = {}
-    for t, f in D.iterrows():
+    for t, f in D.drop(index=[t for t in out if t in D.index]).iterrows():
         if f.mom12 <= 0:
             why[t] = "No 12-month momentum"
         elif f.px < f.s200:
@@ -178,12 +194,12 @@ def main():
             why[t] = "Lottery-like moves"
         elif f.tv < TV_MIN:
             why[t] = "Thinly traded"
-    R = rank(D.drop(index=list(why)))
+    R = rank(D.drop(index=[t for t in D.index if t in why or t in out]).copy())
     if len(R) < N:
         sys.exit(f"momentum: only {len(R)} names in an uptrend")
     P, w = choose(R)
     nif, vix = px.get("^NSEI"), px.get("^INDIAVIX")
-    nb = px[BENCH["n50"]]["Close"]
+    nb = next(px[s] for s in [bench["n50"], *BENCH["n50"]] if s in px)["Close"]
     gate = {"nifty200": r(nb.iloc[-1] / nb.iloc[-200:].mean() - 1), "vix": r(vix["Close"].iloc[-1], 1) if vix is not None else None}
     gate["exp"] = OFF if gate["nifty200"] < 0 and (gate["vix"] or 0) > VIX_OFF else 1
     watch = E.jload(E.ROOT / "_models" / "india_watch.json", {}) or {}
@@ -191,21 +207,24 @@ def main():
 
     # frozen monthly lists
     track = E.jload(OUT / "mom_track.json", []) or []
-    fund_ok = all(b in px and px[b].index[-1] == last for b in BENCH.values())
-    if fund_ok and (not track or track[-1]["d"][:7] != asof[:7]):
+    if all(bench.values()) and (not track or track[-1]["d"][:7] != asof[:7]):
         prev = track[-1]["w"] if track else {}
         new = {t: round(float(w[t]) * gate["exp"], 4) for t in P.index}
         turn = sum(abs(new.get(t, 0) - prev.get(t, 0)) for t in set(new) | set(prev))
-        track.append({"d": asof, "w": new, "exp": gate["exp"], "turn": round(turn, 3), "cost": round(turn * COST, 5)})
-    nav, bn, line = 1., {k: 1. for k in BENCH}, []
+        track.append({"d": asof, "bench": bench, "w": new, "exp": gate["exp"], "turn": round(turn, 3), "cost": round(turn * COST, 5)})
+    nav, bn, line, cal = 1., {k: 1. for k in BENCH}, [], nb.index
+    nxt = lambda d: next((x for x in cal if x > pd.Timestamp(d)), None)   # entry at the close after the list was fixed
     for i, m in enumerate(track):
-        a, z = pd.Timestamp(m["d"]), pd.Timestamp(track[i + 1]["d"]) if i + 1 < len(track) else last
+        a, z = nxt(m["d"]), nxt(track[i + 1]["d"]) if i + 1 < len(track) else last
+        z = z if z is not None else last
+        if a is None and not m.get("end"):
+            continue
         if m.get("end"):                                           # finished month: result stored when it closed
             nav *= 1 + m["end"]["p"]
             bn = {k: bn[k] * (1 + m["end"][k]) for k in BENCH}
             line.append([str(z.date()), r(nav), *[r(bn[k]) for k in BENCH]])
             continue
-        days, g, b = px[BENCH["n50"]].index, -m["cost"], {k: 0. for k in BENCH}
+        days, g, b, BS = cal, -m["cost"], {k: 0. for k in BENCH}, {k: px.get(s) for k, s in m["bench"].items()}
         days = days[((days > a) if i else (days >= a)) & (days <= z)]   # a new list's first day is the old list's last
         for dday in days:
             g = -m["cost"]
@@ -213,10 +232,10 @@ def main():
                 q = px.get(E.sym(t))
                 s = q["Close"][(q.index >= a) & (q.index <= dday)] if q is not None else []
                 g += x * (s.iloc[-1] / s.iloc[0] - 1) if len(s) else 0
-            b = {k: px[v]["Close"][(px[v].index >= a) & (px[v].index <= dday)] for k, v in BENCH.items()}
-            b = {k: s.iloc[-1] / s.iloc[0] - 1 for k, s in b.items()}
+            b = {k: s["Close"][(s.index >= a) & (s.index <= dday)] if s is not None else [] for k, s in BS.items()}
+            b = {k: s.iloc[-1] / s.iloc[0] - 1 if len(s) else 0. for k, s in b.items()}
             line.append([str(dday.date()), r(nav * (1 + g)), *[r(bn[k] * (1 + b[k])) for k in BENCH]])
-        if z != last or i + 1 < len(track):
+        if i + 1 < len(track) and nxt(track[i + 1]["d"]) is not None:
             m["end"] = {"p": r(g, 6), **{k: r(v, 6) for k, v in b.items()}}
         nav *= 1 + g
         bn = {k: bn[k] * (1 + b[k]) for k in BENCH}
@@ -229,18 +248,24 @@ def main():
                 "vol": r(f.vol * 252 ** .5, 3), "tm": int(sum(f.tmpl)) + int(f.rsp >= 70), "rsp": r(f.rsp, 0), "set": setup(f), "pe": f.pe, "fpe": f.fpe, "qe": f.qe, "score": r(f.score, 1),
                 "p": [r(f.p_mom, 0), r(f.p_smooth, 0), r(f.p_trend, 0), r(f.p_qual, 0)], "gc": chk.get(t), "sp": [r(v, 1) for v in px[E.sym(t)]["Close"].iloc[-250::5]]}
 
-    rest = R.drop(index=list(P.index))
+    # what is shown is the month's fixed list with today's levels, not a fresh pick every day
+    held = track[-1]["w"] if track else {t: float(w[t]) for t in P.index}
+    for k in ("score", "p_mom", "p_smooth", "p_trend", "p_qual"):
+        D[k] = R[k]
+    H = D.loc[[t for t in held if t in D.index]]
+    note = {t: out.get(t) or why.get(t) for t in held}
+    rest = R.drop(index=[t for t in held if t in R.index])
     bo = rest[[bool(f.brk and (f.volx or 0) >= 1.4 and sum(f.tmpl) >= 6) for _, f in rest.iterrows()]].head(8)
     cnt = {}
     for v in [*out.values(), *why.values()]:
         cnt[v] = cnt.get(v, 0) + 1
     clean = lambda o: {k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in o.items()}
     E.jdump(OUT / "momentum.json", {"updated": E.NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "uni": len(rows), "elig": len(R), "secs": sorted(P.sec.unique()), "none": sorted({x["sec"] for x in rows if x.get("sec")} - set(P.sec)), "gate": gate, "cut": cnt,
-                                   "hold": [clean(card(t, f, w[t])) for t, f in P.iterrows()], "next": [clean(card(t, f)) for t, f in rest.head(10).iterrows()], "brk": [clean(card(t, f)) for t, f in bo.iterrows()],
-                                   "track": {"start": track[0]["d"] if track else None, "lists": len(track), "line": line, "now": track[-1] if track else None}})
+                                   "hold": [clean({**card(t, f, held[t]), **({"out": note[t]} if note[t] else {})}) for t, f in H.iterrows()], "next": [clean(card(t, f)) for t, f in rest.head(10).iterrows()], "brk": [clean(card(t, f)) for t, f in bo.iterrows()],
+                                   "track": {"start": str(nxt(track[0]["d"]).date()) if track and nxt(track[0]["d"]) is not None else None, "set": track[-1]["d"] if track else None, "lists": len(track), "line": line, "now": track[-1] if track else None}})
     print("momentum", asof, "universe", len(rows), "eligible", len(R), "gate", gate, "cut", cnt)
-    for t, f in P.iterrows():
-        x = card(t, f, w[t])
+    for t, f in H.iterrows():
+        x = card(t, f, held[t])
         print("HOLD", t, f.b, f.sec, "|", {k: x[k] for k in ("w", "px", "mom12", "mom6", "m1", "smooth", "hi", "vol", "tm", "rsp", "rsi", "sup", "stop", "set", "fpe", "score", "p")}, "" if x["gc"] else "UNCHECKED")
     print("NEXT", list(rest.head(15).index))
     print("BREAKOUT", list(bo.index))

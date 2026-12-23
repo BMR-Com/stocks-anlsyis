@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths: [india_engine.py, india_momentum.py, _models/india_watch.json, _models/india_ideas.json, _models/india_seeds.json]
   workflow_dispatch:
+    inputs:
+      panel:
+        description: Save a price panel for private checks (kept one day)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,6 +36,14 @@ jobs:
       - run: python india_engine.py
       - name: Momentum 20
         run: python india_momentum.py
+        env:
+          INDIA_PANEL: ${{ inputs.panel && '1' || '' }}
+      - if: inputs.panel
+        uses: actions/upload-artifact@v4
+        with:
+          name: panel
+          path: panel.pkl.gz
+          retention-days: 1
       - name: Commit data
         if: always()
         run: |
