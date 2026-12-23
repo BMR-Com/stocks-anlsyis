@@ -372,8 +372,10 @@ def main():
     if (ist.hour, ist.minute) < (15, 50):                          # session still open: use finished days only
         px = {t: q[[x.date() < ist.date() for x in q.index]] for t, q in px.items()}
     nif = px["^NSEI"]["Close"]
-    asof = str(nif.index[-1].date())
-    px = {t: q[q.index <= nif.index[-1]] for t, q in px.items()}      # Yahoo posts some stocks a day before the index: line them up
+    last = stx.mode([q.index[-1] for t, q in px.items() if t != "^NSEI" and len(q)])   # the day most stocks have; Yahoo can post the index a day late
+    asof, nday = str(last.date()), str(min(nif.index[-1], last).date())
+    nif = nif[nif.index <= last]
+    px = {t: q[q.index <= last] for t, q in px.items()}
     px = {t: q for t, q in px.items() if len(q)}
     grp = {}
     for x in co.values():
@@ -420,7 +422,7 @@ def main():
     # frozen monthly lists, scored later against the Nifty 50; a list starts only once every name in it has been checked
     lists = jload(OUT / "lists.json", []) or []
     ready = all(watch["checked"].get(t) for b in picks.values() for t in b)
-    if ready and (not lists or lists[-1]["d"][:7] != asof[:7]):
+    if ready and nday == asof and (not lists or lists[-1]["d"][:7] != asof[:7]):
         P = {x["t"]: x["px"] for x in rows if x.get("px")}
         lists.append({"d": asof, "nifty": r(nif.iloc[-1], 2), "p": {b: {t: P[t] for t in v} for b, v in picks.items()}})
         jdump(OUT / "lists.json", lists)
@@ -444,7 +446,7 @@ def main():
     for x in out:
         for a in {w[0] for w in x.get("why") or []}:
             cnt[a] = cnt.get(a, 0) + 1
-    jdump(OUT / "india.json", {"updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "fund": fund["asof"], "nifty": {"px": r(nif.iloc[-1], 1), "d1": r(nif.iloc[-1] / nif.iloc[-2] - 1), "m6": r(nif.iloc[-1] / nif.iloc[-127] - 1), "d200": r(nif.iloc[-1] / nif.iloc[-200:].mean() - 1)},
+    jdump(OUT / "india.json", {"updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "fund": fund["asof"], "nifty": {"d": nday, "px": r(nif.iloc[-1], 1), "d1": r(nif.iloc[-1] / nif.iloc[-2] - 1), "m6": r(nif.iloc[-1] / nif.iloc[-127] - 1), "d200": r(nif.iloc[-1] / nif.iloc[-200:].mean() - 1)},
                                 "surv": {"asof": watch["surveillance"]["asof"], "src": watch["surveillance"]["src"]}, "gov": gv, "picks": picks, "clear": {b: sum(1 for x in rows if x["b"] == b and not x["why"]) for b in "LMS"},
                                 "cut": cnt, "rec": rec, "ideas": ideas, "rows": out})
     print("india", asof, "rows", len(out), "read", len(rows), "clear", {b: sum(1 for x in rows if x["b"] == b and not x["why"]) for b in "LMS"}, "cut", cnt)
