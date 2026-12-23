@@ -22,8 +22,9 @@ r = E.r
 
 
 def nifty(px, days):
-    """Nifty 50 by day. Yahoo often posts its last closes late, so an index fund's move fills a gap and the quote page corrects the last two."""
+    """Nifty 50 by day. Yahoo often posts its last closes late, so an index fund's move fills a gap and the quote page corrects it."""
     n, f = px["^NSEI"]["Close"].reindex(days), None
+    late = pd.isna(n.iloc[-2])
     for s in ("NIFTYBEES.NS", "NIFTYIETF.NS", "SETFNIF50.NS"):
         if s in px and px[s].index[-1] == days[-1]:
             f = px[s]["Close"].reindex(days).ffill()
@@ -35,13 +36,24 @@ def nifty(px, days):
     n = n.ffill()
     try:
         t = yf.Ticker("^NSEI")
-        t.history(period="1d", interval="5m")                      # the intraday chart carries the official previous close
-        p, z = t.history_metadata["regularMarketPrice"], t.history_metadata.get("previousClose") or t.history_metadata["chartPreviousClose"]
-        if abs(p / n.iloc[-1] - 1) < .003 and abs(z / n.iloc[-2] - 1) < .005:
-            n.iloc[-1], n.iloc[-2] = p, z
+        t.history(period="1d", interval="5m")
+        q = t.history_metadata
+        p, z, at = q["regularMarketPrice"], q.get("previousClose") or q["chartPreviousClose"], q["regularMarketTime"]
+        at = at if isinstance(at, pd.Timestamp) else pd.Timestamp(int(at), unit="s", tz="UTC")
+        if at.tz_convert("Asia/Kolkata").date() == days[-1].date():
+            n.iloc[-1] = p
+            if late and abs(z / n.iloc[-2] - 1) < .005:            # near the official previous close, so only until the daily bar is posted
+                n.iloc[-2] = z
     except Exception as e:
         print("no index quote", repr(e)[:80])
     return n
+
+
+def rets(c, asof):
+    """Period returns. One year goes by date, because NSE has about 248 sessions a year, not 252."""
+    a, y = all_rets(c, asof), c[c.index <= asof - pd.DateOffset(years=1)].dropna()
+    a["y1"] = c.iloc[-1] / y.iloc[-1] - 1 if len(y) else None
+    return a
 
 
 def build(px, rows, last):
@@ -54,9 +66,10 @@ def build(px, rows, last):
     asof, R = C.index[-1], C.pct_change(fill_method=None)
     V = C * (pd.Series({x["t"]: x["mc"] for x in rows}) / C.iloc[-1])   # value through time at today's share count
     s50, s200 = C.rolling(50).mean().iloc[-1], C.rolling(200).mean().iloc[-1]
-    hi, lo = H.iloc[-252:].max(), L.iloc[-252:].min()
+    yr = C.index > asof - pd.DateOffset(years=1)
+    hi, lo = H[yr].max(), L[yr].min()
     ends = C.index.to_series().groupby(C.index.to_period("W-FRI")).last().to_numpy()[-53:]
-    br = all_rets(B, asof)
+    br = rets(B, asof)
 
     def basket(ts, eq=False):
         """Index level of a basket, weighted by market value or equally; a new listing joins the day after its first close."""
@@ -79,7 +92,7 @@ def build(px, rows, last):
     for x in sorted(rows, key=lambda x: -x["mc"]):
         t = x["t"]
         c = C[t].dropna()
-        a = all_rets(c, asof)
+        a = rets(c, asof)
         p = c.iloc[-1]
         fl = (p > s50[t]) + 2 * (p > s200[t]) + 4 * (H[t].iloc[-1] >= hi[t] and len(c) > 200) + 8 * (L[t].iloc[-1] <= lo[t] and len(c) > 200)
         out.append([t, x["n"], secs.index(x["sec"]), inds.index(x.get("ind") or "Other"), round(x["mc"]), r(p, 2), *[r(a[k]) for k in PER], int(fl), r(rsp.get(t), 0), r(p / hi[t] - 1, 3)])
@@ -89,7 +102,7 @@ def build(px, rows, last):
     for g in secs:
         ts = [x["t"] for x in rows if x["sec"] == g]
         lv = basket(ts)
-        a = all_rets(lv, asof)
+        a = rets(lv, asof)
         S.append({"g": g, "s": SHORT.get(g, g), "n": len(ts), "w": r(sum(x["mc"] for x in rows if x["sec"] == g) / tot), "r": {k: r(a[k]) for k in PER}, "rs3": r(a["m3"] - br["m3"]), "rs6": r(a["m6"] - br["m6"]), **strength(lv),
                   "a50": r((C[ts].iloc[-1] > s50[ts]).mean(), 3), "a200": r((C[ts].iloc[-1] > s200[ts]).mean(), 3), "top": ts[:3]})
     f = pd.DataFrame([{"g": s["g"], "a": s["rs3"], "b": s["rs6"], "c": s["mans"], "d": s["a50"]} for s in S]).set_index("g").rank(pct=True).mean(axis=1)
@@ -107,7 +120,7 @@ def build(px, rows, last):
         if len(ts) < 3:
             continue
         lv = basket(ts, eq=True)
-        a = all_rets(lv, asof)
+        a = rets(lv, asof)
         m1 = {t: C[t].iloc[-1] / C[t].iloc[-22] - 1 for t in ts}
         T.append({"id": i, "s": name, "n": len(ts), "r": {k: r(a[k]) for k in PER}, "rs1": r(a["m1"] - br["m1"]), "rs3": r(a["m3"] - br["m3"]), **strength(lv), "a50": r((C[ts].iloc[-1] > s50[ts]).mean(), 3), "t": sorted(ts, key=lambda t: -(m1[t] if m1[t] == m1[t] else -9))})
     T.sort(key=lambda t: -((t["rs1"] or 0) + (t["rs3"] or 0)))
