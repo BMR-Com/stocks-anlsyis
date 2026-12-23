@@ -153,7 +153,7 @@ def prices(names, period):
 
 
 def topup(px, names, ist):
-    """Yahoo withdraws the newest NSE daily bar for some hours overnight. Rebuild it from that day's half-hour bars."""
+    """Yahoo withdraws the newest NSE daily bar for some hours overnight, and posts the index late. Rebuild missing days from half-hour bars."""
     day = ist.date() - dt.timedelta(days=(ist.hour, ist.minute) < (15, 50))
     while day.weekday() > 4:
         day -= dt.timedelta(days=1)
@@ -163,15 +163,15 @@ def topup(px, names, ist):
     for k in range(0, len(short), 130):
         d = yf.download(short[k:k + 130], period="5d", interval="30m", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         for s in d.columns.get_level_values(0).unique() if d is not None and len(d) else []:
-            q = d[s].dropna(subset=["Close"])
-            q = q[[x.date() == day for x in q.index.tz_convert("Asia/Kolkata")]]
-            if len(q) < 8 or not .75 < q["Close"].iloc[-1] / px[s]["Close"].iloc[-1] < 1.3:   # no full session, or a split not yet in the older bars
-                continue
-            b = px[s].iloc[-1:].copy()
-            b.index = [pd.Timestamp(day)]
-            b["Open"], b["High"], b["Low"], b["Close"], b["Volume"] = q["Open"].iloc[0], q["High"].max(), q["Low"].min(), q["Close"].iloc[-1], q["Volume"].sum()
-            px[s] = pd.concat([px[s], b])
-            n += 1
+            z = d[s].dropna(subset=["Close"])
+            for x, q in z.groupby(z.index.tz_convert("Asia/Kolkata").date):
+                if not px[s].index[-1].date() < x <= day or len(q) < 8 or not .75 < q["Close"].iloc[-1] / px[s]["Close"].iloc[-1] < 1.3:   # not missing, no full session, or a split not yet in the older bars
+                    continue
+                b = px[s].iloc[-1:].copy()
+                b.index = [pd.Timestamp(x)]
+                b["Open"], b["High"], b["Low"], b["Close"], b["Volume"] = q["Open"].iloc[0], q["High"].max(), q["Low"].min(), q["Close"].iloc[-1], q["Volume"].sum()
+                px[s] = pd.concat([px[s], b])
+                n += x == day
     print("momentum: rebuilt", day, "for", n, "of", len(short))
 
 

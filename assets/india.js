@@ -87,10 +87,10 @@ const INDIA = (() => {
 
   function render() {
     const N = D.nifty, tot = D.rows.length, clear = D.clear.L + D.clear.M + D.clear.S, cut = Object.entries(D.cut).filter(c => c[0] !== "Data").sort((a, z) => z[1] - a[1]), mx = cut.length ? cut[0][1] : 1, last = D.rec[D.rec.length - 1];
-    $("tab-india").innerHTML = `<h1>India</h1><p class="sub">NSE prices to ${day(D.asof)}, accounts read ${day(D.fund)}. Research only, not investment advice.</p>
+    $("tab-india").innerHTML = `<h1>India</h1><p class="sub">NSE-listed companies. Research only, not investment advice.</p>
     <div class="seg" id="inNav">${VIEWS.map(([k, l, c]) => `<button type="button" data-v="${k}" aria-pressed="${k === view}">${l}<small>${c}</small></button>`).join("")}</div>
     <section id="inV-mkt"></section>
-    <section id="inV-best" hidden><p class="sub">${clear} of ${tot.toLocaleString("en-IN")} NSE-listed companies clear every filter. These are the ten best in each size group, at most three from one sector.</p>
+    <section id="inV-best" hidden><p class="sub">${clear} of ${tot.toLocaleString("en-IN")} NSE-listed companies clear every filter. These are the ten best in each size group, at most three from one sector. Prices to ${day(D.asof)}, accounts read ${day(D.fund)}.</p>
     <div class="seg" id="inSeg">${"LMS".split("").map(k => `<button type="button" data-b="${k}">${NM[k]}<small>${SUB[k]} · ${D.clear[k]} clear</small></button>`).join("")}</div>
     <div class="panel"><p class="cap" style="margin-top:0">Click a company for its score, accounts and governance check. The score uses quality (returns, cash, accounting checks), capital cycle (how fast the company and its industry are adding capacity), growth, value, momentum and safety.</p><div id="inList"></div></div>
     <div class="panel"><h2>Do the lists work?</h2><p class="cap">Each month's lists are frozen and compared with the Nifty 50. Nothing is back-filled, and dividends are left out on both sides.</p>${last ? `<div class="scr"><table><thead><tr><th>List from</th><th>Large</th><th>Mid</th><th>Small</th><th>Nifty 50</th></tr></thead><tbody>${D.rec.slice().reverse().map(z => `<tr><td>${day(z.d)}</td><td>${pc(z.L, 1)}</td><td>${pc(z.M, 1)}</td><td>${pc(z.S, 1)}</td><td>${pc(z.nifty, 1)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cap">Tracking starts with the first list whose names have all had a governance check.</p>`}</div>

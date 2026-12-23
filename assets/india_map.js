@@ -16,7 +16,7 @@ const INDMAP = (() => {
   const CSS = `
   #inMap .hd{display:flex;align-items:flex-start;gap:10px 14px;flex-wrap:wrap;margin-bottom:10px}#inMap .hd>div:first-child{flex:1;min-width:240px}
   #inMap .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}#inMap .kp>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-  #inMap .kp span{display:block;font-size:12px;color:var(--muted)}#inMap .kp b{display:block;font:650 20px var(--mono);margin-top:3px}#inMap .kp small{font:12px var(--mono);color:var(--muted)}
+  #inMap .kp>div>span{display:block;font-size:12px;color:var(--muted)}#inMap .kp b{display:block;font:650 20px var(--mono);margin-top:3px}#inMap .kp small{font:12px var(--mono);color:var(--muted)}
   #inMap .sw{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel-2)}
   #inMap .sw button{background:none;border:0;border-right:1px solid var(--line);color:var(--muted);font:600 12.5px var(--ui);padding:8px 11px;cursor:pointer}#inMap .sw button:last-child{border-right:0}#inMap .sw button[aria-pressed=true]{background:var(--brand);color:#04140C}
   #inMap .ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#inMap .ch button{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;color:var(--muted);font:500 12px var(--ui);padding:5px 10px;cursor:pointer}#inMap .ch button[aria-pressed=true]{color:var(--txt);border-color:var(--brand)}
@@ -43,7 +43,7 @@ const INDMAP = (() => {
     const N = D.nifty, b = D.br, bs = [...D.sectors].sort((a, z) => z.r.d1 - a.r.d1), st = [...D.sectors].sort((a, z) => z.rs3 - a.rs3);
     el.innerHTML = `<div id="inMap"><div class="kp">
       <div><span>Nifty 50</span><b>${(+N.px).toLocaleString("en-IN")}</b><small>${pc(N.d1, 2)} on the day, ${pc(N.m1)} in a month</small></div>
-      <div><span>Rose / fell</span><b><span class="pos" style="display:inline;font-size:20px">${b.up}</span> / <span class="neg" style="display:inline;font-size:20px">${b.dn}</span></b><small>of the ${b.n} largest</small></div>
+      <div><span>Rose / fell</span><b><span class="pos">${b.up}</span> / <span class="neg">${b.dn}</span></b><small>of the ${b.n} largest</small></div>
       <div><span>Above 50-day average</span><b>${Math.round(b.a50 * 100)}%</b><small>${Math.round(b.a50w * 100)}% a week earlier</small></div>
       <div><span>Above 200-day average</span><b>${Math.round(b.a200 * 100)}%</b><small>Nifty ${pcs(N.d200)} against its own</small></div>
       <div><span>New 12-month highs / lows</span><b>${b.nh} / ${b.nl}</b><small>${ok(D.vix) ? `India VIX ${D.vix}` : ""}</small></div></div>
@@ -68,7 +68,7 @@ const INDMAP = (() => {
     if (!W) return;
     const names = Object.fromEntries(D.sectors.map(s => [s.g, s])), G = {}, small = W < 600;
     S.filter(s => !zoom || s.g === zoom).forEach(s => (G[s.g] = G[s.g] || []).push(s));
-    const tile = z => { const s = z.item.s, v = s[per], fs = Math.max(8, Math.min(small ? 18 : 26, Math.sqrt(z.w * z.h) / 4.4, z.w / (s.t.length * .7))), lab = Math.min(z.w, z.h) >= 15 && z.w >= 26;
+    const tile = z => { const s = z.item.s, v = s[per], fs = Math.min(small ? 18 : 26, Math.sqrt(z.w * z.h) / 4, (z.w - 4) / (s.t.length * .74)), lab = z.h >= 14 && fs >= 8;
       return `<div class="tl" data-t="${esc(s.t)}" style="left:${z.x.toFixed(1)}px;top:${z.y.toFixed(1)}px;width:${z.w.toFixed(1)}px;height:${z.h.toFixed(1)}px;background:${col(v, per)}">${lab ? `<b style="font-size:${fs.toFixed(1)}px">${esc(s.t)}</b>${z.h >= fs * 2.4 && z.w >= 36 ? `<span style="font-size:${Math.max(9, fs * .62).toFixed(1)}px">${pcs(v)}</span>` : ""}` : ""}</div>`; };
     const sum = a => a.reduce((x, y) => x + y.mc, 0), items = a => a.sort((x, y) => y.mc - x.mc).map(s => ({ v: s.mc, s }));
     box.innerHTML = MKT.squarify(Object.entries(G).map(([g, a]) => ({ g, a, v: sum(a) })).sort((x, y) => y.v - x.v), 0, 0, W, H).map(z => {
