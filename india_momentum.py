@@ -25,6 +25,7 @@ import pandas as pd
 import yfinance as yf
 
 import india_engine as E
+import india_market
 
 OUT = E.OUT
 N, SEC_MAX, NAME_CAP, SEC_CAP = 20, 3, .08, .25
@@ -201,6 +202,10 @@ def main():
     last = stx.mode([px[E.sym(t)].index[-1] for t in names if E.sym(t) in px])
     px = {s: q[q.index <= last] for s, q in px.items()}
     asof = str(last.date())
+    try:
+        india_market.build(px, rows, last)
+    except Exception as e:                                         # the map must never stop the list
+        print("map failed", repr(e)[:200])
     bench = {k: next((s for s in v if s in px and px[s].index[-1] == last), None) for k, v in BENCH.items()}
     print("momentum benchmarks", bench)
     F, out = {}, {}

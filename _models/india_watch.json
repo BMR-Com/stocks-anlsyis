@@ -268,6 +268,12 @@
    "d": "2026-12-24",
    "what": "No SEBI order names the wealth company. Its sister broking firm has several, the latest in March 2026, including a May 2025 settlement in a front-running case.",
    "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "AEGISLOG": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
   }
  }
 }

@@ -447,5 +447,5 @@ const MKT = (() => {
     }
     requestAnimationFrame(() => treemap());
   }
-  return { show };
+  return { show, squarify, col, SCALE, PAL };
 })();

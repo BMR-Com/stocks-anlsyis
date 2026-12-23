@@ -1,6 +1,7 @@
 /* India tab: large, mid and small company lists that clear hard filters on debt, cash backing of profit, surveillance and
    named governance cases, plus a lookup showing why any listed company is in or out.
-   Data: data/india/india.json (india_engine.py). */
+   Four views: market (assets/india_map.js), best companies, Momentum 20, look-up and checks.
+   Data: data/india/india.json (india_engine.py), data/india/momentum.json (india_momentum.py). */
 "use strict";
 const INDIA = (() => {
   const $ = id => document.getElementById(id);
@@ -14,7 +15,8 @@ const INDIA = (() => {
   const day = s => { const d = new Date(s + "T12:00:00Z"); return isNaN(d) ? "—" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
   const link = u => /^https:\/\//.test(u || "") ? u : "#";
   const NM = { L: "Large cap", M: "Mid cap", S: "Small cap", X: "Micro cap" }, SUB = { L: "Top 100 by market value", M: "Ranks 101–250", S: "Rank 251 and below" };
-  let D = null, Q = null, mo = null, M = {}, b = "L", open = null, q = "", lim = 25, grp = 0;
+  const VIEWS = [["mkt", "Market", "Heat map, sectors, strength"], ["best", "Best companies", "Large, mid and small caps"], ["mom", "Momentum 20", "Strongest large and mid caps"], ["chk", "Look-up and checks", "Any company, and why it failed"]];
+  let D = null, Q = null, mo = null, view = "mkt", M = {}, b = "L", open = null, q = "", lim = 25, grp = 0;
 
   const CSS = `
   #tab-india h1{margin:2px 2px 4px;font-size:20px;font-weight:650}#tab-india .sub{font-size:13px;color:var(--muted);margin:0 2px 14px;max-width:95ch;line-height:1.5}
@@ -85,25 +87,36 @@ const INDIA = (() => {
 
   function render() {
     const N = D.nifty, tot = D.rows.length, clear = D.clear.L + D.clear.M + D.clear.S, cut = Object.entries(D.cut).filter(c => c[0] !== "Data").sort((a, z) => z[1] - a[1]), mx = cut.length ? cut[0][1] : 1, last = D.rec[D.rec.length - 1];
-    $("tab-india").innerHTML = `<h1>India</h1><p class="sub">${clear} of ${tot.toLocaleString("en-IN")} NSE-listed companies clear every filter; the ten best in each size group are below, at most three from one sector. Prices to ${day(D.asof)}, accounts read ${day(D.fund)}. Nifty 50 ${(+N.px).toLocaleString("en-IN")} (${pc(N.d1, 1)} on ${N.d && N.d !== D.asof ? day(N.d) : "the day"}, ${pc(N.d200, 1)} against its 200-day average). Research only, not investment advice.</p>
+    $("tab-india").innerHTML = `<h1>India</h1><p class="sub">NSE prices to ${day(D.asof)}, accounts read ${day(D.fund)}. Research only, not investment advice.</p>
+    <div class="seg" id="inNav">${VIEWS.map(([k, l, c]) => `<button type="button" data-v="${k}" aria-pressed="${k === view}">${l}<small>${c}</small></button>`).join("")}</div>
+    <section id="inV-mkt"></section>
+    <section id="inV-best" hidden><p class="sub">${clear} of ${tot.toLocaleString("en-IN")} NSE-listed companies clear every filter. These are the ten best in each size group, at most three from one sector.</p>
     <div class="seg" id="inSeg">${"LMS".split("").map(k => `<button type="button" data-b="${k}">${NM[k]}<small>${SUB[k]} · ${D.clear[k]} clear</small></button>`).join("")}</div>
     <div class="panel"><p class="cap" style="margin-top:0">Click a company for its score, accounts and governance check. The score uses quality (returns, cash, accounting checks), capital cycle (how fast the company and its industry are adding capacity), growth, value, momentum and safety.</p><div id="inList"></div></div>
-    <div id="inMom"></div>
+    <div class="panel"><h2>Do the lists work?</h2><p class="cap">Each month's lists are frozen and compared with the Nifty 50. Nothing is back-filled, and dividends are left out on both sides.</p>${last ? `<div class="scr"><table><thead><tr><th>List from</th><th>Large</th><th>Mid</th><th>Small</th><th>Nifty 50</th></tr></thead><tbody>${D.rec.slice().reverse().map(z => `<tr><td>${day(z.d)}</td><td>${pc(z.L, 1)}</td><td>${pc(z.M, 1)}</td><td>${pc(z.S, 1)}</td><td>${pc(z.nifty, 1)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cap">Tracking starts with the first list whose names have all had a governance check.</p>`}</div>
+    <div class="panel"><h2>Ideas from investors, run through the same filters</h2><p class="cap">Names that known investors have presented in public. Being listed here is not a recommendation by them today; the result column is this site's own screen.</p><div class="seg" id="inGrp" style="margin-top:10px">${D.ideas.map((g, i) => `<button type="button" data-i="${i}">${esc(g.name)}<small>${Object.keys(g.s).length} ${Object.keys(g.s).length === 1 ? "company" : "companies"}</small></button>`).join("")}</div><div id="inIdea"></div></div></section>
+    <section id="inV-mom" hidden><div id="inMom"></div></section>
+    <section id="inV-chk" hidden><div class="panel"><h2>Look up any company</h2><p class="cap">See whether it passed, and if not, exactly why.</p><input id="inQ" type="search" placeholder="Ticker, name or sector" aria-label="Search companies"><div id="inTab"></div></div>
     <div class="g2"><div class="panel"><h2>Why companies were left out</h2><p class="cap">A company can fail on more than one count. Limits: debt up to 1× equity and 2.5× EBITDA, profit at least 4× interest, 70% of profit turned into cash, return on equity of 12% or more, no loss in the years on file (up to four), ₹5 crore traded a day, fewer than three accounting warnings. Companies trading under ₹3 crore a day, or worth under ₹100 crore, are not read further. Lenders are judged on return on assets of 1% or more, because debt is their raw material.</p>${cut.map(c => `<div class="cut"><span>${esc(c[0])}</span><i style="width:${Math.max(1, c[1] / mx * 100)}%"></i><b>${c[1]}</b></div>`).join("")}</div>
     <div class="panel"><h2>Kept out over governance</h2><p class="cap">Named cases stay out whatever their numbers. These are reported probes, orders and settlements; an allegation is not a finding. Surveillance names use the NSE lists of ${day(D.surv.asof)} (<a href="${esc(link(D.surv.src))}" target="_blank" rel="noopener">copy used</a>).</p><ul class="gov">${Object.entries(D.gov).map(([t, g]) => `<li><b>${esc(t)}</b> ${esc(g.what)} <a href="${esc(link(g.src))}" target="_blank" rel="noopener">Source</a></li>`).join("")}</ul></div></div>
-    <div class="panel"><h2>Ideas from investors, run through the same filters</h2><p class="cap">Names that known investors have presented in public. Being listed here is not a recommendation by them today; the result column is this site's own screen.</p><div class="seg" id="inGrp" style="margin-top:10px">${D.ideas.map((g, i) => `<button type="button" data-i="${i}">${esc(g.name)}<small>${Object.keys(g.s).length} ${Object.keys(g.s).length === 1 ? "company" : "companies"}</small></button>`).join("")}</div><div id="inIdea"></div></div>
-    <div class="panel"><h2>Look up any company</h2><p class="cap">See whether it passed, and if not, exactly why.</p><input id="inQ" type="search" placeholder="Ticker, name or sector" aria-label="Search companies"><div id="inTab"></div></div>
-    <div class="panel"><h2>Do the lists work?</h2><p class="cap">Each month's lists are frozen and compared with the Nifty 50. Nothing is back-filled, and dividends are left out on both sides.</p>${last ? `<div class="scr"><table><thead><tr><th>List from</th><th>Large</th><th>Mid</th><th>Small</th><th>Nifty 50</th></tr></thead><tbody>${D.rec.slice().reverse().map(z => `<tr><td>${day(z.d)}</td><td>${pc(z.L, 1)}</td><td>${pc(z.M, 1)}</td><td>${pc(z.S, 1)}</td><td>${pc(z.nifty, 1)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cap">Tracking starts with the first list whose names have all had a governance check.</p>`}</div>
-    <div class="panel"><h2>What this cannot see</h2><p class="cap" style="margin:0">Promoter share pledges, related-party dealings and auditor remarks are not in the data feed, so they are covered only by the hand check on listed names. Accounts come from Yahoo Finance, which can be late or wrong for smaller companies. Read the latest annual report and shareholding filing before buying.</p></div>`;
+    <div class="panel"><h2>What this cannot see</h2><p class="cap" style="margin:0">Promoter share pledges, related-party dealings and auditor remarks are not in the data feed, so they are covered only by the hand check on listed names. Accounts come from Yahoo Finance, which can be late or wrong for smaller companies. Read the latest annual report and shareholding filing before buying.</p></div></section>`;
+    $("inNav").onclick = e => { const z = e.target.closest("button"); if (z) go(z.dataset.v); };
     $("inSeg").onclick = e => { const z = e.target.closest("button"); if (z) { b = z.dataset.b; open = null; list(); } };
     $("inQ").oninput = e => { q = e.target.value; look(); };
     $("inGrp").onclick = e => { const z = e.target.closest("button"); if (z) { grp = +z.dataset.i; ideas(); } };
-    list(); mom(); look(); ideas();
+    list(); mom(); look(); ideas(); go(view);
+  }
+
+  function go(v) {
+    view = v;
+    VIEWS.forEach(([k]) => $("inV-" + k).hidden = k !== v);
+    document.querySelectorAll("#inNav button").forEach(z => z.setAttribute("aria-pressed", z.dataset.v === v));
+    if (v === "mkt") INDMAP.mount($("inV-mkt"), t => { q = $("inQ").value = t; look(); go("chk"); $("inNav").scrollIntoView({ block: "start" }); });
   }
 
   async function show() {
     if (!$("indiaCss")) { const st = document.createElement("style"); st.id = "indiaCss"; st.textContent = CSS; document.head.appendChild(st); }
-    if (D) return;
+    if (D) { if (view === "mkt" && $("inV-mkt")) go("mkt"); return; }
     const grab = async u => { try { const z = await fetch(u, { cache: "no-cache" }); return z.ok ? await z.json() : null; } catch (e) { return null; } };
     [D, Q] = await Promise.all([grab("data/india/india.json"), grab("data/india/momentum.json")]);
     if (!D) { $("tab-india").innerHTML = `<div class="panel"><p class="cap">India data arrives with the next run.</p></div>`; return; }
