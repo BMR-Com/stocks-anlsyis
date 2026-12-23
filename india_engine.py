@@ -442,7 +442,7 @@ def main():
     out += [{"t": t, "n": n, "mc": m, "rk": k, "b": "L" if k <= 100 else "M" if k <= 250 else "S", "why": [["Liquidity", f"Trades only ₹{v:.1f} crore a day" if v is not None else "No recent trading data"]]} for t, (n, m, k, v) in (fund.get("thin") or {}).items()]
     cnt = {}
     for x in out:
-        for a in {w[0] for w in x["why"]}:
+        for a in {w[0] for w in x.get("why") or []}:
             cnt[a] = cnt.get(a, 0) + 1
     jdump(OUT / "india.json", {"updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "fund": fund["asof"], "nifty": {"px": r(nif.iloc[-1], 1), "d1": r(nif.iloc[-1] / nif.iloc[-2] - 1), "m6": r(nif.iloc[-1] / nif.iloc[-127] - 1), "d200": r(nif.iloc[-1] / nif.iloc[-200:].mean() - 1)},
                                 "surv": {"asof": watch["surveillance"]["asof"], "src": watch["surveillance"]["src"]}, "gov": gv, "picks": picks, "clear": {b: sum(1 for x in rows if x["b"] == b and not x["why"]) for b in "LMS"},
