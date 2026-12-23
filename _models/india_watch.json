@@ -91,6 +91,18 @@
   "FORCEMOT": {
    "what": "SEBI asked in March 2026 for details of past results and insiders around a share-price move. The company says it found no irregularity.",
    "src": "https://ianslive.in/force-motors-receives-query-from-sebi-over-past-financial-disclosure-stock-movement--20260305192352"
+  },
+  "DLF": {
+   "what": "The Enforcement Directorate is investigating DLF's role in the Shikohpur land deal (court status reports, July and Aug 2026), and in Feb 2026 the Supreme Court ordered a CBI probe into buyers' complaints at its Primus project.",
+   "src": "https://www.livelaw.in/top-stories/supreme-court-orders-cbi-probe-into-homebuyers-grievances-against-dlf-over-gurugram-primus-garden-city-project-524973"
+  },
+  "GLENMARK": {
+   "what": "Its US arm paid a $30 million criminal penalty for drug price-fixing in 2013-15 (agreement of Aug 2023) and was still settling related claims in Dec 2026.",
+   "src": "https://www.hmpgloballearningnetwork.com/site/pln/news/glenmark-reaches-66-million-settlement-generic-drug-antitrust-litigation"
+  },
+  "EMCURE": {
+   "what": "Emcure, its former US arm Heritage and its founder settled US states' price-fixing claims for $10 million (final approval April 2025).",
+   "src": "https://law360.com/articles/2320133"
   }
  },
  "checked": {
@@ -127,5 +139,135 @@
  },
  "hold": {
   "BOSCHLTD": "2027-01-13"
+ },
+ "checked_mom": {
+  "PNB": {
+   "d": "2026-12-24",
+   "what": "Several small RBI fines, the latest in Nov 2026. In Dec 2025 it reported a ₹2,400 crore loan fraud by former Srei promoters, already provided for. No current probe of the bank found.",
+   "src": "https://www.business-standard.com/industry/banking/pnb-reports-rs-2000-crore-loan-fraud-srei-accounts-125122600981_1.html"
+  },
+  "MCX": {
+   "d": "2026-12-24",
+   "what": "SEBI fined it ₹25 lakh in May 2025 for late and misleading disclosure of software payments, and asked for details after a four-hour outage in Oct 2025.",
+   "src": "https://www.business-standard.com/companies/news/sebi-fines-mcx-rs-25-lakh-for-disclosure-lapses-on-trading-platform-125052601222_1.html"
+  },
+  "AUROPHARMA": {
+   "d": "2026-12-24",
+   "what": "A promoter director arrested in the Delhi excise-policy case in 2022 was discharged by the trial court in Feb 2026. SEBI also passed an order against promoters in Sept 2019 over trading in the shares.",
+   "src": "https://medicaldialogues.in/news/industry/pharma/delhi-court-clears-aurobindo-promoter-in-high-profile-excise-policy-probe-165637"
+  },
+  "LAURUSLABS": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "NAVINFLUOR": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "PETRONET": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "MARICO": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "FLUOROCHEM": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "PHOENIXLTD": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "SAILIFE": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "GLAND": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "BHEL": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order names the company. News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "ACUTAAS": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "SEBI orders show only two family-trust exemptions (Oct 2025). News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "INDHOTEL": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "The one listing in SEBI’s orders is a civil suit that names the company (2022). News and share pledges not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "DIVISLAB": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "SEBI’s orders of 2020 were against individuals who traded its shares on inside information, not the company. News not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "TECHM": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "Latest SEBI order is from 2017 and concerns the old Satyam period. News not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "ABB": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "No SEBI order found against the company. News not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "COFORGE": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "Settled a SEBI case in Jan 2021 under its old name, NIIT Technologies. News not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "UNOMINDA": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "Settled a SEBI case in May 2022 under its old name, Minda Industries; several employees settled separately. News not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "EICHERMOT": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "One SEBI order against the company, in June 2022. News not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "HAL": {
+   "d": "2026-12-24",
+   "part": 1,
+   "what": "A June 2024 SEBI order was against people who traded its shares on inside information, not the company. News not checked.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  },
+  "ANANDRATHI": {
+   "d": "2026-12-24",
+   "what": "No SEBI order names the wealth company. Its sister broking firm has several, the latest in March 2026, including a May 2025 settlement in a front-running case.",
+   "src": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=0"
+  }
  }
 }
