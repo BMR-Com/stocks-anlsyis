@@ -29,7 +29,8 @@ import hist_store as hs
 ROOT = Path(__file__).resolve().parent
 D, SEC, OUT = ROOT / "data", ROOT / "data" / "sec", ROOT / "data" / "desk"
 NOW = dt.datetime.now(dt.timezone.utc)
-F4_DAYS, F4_MAX, F4_SECONDS = 90, 1500, 480
+F4_DAYS, F4_MAX, F4_SECONDS = 90, 1700, 540
+MIN_BUY = 25_000          # per person; smaller buys are mostly company share plans
 HOLD = 21                 # sessions a score snapshot is held before it is judged
 
 
@@ -191,11 +192,15 @@ def insiders(names):
             continue
         b = by.setdefault(v["t"], {"buys": [], "sell": 0, "sellPlan": 0})
         if v["p"][1] > 0:
-            b["buys"].append({"o": v["o"], "r": v["r"], "d": v["d"] or v["f"], "sh": v["p"][0], "usd": v["p"][1]})
+            b["buys"].append({"o": v["o"], "r": v["r"], "d": v["d"] or v["f"], "sh": v["p"][0], "usd": v["p"][1], "plan": bool(v.get("plan"))})
         b["sell"] += v["s"][1]
         b["sellPlan"] += v["s"][1] if v.get("plan") else 0
     rows = []
     for t, b in by.items():
+        tot = {}
+        for x in b["buys"]:
+            tot[x["o"]] = tot.get(x["o"], 0) + x["usd"]
+        b["buys"] = [x for x in b["buys"] if tot[x["o"]] >= MIN_BUY]
         if not b["buys"]:
             continue
         ppl = {x["o"] for x in b["buys"]}
