@@ -1,0 +1,43 @@
+name: India data
+
+# Weekdays after the NSE close (17:10 IST), plus Saturday, when the weekly fundamentals refresh usually falls due.
+on:
+  schedule:
+    - cron: "40 11 * * 1-6"
+  push:
+    branches: [main]
+    paths: [india_engine.py, _models/india_watch.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: india-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python india_engine.py
+      - name: Commit data
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/india
+          git diff --staged --quiet && exit 0
+          git commit -m "India data $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase -X theirs --autostash && git push && exit 0
+            sleep $((i*20))
+          done
+          exit 1

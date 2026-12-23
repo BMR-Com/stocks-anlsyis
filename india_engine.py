@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""
+India section -> data/india/india.json (tab: India, assets/india.js)
+
+Universe: the 750 largest NSE-listed companies on Yahoo. Size groups follow India's fund rule by market-value rank:
+1-100 large, 101-250 mid, 251-750 small. Hard filters come first (debt, interest cover, cash backing of profit, steady
+profit, liquidity, NSE surveillance, named governance cases); only companies that clear every one are ranked.
+Fundamentals are refreshed weekly, prices on each run. Monthly lists are frozen in data/india/lists.json and never edited.
+"""
+import datetime as dt
+import json
+import math
+import os
+import statistics as stx
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+import yfinance as yf
+from yfinance import EquityQuery
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "data" / "india"
+NOW = dt.datetime.now(dt.timezone.utc)
+N_UNI, N_PICK, SECTOR_MAX = 750, 10, 3
+CR = 1e7                                    # one crore
+FIN = {"Financial Services"}
+
+
+def jload(p, d=None):
+    try:
+        return json.loads(Path(p).read_text())
+    except Exception:
+        return d
+
+
+def jdump(p, o):
+    Path(p).parent.mkdir(parents=True, exist_ok=True)
+    Path(p).write_text(json.dumps(o, separators=(",", ":"), allow_nan=False))
+
+
+def num(x):
+    try:
+        x = float(x)
+        return x if math.isfinite(x) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def r(x, n=4):
+    x = num(x)
+    return round(x, n) if x is not None else None
+
+
+def universe():
+    q = EquityQuery("and", [EquityQuery("eq", ["region", "in"]), EquityQuery("eq", ["exchange", "NSI"]), EquityQuery("gt", ["intradaymarketcap", 5e9])])
+    out = {}
+    for off in range(0, 1500, 250):
+        got = (yf.screen(q, offset=off, size=250, sortField="intradaymarketcap", sortAsc=False) or {}).get("quotes", [])
+        for x in got:
+            s = x.get("symbol") or ""
+            if s.endswith(".NS") and x.get("quoteType") == "EQUITY" and x.get("marketCap"):
+                out[s[:-3]] = {"n": x.get("longName") or x.get("shortName") or s, "mc": float(x["marketCap"])}
+        if len(got) < 250 or len(out) >= N_UNI:
+            break
+    top = sorted(out.items(), key=lambda kv: -kv[1]["mc"])[:N_UNI]
+    return dict(top)
+
+
+def row(df, *names):
+    """Newest-first list of values for the first statement line that exists."""
+    if df is None or not len(df):
+        return []
+    for n in names:
+        if n in df.index:
+            return [num(v) for v in df.loc[n].values]
+    return []
+
+
+def fundamentals(t):
+    tk = yf.Ticker(t + ".NS")
+    i = {}
+    for k in range(3):
+        try:
+            i = tk.info or {}
+            if i.get("sector"):
+                break
+        except Exception:
+            time.sleep(4 * (k + 1))
+    if not i.get("sector"):
+        return None
+    o = {"sec": i.get("sector"), "ind": i.get("industry"), "pe": r(i.get("trailingPE"), 1), "fpe": r(i.get("forwardPE"), 1), "pb": r(i.get("priceToBook"), 2),
+         "roe": r(i.get("returnOnEquity")), "roa": r(i.get("returnOnAssets")), "opm": r(i.get("operatingMargins")), "dy": r(i.get("trailingAnnualDividendYield")),
+         "ins": r(i.get("heldPercentInsiders")), "tgt": r(i.get("targetMeanPrice"), 1), "na": i.get("numberOfAnalystOpinions")}
+    try:
+        a, c, b = tk.income_stmt, tk.cashflow, tk.balance_sheet
+    except Exception:
+        return o
+    rev, ni = row(a, "Total Revenue", "Operating Revenue"), row(a, "Net Income Common Stockholders", "Net Income")
+    ebit, intr = row(a, "EBIT", "Operating Income"), row(a, "Interest Expense", "Interest Expense Non Operating")
+    ebitda, cfo = row(a, "EBITDA", "Normalized EBITDA"), row(c, "Operating Cash Flow", "Cash Flow From Continuing Operating Activities")
+    capex = row(c, "Capital Expenditure")
+    debt, cash = row(b, "Total Debt"), row(b, "Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents")
+    eq, rec, ta, cl = row(b, "Stockholders Equity", "Common Stock Equity"), row(b, "Accounts Receivable", "Receivables"), row(b, "Total Assets"), row(b, "Current Liabilities")
+    g = lambda v, k=0: v[k] if len(v) > k else None
+    o["fy"] = str(a.columns[0].date()) if a is not None and len(a) else None
+    o["ni"] = [r(x / CR, 0) for x in ni[:5] if x is not None]
+    o["yrs"] = len(o["ni"])
+    def cagr(v):
+        v = [x for x in v[:4]]
+        return r((v[0] / v[3]) ** (1 / 3) - 1) if len(v) == 4 and v[0] and v[3] and v[0] > 0 and v[3] > 0 else None
+    o["rg3"], o["ng3"] = cagr(rev), cagr(ni)
+    if g(debt) is None and g(ta):
+        o["nodebtline"] = True                     # Yahoo shows no debt line: treated as unknown, not as zero
+    if g(debt) is not None and g(eq) and g(eq) > 0:
+        o["de"] = r(g(debt) / g(eq), 2)
+    if g(debt) is not None and g(ebitda) and g(ebitda) > 0:
+        o["nde"] = r((g(debt) - (g(cash) or 0)) / g(ebitda), 2)
+    if g(ebit) is not None and g(intr):
+        o["ic"] = r(g(ebit) / abs(g(intr)), 1)
+    n = [(x, y) for x, y in list(zip(cfo, ni))[:4] if x is not None and y is not None]
+    if len(n) >= 3 and sum(y for _, y in n) > 0:
+        o["cc"] = r(sum(x for x, _ in n) / sum(y for _, y in n), 2)
+    if g(cfo) is not None and g(capex) is not None:
+        o["fcf"] = r((g(cfo) + g(capex)) / CR, 0)
+    if g(ebit) is not None and g(ta) and g(cl) is not None and g(ta) - g(cl) > 0:
+        o["roce"] = r(g(ebit) / (g(ta) - g(cl)))
+    if g(rec) and g(rec, 1) and g(rev) and g(rev, 1) and g(rec) / g(rev) > .08:
+        o["recgap"] = r(g(rec) / g(rec, 1) - g(rev) / g(rev, 1))
+    return o
+
+
+def gates(t, x, sv, gv):
+    """Reasons a company is kept out. Empty list = clears every filter."""
+    w, fin = [], x.get("sec") in FIN
+    if t in gv:
+        w.append(["Governance", gv[t]["what"]])
+    if t in sv:
+        w.append(["Surveillance", f"On NSE's {sv[t]} list"])
+    if not x.get("sec"):
+        return w + [["Data", "No company data on Yahoo"]]
+    if x.get("tv") is not None and x["tv"] < 5:
+        w.append(["Liquidity", f"Trades only ₹{x['tv']:.1f} crore a day"])
+    if x.get("yrs", 0) < 3:
+        w.append(["Track record", "Fewer than 3 years of accounts on file"])
+    elif min(x["ni"][:4]) <= 0:
+        w.append(["Track record", "Made a loss in one of the last 4 years"])
+    if x.get("roe") is None:
+        w.append(["Data", "Return on equity not available"])
+    elif x["roe"] < .12:
+        w.append(["Returns", f"Return on equity {x['roe'] * 100:.0f}%, below 12%"])
+    if fin:
+        if (x.get("roa") or 0) < .01:
+            w.append(["Returns", f"Return on assets {(x.get('roa') or 0) * 100:.1f}%, below 1%"])
+        return w
+    if x.get("de") is None and x.get("nde") is None:
+        w.append(["Data", "Debt not reported on Yahoo"])
+    if (x.get("de") or 0) > 1:
+        w.append(["Debt", f"Debt is {x['de']:.1f}x equity"])
+    if (x.get("nde") or 0) > 2.5:
+        w.append(["Debt", f"Net debt is {x['nde']:.1f}x yearly EBITDA"])
+    if x.get("ic") is not None and x["ic"] < 4:
+        w.append(["Debt", f"Profit covers interest only {x['ic']:.1f}x"])
+    if x.get("cc") is None:
+        w.append(["Data", "Cash flow history missing"])
+    elif x["cc"] < .7:
+        w.append(["Earnings quality", f"Only {x['cc'] * 100:.0f}% of profit turned into cash over 4 years"])
+    if (x.get("recgap") or 0) > .30:
+        w.append(["Earnings quality", "Unpaid customer bills are growing much faster than sales"])
+    return w
+
+
+def pctl(rows, key, hi=True):
+    v = sorted(x[key] for x in rows if x.get(key) is not None)
+    if len(v) < 5:
+        return
+    for x in rows:
+        if x.get(key) is not None:
+            p = (sum(1 for y in v if y < x[key]) + .5 * sum(1 for y in v if y == x[key])) / len(v) * 100
+            x["_" + key] = p if hi else 100 - p
+
+
+def score(rows):
+    """0-100 against other companies of the same size group that also cleared the filters."""
+    for x in rows:
+        x["ey"] = 1 / x["fpe"] if (x.get("fpe") or 0) > 0 else 1 / x["pe"] if (x.get("pe") or 0) > 0 else None
+        x["accel"] = min(x["ng3"], .6) if x.get("ng3") is not None else None
+        x["ret"] = x["roe"] if x["sec"] in FIN else x.get("roce", x["roe"])
+    for k, hi in (("ret", 1), ("cc", 1), ("rg3", 1), ("accel", 1), ("ey", 1), ("m12", 1), ("d200", 1), ("nde", 0), ("vol", 0)):
+        pctl(rows, k, bool(hi))
+    T = {"Quality": ("_ret", "_cc"), "Growth": ("_rg3", "_accel"), "Value": ("_ey",), "Momentum": ("_m12", "_d200"), "Safety": ("_nde", "_vol")}
+    W = {"Quality": .30, "Growth": .25, "Value": .20, "Momentum": .15, "Safety": .10}
+    for x in rows:
+        x["th"] = {k: round(stx.mean(v)) if (v := [x[f] for f in fs if x.get(f) is not None]) else None for k, fs in T.items()}
+        x["score"] = round(sum((x["th"][k] if x["th"][k] is not None else 40) * w for k, w in W.items()), 1)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    watch = jload(ROOT / "_models" / "india_watch.json", {})
+    sv = {s: k for k, v in watch["surveillance"].items() if k not in ("asof", "src") for s in v.split()}
+    gv = watch["governance"]
+    fund = jload(OUT / "fund.json", {}) or {}
+    old = not fund.get("asof") or (NOW.date() - dt.date.fromisoformat(fund["asof"])).days >= 6
+    if old or os.environ.get("INDIA_FORCE") == "1":
+        uni = universe()
+        if len(uni) < 300:
+            sys.exit(f"india: only {len(uni)} companies from the screener")
+        co, miss, t0 = {}, 0, time.time()
+        for k, (t, u) in enumerate(uni.items()):
+            if time.time() - t0 > 3000:
+                print("time limit at", k)
+                break
+            try:
+                f = fundamentals(t)
+            except Exception as e:
+                f = None
+                print(t, str(e)[:80])
+            miss += f is None
+            co[t] = {**u, "rk": k + 1, **(f or {})}
+            time.sleep(.15)
+        if len(co) < 300 or miss > len(co) * .3:
+            sys.exit(f"india: {miss} of {len(co)} without data, keeping the old file")
+        fund = {"asof": NOW.date().isoformat(), "co": co}
+        jdump(OUT / "fund.json", fund)
+        print("fundamentals", len(co), "missing", miss, "secs", round(time.time() - t0))
+    co = fund["co"]
+    names = list(co)
+    px = {}
+    for k in range(0, len(names), 150):
+        d = yf.download([t + ".NS" for t in names[k:k + 150]] + (["^NSEI"] if k == 0 else []), period="13mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
+        for s in d.columns.get_level_values(0).unique():
+            q = d[s].dropna(subset=["Close"])
+            if len(q) > 30:
+                px[s.replace(".NS", "")] = q
+    ist = NOW + dt.timedelta(hours=5, minutes=30)
+    if (ist.hour, ist.minute) < (15, 50):                          # session still open: use finished days only
+        px = {t: q[[x.date() < ist.date() for x in q.index]] for t, q in px.items()}
+    nif = px["^NSEI"]["Close"]
+    asof = str(nif.index[-1].date())
+    rows = []
+    for t, x in co.items():
+        q = px.get(t)
+        x = {"t": t, **x, "b": "L" if x["rk"] <= 100 else "M" if x["rk"] <= 250 else "S"}
+        if q is not None and len(q):
+            c = q["Close"]
+            x["px"] = r(c.iloc[-1], 2)
+            x["pd"] = str(q.index[-1].date())
+            x["d1"] = r(c.iloc[-1] / c.iloc[-2] - 1) if len(c) > 1 else None
+            for k, n in (("m1", 21), ("m6", 126), ("m12", 245)):
+                x[k] = r(c.iloc[-1] / c.iloc[-1 - n] - 1) if len(c) > n else None
+            x["d200"] = r(c.iloc[-1] / c.iloc[-200:].mean() - 1) if len(c) >= 200 else None
+            x["hi"] = r(c.iloc[-1] / q["High"].iloc[-250:].max() - 1)
+            x["tv"] = r((c * q["Volume"]).iloc[-60:].median() / CR, 1)
+            x["vol"] = r(c.pct_change().iloc[-120:].std() * 252 ** .5, 3)
+        x["why"] = gates(t, x, sv, gv)
+        rows.append(x)
+    picks = {}
+    for b in "LMS":
+        ok = [x for x in rows if x["b"] == b and not x["why"] and x.get("px")]
+        score(ok)
+        ok.sort(key=lambda x: -x["score"])
+        n, sel = {}, []
+        for x in ok:
+            if n.get(x["sec"], 0) < SECTOR_MAX and len(sel) < N_PICK:
+                sel.append(x)
+                n[x["sec"]] = n.get(x["sec"], 0) + 1
+        for x in sel:
+            c = px[x["t"]]["Close"].iloc[-250:]
+            x["sp"] = [r(v, 1) for v in c.iloc[::5]] + [x["px"]]
+            x["gc"] = watch["checked"].get(x["t"])
+        picks[b] = [x["t"] for x in sel]
+    # frozen monthly lists, scored later against the Nifty 50; a list starts only once every name in it has been checked
+    lists = jload(OUT / "lists.json", []) or []
+    ready = all(watch["checked"].get(t) for b in picks.values() for t in b)
+    if ready and (not lists or lists[-1]["d"][:7] != asof[:7]):
+        P = {x["t"]: x["px"] for x in rows if x.get("px")}
+        lists.append({"d": asof, "nifty": r(nif.iloc[-1], 2), "p": {b: {t: P[t] for t in v} for b, v in picks.items()}})
+        jdump(OUT / "lists.json", lists)
+    rec = []
+    for l in lists:
+        z = {"d": l["d"], "nifty": r(nif.iloc[-1] / l["nifty"] - 1)}
+        for b, v in l["p"].items():
+            e = []
+            for t in v:
+                s = px.get(t)
+                s = s["Close"][s.index >= pd.Timestamp(l["d"])] if s is not None else []
+                if len(s):                                            # both ends from today's download, so splits cannot distort it
+                    e.append(s.iloc[-1] / s.iloc[0] - 1)
+            z[b] = r(sum(e) / len(e)) if e else None
+        rec.append(z)
+    keep = "t n mc rk b sec ind px pd d1 m1 m6 m12 d200 hi tv pe fpe pb roe roce roa opm dy ins de nde ic cc rg3 ng3 fcf fy ni tgt na why th score sp gc".split()
+    P = {t for v in picks.values() for t in v}
+    out = [{k: (x[k] if k != "mc" else round(x["mc"] / CR)) for k in keep if x.get(k) not in (None, []) and (k not in ("ni", "sp", "tgt", "na", "ins", "fy") or x["t"] in P)} for x in rows]
+    cnt = {}
+    for x in rows:
+        for a in {w[0] for w in x["why"]}:
+            cnt[a] = cnt.get(a, 0) + 1
+    jdump(OUT / "india.json", {"updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "asof": asof, "fund": fund["asof"], "nifty": {"px": r(nif.iloc[-1], 1), "d1": r(nif.iloc[-1] / nif.iloc[-2] - 1), "m6": r(nif.iloc[-1] / nif.iloc[-127] - 1), "d200": r(nif.iloc[-1] / nif.iloc[-200:].mean() - 1)},
+                                "surv": {"asof": watch["surveillance"]["asof"], "src": watch["surveillance"]["src"]}, "gov": gv, "picks": picks, "clear": {b: sum(1 for x in rows if x["b"] == b and not x["why"]) for b in "LMS"},
+                                "cut": cnt, "rec": rec, "rows": out})
+    print("india", asof, "rows", len(rows), "cut", cnt)
+    by = {x["t"]: x for x in rows}
+    for b, v in picks.items():
+        for t in v:
+            x = by[t]
+            print("PICK", b, t, "|", x["n"], "|", x["sec"], "/", x["ind"], x["score"], x["th"], {k: x.get(k) for k in ("pe", "fpe", "roe", "roce", "de", "nde", "ic", "cc", "rg3", "ng3", "m12", "ins", "px")}, "" if x["gc"] else "UNCHECKED")
+        more = [x["t"] for x in sorted((x for x in rows if x["b"] == b and not x["why"] and x["t"] not in v), key=lambda x: -x.get("score", 0))[:14]]
+        print("NEXT", b, more)
+
+
+if __name__ == "__main__":
+    main()
