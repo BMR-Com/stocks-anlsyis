@@ -121,6 +121,10 @@ def fundamentals(t):
     o = {"sec": i.get("sector"), "ind": i.get("industry"), "pe": r(i.get("trailingPE"), 1), "fpe": r(i.get("forwardPE"), 1), "pb": r(i.get("priceToBook"), 2),
          "roe": r(i.get("returnOnEquity")), "roa": r(i.get("returnOnAssets")), "opm": r(i.get("operatingMargins")), "dy": r(i.get("trailingAnnualDividendYield")),
          "ins": r(i.get("heldPercentInsiders")), "tgt": r(i.get("targetMeanPrice"), 1), "na": i.get("numberOfAnalystOpinions")}
+    if i.get("lastSplitDate"):
+        o["spl"] = dt.datetime.fromtimestamp(i["lastSplitDate"], dt.timezone.utc).date().isoformat()
+    if (i.get("financialCurrency") or "INR") != "INR":
+        o["cur"] = i["financialCurrency"]
     try:
         a, c, b = tk.income_stmt, tk.cashflow, tk.balance_sheet
     except Exception:
@@ -163,7 +167,7 @@ def fundamentals(t):
     return o
 
 
-def gates(t, x, sv, gv):
+def gates(t, x, sv, gv, hold):
     """Reasons a company is kept out. Empty list = clears every filter."""
     w, fin = [], x.get("sec") in FIN
     if t in gv:
@@ -172,6 +176,8 @@ def gates(t, x, sv, gv):
         w.append(["Surveillance", f"On NSE's {sv[t]} list"])
     if not x.get("sec"):
         return w + [["Data", "No company data on Yahoo"]]
+    if hold.get(t, "") >= NOW.date().isoformat() or (x.get("spl") and (NOW.date() - dt.date.fromisoformat(x["spl"])).days <= 21):
+        w.append(["Data", "Split or bonus shares just issued, so Yahoo's price and valuation do not match yet"])
     if x.get("tv") is not None and x["tv"] < 5:
         w.append(["Liquidity", f"Trades only ₹{x['tv']:.1f} crore a day"])
     if x.get("yrs", 0) < 3:
@@ -291,7 +297,7 @@ def main():
             x["hi"] = r(c.iloc[-1] / q["High"].iloc[-250:].max() - 1)
             x["tv"] = r((c * q["Volume"]).iloc[-60:].median() / CR, 1)
             x["vol"] = r(c.pct_change().iloc[-120:].std() * 252 ** .5, 3)
-        x["why"] = gates(t, x, sv, gv) + ([["Size", f"Outside the {N_UNI} largest"]] if x["b"] == "X" else [])
+        x["why"] = gates(t, x, sv, gv, watch.get("hold") or {}) + ([["Size", f"Outside the {N_UNI} largest"]] if x["b"] == "X" else [])
         rows.append(x)
     picks = {}
     for b in "LMS":
@@ -327,7 +333,7 @@ def main():
                     e.append(s.iloc[-1] / s.iloc[0] - 1)
             z[b] = r(sum(e) / len(e)) if e else None
         rec.append(z)
-    keep = "t n mc rk b sec ind px pd d1 m1 m6 m12 d200 hi tv pe fpe pb roe roce roa opm dy ins de nde ic cc rg3 ng3 fcf fy ni tgt na why th score sp gc".split()
+    keep = "t n mc rk b sec ind px pd d1 m1 m6 m12 d200 hi tv pe fpe pb roe roce roa opm dy ins de nde ic cc rg3 ng3 fcf fy cur ni tgt na why th score sp gc".split()
     P = {t for v in picks.values() for t in v}
     out = [{k: (x[k] if k != "mc" else round(x["mc"] / CR)) for k in keep if x.get(k) not in (None, []) and (k not in ("ni", "sp", "tgt", "na", "ins", "fy") or x["t"] in P)} for x in rows]
     cnt = {}
