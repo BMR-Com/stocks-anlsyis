@@ -43,8 +43,8 @@
   select{font-family:var(--ui);background:var(--panel-2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 10px;font-size:13px;outline:none}
   .quote{font-family:var(--mono)}.quote .px{font-size:18px;font-weight:600}
   .srcbadge{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
-  nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;padding:0 18px;border-bottom:1px solid var(--line);background:#0E1512;position:sticky;top:49px;z-index:39}
-  nav button{flex:none;background:none;border:none;color:var(--muted);font-family:var(--ui);font-size:13px;font-weight:500;padding:11px 15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  nav{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 18px;border-bottom:1px solid var(--line);background:#0E1512;position:sticky;top:49px;z-index:39}
+  nav button{flex:none;background:none;border:none;color:var(--muted);font-family:var(--ui);font-size:13px;font-weight:500;padding:11px clamp(8px,.72vw,15px);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
   nav button:hover{color:var(--txt)}nav button.on{color:var(--txt);border-bottom-color:var(--brand)}
   main{padding:14px 16px 60px}
   .tabpage{display:none}.tabpage.on{display:block}
@@ -487,6 +487,7 @@ function renderOwn(){
 /* ========== TABS ========== */
 async function show(tab){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  {const n=document.querySelector("nav"),b=n.querySelector("button.on");if(b)n.scrollLeft=b.offsetLeft-(n.clientWidth-b.offsetWidth)/2;}
   document.querySelectorAll(".tabpage").forEach(p=>p.classList.toggle("on",p.id==="tab-"+tab));
   setHash(tab);
   if(tab==="market"){await MKT.show();return;}
