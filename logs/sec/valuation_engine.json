@@ -1,5 +1,5 @@
 {
- "run": "2026-12-23T03:30Z",
+ "run": "2026-12-24T03:34Z",
  "errors": [],
  "n": 207,
  "unmapped_geo": {},
@@ -213,7 +213,7 @@
   "AI": "Software (System & Application)"
  },
  "inputs": {
-  "rf": 0.050110001564025876,
+  "rf": 0.050279998779296876,
   "mature_erp": 0.0446,
   "countries": 178,
   "regions": 10,

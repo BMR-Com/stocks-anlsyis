@@ -1,11 +1,11 @@
 {
- "run": "2026-12-23T03:30Z",
+ "run": "2026-12-24T03:34Z",
  "sheets": {},
  "errors": [],
  "n_countries": 178,
  "n_regions": 10,
  "n_industries": 96,
- "rf": 0.050110001564025876,
+ "rf": 0.050279998779296876,
  "mature_erp": 0.0446,
  "sample_ind": {
   "Semiconductor": {
