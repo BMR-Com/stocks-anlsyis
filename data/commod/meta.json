@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-25T17:25Z",
+ "asOf": "2026-12-26T01:47Z",
  "index": "Bloomberg Commodity Index (BCOM)",
  "weights_note": "BCOM target weights: 2026 and 2027 (2027 weights take effect in the January 2027 roll)",
  "commodities": [
@@ -2971,14 +2971,6 @@
    "source": "Yahoo continuous",
    "note": null,
    "contracts": [
-    {
-     "sym": "HEZ26.CME",
-     "label": "Dec 2026",
-     "first": "2025-06-13",
-     "last": "2026-12-16",
-     "rows": 380,
-     "close": 56.11
-    },
     {
      "sym": "HEG27.CME",
      "label": "Feb 2027",
