@@ -1,6 +1,7 @@
 """SEC filings + fundamentals engine for the Financials tab.
 
-Universe: AI-sector names (curated list below) plus every US-listed company above $100bn market cap.
+Universe: AI-sector names (curated list below), every US-listed company above $100bn market cap, and the US-listed names
+on the 2027 Irrational Ideas list.
 Writes, per ticker, into data/sec/:
     fin/<T>.json      ~10 years of annual and ~11 years of quarterly financials from SEC XBRL (companyfacts),
                       with Yahoo Finance filling companies or lines that SEC XBRL does not carry
@@ -56,6 +57,15 @@ COIN MSTR ORLY HCA CVS MDLZ BMY ELV DUK UPS MCO NKE CI CTAS PH WM AJG ZTS EQIX T
 PYPL SPOT SHOP ARM TSM ASML SAP NVO AZN TM BABA SHEL HSBC RY NVS TD SONY UL MUFG HDB BHP RIO TTE PDD SNY BUD BTI GSK
 IBN ENB SAN BCS UBS BN CNI CP MELI SE NU TRI DELL NET MRVL VRT SNOW ADI KMI WMB EOG COP OXY PSX SLB FCX SCCO GD NOC
 HWM AON CL KMB KDP MNST TGT""".split()
+
+# US-listed names on the 2027 Irrational Ideas list (data/ideas/list.json) are covered whatever their size
+try:
+    _L = [r for r in json.load(open(ROOT / "data" / "ideas" / "list.json", encoding="utf-8"))["rows"] if r.get("us")]
+except Exception:
+    _L = []
+IDEAS = [r["t"] for r in _L]
+_NOT_AI = {"Biotech", "REIT", "Cyber", "Mining/materials", "Wireless equipment", "Telco", "Aerospace"}
+AI += [r["t"] for r in _L if r.get("p") not in _NOT_AI and r["t"] not in AI]
 
 SEC_TICKER_FIX = {"BRK-B": "BRK-B"}
 
@@ -182,7 +192,7 @@ def build_universe(sec_map):
     if not weekly:
         log_step("universe", kept=len(prev), refreshed=False)
         return list(prev.values())
-    cand = list(dict.fromkeys(AI + SEED + [t for t in prev if not ("-" in t and t not in AI + SEED)]))
+    cand = list(dict.fromkeys(AI + SEED + IDEAS + [t for t in prev if not ("-" in t and t not in AI + SEED)]))
     caps, meta = yf_market_caps(cand)
     if len(caps) < 30:  # Yahoo down: keep last week's list
         LOG["errors"].append(f"market caps only for {len(caps)} names; universe kept as is")
@@ -194,7 +204,7 @@ def build_universe(sec_map):
         was = t in prev
         if t in ("GOOG", "BRK-A"):
             continue  # same company as GOOGL / BRK-B
-        if not (is_ai or (mc and mc >= MCAP_MIN) or (was and mc and mc >= 0.9 * MCAP_MIN)):
+        if not (is_ai or t in IDEAS or (mc and mc >= MCAP_MIN) or (was and mc and mc >= 0.9 * MCAP_MIN)):
             continue
         cik = sec_map.get(t, {}).get("cik")
         if not cik:
@@ -204,7 +214,7 @@ def build_universe(sec_map):
                     "ex": sec_map.get(t, {}).get("ex") or (meta.get(t) or {}).get("ex")})
     out.sort(key=lambda u: -(u.get("mcap") or 0))
     # one line per company: GOOGL not GOOG, BRK-B not BRK-A
-    pref = set(AI + SEED)
+    pref = set(AI + SEED + IDEAS)
     seen, ded = {}, []
     for u in sorted(out, key=lambda u: (u["t"] not in pref, -(u.get("mcap") or 0))):
         k = u.get("cik") or re.sub(r"[^A-Z]", "", re.sub(r"\b(CLASS|CL|SERIES) [A-C]\b", "", (u.get("n") or u["t"]).upper()))

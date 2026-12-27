@@ -28,6 +28,10 @@ jobs:
       - name: Thematic watchlists
         run: python themes_engine.py
         continue-on-error: true
+      - name: 2027 Irrational Ideas tab (prices, valuation, past lists)
+        run: python ideas_engine.py
+        continue-on-error: true
+        timeout-minutes: 10
       - name: Options chains and analytics
         run: python options_engine.py
         continue-on-error: true

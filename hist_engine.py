@@ -82,6 +82,14 @@ def universe():
                     u[s] = {"n": None, "g": "Stock", "k": "stock"}
     except Exception:
         pass
+    # US-listed names on the 2027 Irrational Ideas list
+    try:
+        with open("data/ideas/list.json") as f:
+            for r in json.load(f)["rows"]:
+                if r.get("us") and r["t"] not in u:
+                    u[r["t"]] = {"n": r["name"], "g": "Stock", "k": "stock"}
+    except Exception:
+        pass
     for s, n in ETFS.items():
         u[s] = {"n": n, "g": "ETF", "k": "etf"}
     for s, n in INDEXES.items():
