@@ -1,0 +1,6 @@
+/home/runner/work/stocks-anlsyis/stocks-anlsyis/ideas_engine.py:122: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  live = {"updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
+prices 94/94; missing []
+y2026 42/43 {'SPY': 0.0997, 'SMH': 0.2667}
+y2025 12/12 {'SPY': 0.1595, 'SMH': 0.4543}
+wrote data/ideas/live.json 21138 data/ideas/px.json 131260
