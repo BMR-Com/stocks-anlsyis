@@ -1,0 +1,46 @@
+name: SEC sales and inventories for the softs desk
+# Quarterly inventories and net sales of US roasters, chocolate makers and clothing companies (SEC XBRL), for the softs
+# desk's mill and roaster tabs. Runs here because the SEC contact is a secret of this repo; the desk copies data/sec/softs/.
+on:
+  schedule:
+    - cron: "37 15 * * 2,5"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/softs-consumers.yml]
+permissions:
+  contents: write
+concurrency:
+  group: softs-consumers
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests pdfplumber
+      - name: Fetch
+        env: {SEC_CONTACT: "${{ secrets.SEC_CONTACT }}"}
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/BMR-Com/Brazil--trade /tmp/desk
+          git -C /tmp/desk sparse-checkout set pipelines
+          mkdir -p /tmp/desk/data/consumers/auto data/sec/softs
+          cp data/sec/softs/*.csv /tmp/desk/data/consumers/auto/ 2>/dev/null || true
+          cd /tmp/desk && python pipelines/consumers_fetch.py sec
+          cd - && cp /tmp/desk/data/consumers/auto/sec_*.csv data/sec/softs/
+          wc -l data/sec/softs/*.csv
+      - name: Commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sec/softs
+          git diff --staged --quiet && exit 0
+          git commit -q -m "SEC sales and inventories for the softs desk $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase -X theirs --autostash && git push -q && exit 0
+            sleep $((i*15))
+          done
+          exit 1
