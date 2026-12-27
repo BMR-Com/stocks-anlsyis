@@ -152,6 +152,8 @@ def basket_index(px, tickers, start, side):
     if not cols:
         return None
     sub = px[cols].loc[pd.Timestamp(start):].ffill()
+    if sub.empty:                      # theme added after the last close (a weekend or a holiday)
+        return None
     sub = sub.loc[:, sub.iloc[0].notna()]
     if sub.empty or len(sub) < 2:
         return None
