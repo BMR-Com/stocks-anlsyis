@@ -1,0 +1,25 @@
+{
+"probe": {
+"/feed": [
+403,
+5350,
+"text/html; charset=UTF-8"
+],
+"/sitemap.xml": [
+403,
+5395,
+"text/html; charset=UTF-8"
+],
+"/api/v1/posts/2026-irrational-ideas": [
+403,
+5484,
+"text/html; charset=UTF-8"
+],
+"/p/2026-irrational-ideas": [
+403,
+5434,
+"text/html; charset=UTF-8"
+]
+},
+"meta": []
+}
