@@ -1,0 +1,16 @@
+name: IA probe (temporary)
+on:
+  push:
+    branches: [ideas-research]
+    paths: [ia_test.py]
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests && python ia_test.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ia_meta.json && git commit -qm "probe" && git push
