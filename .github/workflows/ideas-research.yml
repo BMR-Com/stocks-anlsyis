@@ -2,20 +2,19 @@ name: Ideas research pull (temporary)
 on:
   push:
     branches: [ideas-research]
-    paths: [pull.py, list.py]
+    paths: [go.txt]
 permissions:
   contents: write
 jobs:
   pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q yfinance pandas numpy lxml requests
-      - run: python pull.py
-        env: {SEC_CONTACT: "${{ secrets.SEC_CONTACT }}"}
+      - run: python ideas_engine.py 2>&1 | tee engine.log
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add out && git commit -qm "pull" && git push
+          git add data engine.log && git commit -qm "engine" && git push
