@@ -21,12 +21,16 @@ const IDEAS = (() => {
   const dots = (n, w) => !ok(n) ? `<span class="flat">—</span>` : `<span class="id-dots" role="img" aria-label="${w} ${n} of 5" title="${w} ${n} of 5">${"●".repeat(n)}<i>${"●".repeat(5 - n)}</i></span>`;
   const J = {}, get = async f => { if (J[f]) return J[f]; const r = await fetch(`data/ideas/${f}.json`, { cache: "no-cache" }); if (!r.ok) throw new Error(f); return J[f] = await r.json(); };
   let built = false, view = "list", cur = null, open = null, chart = null;
-  let q = "", vf = "all", pf = "all", sort = { k: "n", dir: 1 }, sq = "", ar = "all", lid = "y2026";
+  let q = "", vf = "all", pf = "all", hf = "all", sort = { k: "n", dir: 1 }, sq = "", ar = "all", lid = null;
 
   const key = r => r.t || String(r.n);
   const lv = r => ((J.live || {}).px || {})[r.t] || {};
   const px = r => lv(r).px ?? r.px0;
   const up = (r, k) => r[k] && ok(px(r)) ? r[k].p / px(r) - 1 : null;
+  const yr = () => ((J.live || {}).asOf || "").slice(0, 4) || "Year";
+  const moved = () => J.live && J.live.asOf > J.list.added;               // true once a trading day has passed since the list
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const his = r => [r.top ? "top pick" : "", r.side && r.side !== "long" ? r.side : "", r.hr ? r.hr.toLowerCase() + " risk" : "", r.hw ? r.hw.toLowerCase() + " reward" : "", r.hp ? "would he buy: " + r.hp.toLowerCase() : ""].filter(Boolean).join(" · ");
   const hasStock = t => J.stocks && J.stocks.rows.some(s => s.t === t);
 
   function shell() {
@@ -48,35 +52,43 @@ const IDEAS = (() => {
   }
 
   /* ---------- list ---------- */
+  function score() {                                                       // how the list and our views have done since the list came out
+    if (!moved()) return "";
+    const R = J.list.rows.filter(r => !r.out && ok(lv(r).since)), g = f => avg(R.filter(f).map(r => lv(r).since * (r.side === "short" ? -1 : 1))), b = J.live.bench || {};
+    const by = VO.filter(v => R.some(r => r.v === v)).map(v => `${esc(v)} ${pc(g(r => r.v === v), 1)}`).join(" · ");
+    return `<p class="id-intro" style="margin-top:8px"><b>Since the list (${day(J.list.added)}):</b> the average name ${pc(g(() => true), 1)}, chip fund SMH ${pc((b.SMH || {}).since, 1)}, S&amp;P 500 fund SPY ${pc((b.SPY || {}).since, 1)}.<br><b>By our view:</b> ${by}</p>`;
+  }
   function list() {
-    const L = J.list, cats = [...new Set(L.rows.map(r => r.p))];
+    const L = J.list, cats = [...new Set(L.rows.map(r => r.p))], rated = L.rows.some(r => r.hp || r.top || r.hr);
     const cnt = v => L.rows.filter(r => r.v === v).length;
     $("idBody").innerHTML = `
       <div class="panel"><h2>${esc(L.title)}</h2>
-        <p class="id-intro">The ${L.rows.length} names on the 2027 list by <a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.src)}</a>, an engineer's newsletter on chip stocks that publishes every position. Open a name for its one-page note. <b>The views, scores and price cases are ours, not his.</b> ${esc(L.status || "")}</p></div>
+        <p class="id-intro">The ${L.rows.length} names on the 2027 list by <a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.src)}</a>, an engineer's newsletter on chip stocks that publishes every position. Open a name for its one-page note. <b>The views, scores and price cases are ours, not his.</b> ${esc(L.status || "")}</p>${score()}</div>
       <div class="ctrls"><input class="id-in" id="idQ" placeholder="Search name or ticker" aria-label="Search name or ticker" value="${esc(q)}">
         <span id="idV" style="display:flex;gap:6px;flex-wrap:wrap">${["all", ...VO.filter(cnt)].map(v => `<button class="chip ${v === vf ? "on" : ""}" data-v="${esc(v)}">${v === "all" ? "All" : esc(v) + " " + cnt(v)}</button>`).join("")}</span>
-        <select id="idP" aria-label="Category"><option value="all">All categories</option>${cats.map(c => `<option ${c === pf ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+        <select id="idP" aria-label="Category"><option value="all">All categories</option>${cats.map(c => `<option ${c === pf ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        ${rated ? `<select id="idH" aria-label="His rating">${[["all", "His rating: all"], ["top", "His top picks"], ["Yes", "He would buy"], ["Maybe", "Maybe or probably"], ["No", "He would not buy"], ["short", "His shorts"]].map(([k, l]) => `<option value="${k}" ${k === hf ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
       <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto"><table id="idTbl"></table></div></div>
       ${guide()}`;
     $("idQ").oninput = e => { q = e.target.value; table(); };
     $("idP").onchange = e => { pf = e.target.value; table(); };
+    if ($("idH")) $("idH").onchange = e => { hf = e.target.value; table(); };
     $("idV").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { vf = b.dataset.v; $("idV").querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b)); table(); });
     table();
   }
   const COL = {
     n: r => r.n, name: r => r.name.toLowerCase(), p: r => r.p, v: r => VO.indexOf(r.v), r: r => r.r, w: r => r.w, px: r => px(r),
-    m1: r => lv(r).m1, m3: r => lv(r).m3, ytd: r => lv(r).ytd, h52: r => lv(r).h52, fpe: r => lv(r).fpe, good: r => up(r, "good"), bad: r => up(r, "bad"), need: r => r.need && r.need.g,
+    m1: r => lv(r).m1, m3: r => lv(r).m3, since: r => lv(r).since, ytd: r => lv(r).ytd, h52: r => lv(r).h52, fpe: r => lv(r).fpe, good: r => up(r, "good"), bad: r => up(r, "bad"), need: r => r.need && r.need.g,
   };
   function table() {
     const s = q.trim().toLowerCase();
-    const rows = J.list.rows.filter(r => (vf === "all" || r.v === vf) && (pf === "all" || r.p === pf) && (!s || (r.name + " " + (r.t || "") + " " + r.x + " " + (r.s || "")).toLowerCase().includes(s)));
+    const rows = J.list.rows.filter(r => (vf === "all" || r.v === vf) && (pf === "all" || r.p === pf) && (hf === "all" || (hf === "top" ? r.top : hf === "short" ? r.side === "short" : hf === "Maybe" ? ["Maybe", "Probably"].includes(r.hp) : r.hp === hf)) && (!s || (r.name + " " + (r.t || "") + " " + r.x + " " + (r.s || "")).toLowerCase().includes(s)));
     const g = COL[sort.k];
     rows.sort((a, b) => { const x = g(a), y = g(b); if (x == null) return 1; if (y == null) return -1; return sort.dir * (typeof x === "string" ? x.localeCompare(y) : x - y) || a.n - b.n; });
     const th = (k, l, c = "", tip = "") => `<th data-k="${k}" class="${c}" ${tip ? `title="${esc(tip)}"` : ""}>${l}${sort.k === k ? (sort.dir < 0 ? " ▼" : " ▲") : ""}</th>`;
-    $("idTbl").innerHTML = `<thead><tr>${th("n", "#", "hs")}${th("name", "Name", "l")}${th("p", "Category", "l hm")}${th("v", "Our view", "l hs")}${th("r", "Risk", "l hm")}${th("w", "Reward", "l hm")}${th("px", "Last")}${th("m1", "1M", "hs")}${th("m3", "3M", "hm")}${th("ytd", "2026", "hm", "Return in the current calendar year")}${th("h52", "From high", "hm", "Distance to the 52-week high")}${th("fpe", "Fwd P/E", "hm", "Price divided by next year's expected earnings (Yahoo)")}${th("good", "Good case")}${th("bad", "Bad case")}${th("need", "Growth needed", "hm", "Yearly sales growth for five years that the price needs for a 10% yearly return")}</tr></thead><tbody>` +
-      (rows.map(r => { const l = lv(r); return `<tr><td class="flat hs">${r.n}</td><td class="nm l"><a href="#ideas/${encodeURIComponent(key(r))}">${esc(r.name)}</a><span class="sm">${esc(r.x)}</span><span class="vm">${vt(r.v)}</span></td><td class="l flat hm" style="font-family:var(--ui);white-space:normal">${esc(r.p)}</td><td class="l hs">${vt(r.v)}</td><td class="l hm">${dots(r.r, "Risk")}</td><td class="l hm">${dots(r.w, "Reward")}</td>
-        <td>${money(px(r), r.cur || l.cur)}</td><td class="hs">${pc(l.m1)}</td><td class="hm">${pc(l.m3)}</td><td class="hm">${pc(l.ytd)}</td><td class="hm">${pc(l.h52)}</td><td class="hm">${ok(l.fpe) && l.fpe > 0 ? l.fpe.toFixed(1) : "—"}</td><td>${pc(up(r, "good"))}</td><td>${pc(up(r, "bad"))}</td><td class="hm">${r.need ? Math.round(r.need.g * 100) + "%" : "—"}</td></tr>`; }).join("") || `<tr><td colspan="15" class="flat" style="padding:18px;text-align:left">No name matches this filter.</td></tr>`) + "</tbody>";
+    $("idTbl").innerHTML = `<thead><tr>${th("n", "#", "hs")}${th("name", "Name", "l")}${th("p", "Category", "l hm")}${th("v", "Our view", "l hs")}${th("r", "Risk", "l hm")}${th("w", "Reward", "l hm")}${th("px", "Last")}${th("m1", "1M", "hs")}${th("m3", "3M", "hm")}${moved() ? th("since", "Since list", "hm", "Return since " + day(J.list.added)) : ""}${th("ytd", yr(), "hm", "Return in the current calendar year")}${th("h52", "From high", "hm", "Distance to the 52-week high")}${th("fpe", "Fwd P/E", "hm", "Price divided by next year's expected earnings (Yahoo)")}${th("good", "Good case")}${th("bad", "Bad case")}${th("need", "Growth needed", "hm", "Yearly sales growth for five years that the price needs for a 10% yearly return")}</tr></thead><tbody>` +
+      (rows.map(r => { const l = lv(r); return `<tr><td class="flat hs">${r.n}</td><td class="nm l"><a href="#ideas/${encodeURIComponent(key(r))}">${esc(r.name)}</a><span class="sm">${esc(r.x)}</span><span class="vm">${vt(r.v)}</span>${r.out ? `<span class="sm">${esc(r.out)}</span>` : ""}</td><td class="l flat hm" style="font-family:var(--ui);white-space:normal">${esc(r.p)}${his(r) ? `<span class="sm" style="display:block">His: ${esc(his(r))}</span>` : ""}</td><td class="l hs">${vt(r.v)}</td><td class="l hm">${dots(r.r, "Risk")}</td><td class="l hm">${dots(r.w, "Reward")}</td>
+        <td>${money(px(r), r.cur || l.cur)}</td><td class="hs">${pc(l.m1)}</td><td class="hm">${pc(l.m3)}</td>${moved() ? `<td class="hm">${pc(l.since)}</td>` : ""}<td class="hm">${pc(l.ytd)}</td><td class="hm">${pc(l.h52)}</td><td class="hm">${ok(l.fpe) && l.fpe > 0 ? l.fpe.toFixed(1) : "—"}</td><td>${pc(up(r, "good"))}</td><td>${pc(up(r, "bad"))}</td><td class="hm">${r.need ? Math.round(r.need.g * 100) + "%" : "—"}</td></tr>`; }).join("") || `<tr><td colspan="16" class="flat" style="padding:18px;text-align:left">No name matches this filter.</td></tr>`) + "</tbody>";
     $("idTbl").querySelectorAll("th[data-k]").forEach(x => x.onclick = () => { const k = x.dataset.k; if (sort.k === k) sort.dir *= -1; else sort = { k, dir: ["n", "name", "p", "v", "r"].includes(k) ? 1 : -1 }; table(); });
   }
   const guide = () => `<div class="panel"><h2>How to read it</h2><div class="id-w" style="max-width:980px">
@@ -101,12 +113,12 @@ const IDEAS = (() => {
         <div class="id-pc"><div><h3>For</h3>${li(r.pro)}</div><div><h3>Against</h3>${li(r.con)}</div></div>
         <h3>Dates to watch</h3><div class="id-w">${r.watch.map(w => `<b>${esc(w[0])}</b><span>${esc(w[1])}</span>`).join("")}</div>
         <h3>What would change our view</h3><p>${esc(r.flip)}</p>
-        <div class="id-box"><h3>What Irrational Analysis says</h3><p>${esc(r.ia)}</p>${!print && hasStock(r.t || r.name) ? `<p style="margin-top:6px"><a href="#ideas/stocks/${encodeURIComponent(r.t || r.name)}">His full record on this stock</a></p>` : ""}</div>
+        <div class="id-box"><h3>What Irrational Analysis says</h3>${his(r) ? `<p style="margin-bottom:4px"><b>His rating: ${esc(his(r))}.</b></p>` : ""}${r.out ? `<p style="margin-bottom:4px"><b>${esc(r.out)}</b></p>` : ""}<p>${esc(r.ia)}</p>${!print && hasStock(r.t || r.name) ? `<p style="margin-top:6px"><a href="#ideas/stocks/${encodeURIComponent(r.t || r.name)}">His full record on this stock</a></p>` : ""}</div>
       </div><div class="id-side">
         <div class="id-kv" style="align-items:center;margin-bottom:10px"><span>Our view</span><b>${vt(r.v)}</b><span>Risk</span><b>${dots(r.r, "Risk")}</b><span>Reward</span><b>${dots(r.w, "Reward")}</b></div>
         ${ok(p) ? `<div class="id-px">${money(p, c)}</div><div class="flat" style="font-size:11.5px">${day(l.asOf || r.d0)} close${ok(l.since) && l.asOf > J.list.added ? ` · ${pc(l.since)} since the list` : ""}</div>` : `<div class="flat" style="font-size:12.5px">No listed price.</div>`}
         ${!print && J.px && J.px.c[r.t] ? `<div class="id-chart"><canvas id="idChart" role="img" aria-label="Share price of ${esc(r.name)}"></canvas></div>` : ""}
-        ${ok(p) ? `<div class="id-kv"><span>1 month</span><b>${pc(l.m1)}</b><span>3 months</span><b>${pc(l.m3)}</b><span>This year</span><b>${pc(l.ytd)}</b><span>From 52-week high</span><b>${pc(l.h52)}</b>
+        ${ok(p) ? `<div class="id-kv"><span>1 month</span><b>${pc(l.m1)}</b><span>3 months</span><b>${pc(l.m3)}</b><span>${yr()}</span><b>${pc(l.ytd)}</b><span>From 52-week high</span><b>${pc(l.h52)}</b>
           ${ok(l.mc) ? `<span>Market value</span><b>${(CUR[c] || c + " ") + big(l.mc)}</b>` : ""}${ok(l.fpe) && l.fpe > 0 ? `<span>Price / next year's earnings</span><b>${l.fpe.toFixed(1)}</b>` : ""}${ok(l.tgt) ? `<span>Average analyst target</span><b>${money(l.tgt, c)}${ok(l.na) ? ` (${Math.round(l.na)})` : ""}</b>` : ""}</div>` : ""}
         ${r.good && r.bad && ok(p) ? `<h3>Price cases, 12 to 18 months</h3><div class="id-bar"><i style="left:${pos}%"></i><em style="left:${Math.max(12, Math.min(88, pos))}%">now ${money(p, c)}</em></div>
           <div class="id-bl"><div><b>${money(r.bad.p, c)} ${pc(B)}</b>${esc(r.bad.l)}</div><div><b>${money(r.good.p, c)} ${pc(G)}</b>${esc(r.good.l)}</div></div>` : ""}
