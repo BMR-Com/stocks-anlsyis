@@ -60,6 +60,15 @@ Note: this commits ~one small file per ticker (a few thousand files, ~8 KB each)
 repo gets too large over time, reduce the scanner `INCLUDE` universe or trim `MAX_HIST_BARS`.
 
 
+## 2027 Irrational Ideas tab
+One-page notes on the names in the 2027 list by the newsletter Irrational Analysis, plus his views
+by theme and by stock and the results of his past lists. Summaries are in our own words and link to
+his articles; no article text is stored here.
+- `data/ideas/list.json`, `themes.json`, `stocks.json`, `past.json`, `log.json`: written notes, updated weekly.
+- `ideas_engine.py`: prices, valuation and list results, run by the nightly research-data workflow
+  (`data/ideas/live.json`, `px.json`).
+- `assets/ideas.js`, `assets/ideas.css`: the page.
+
 ---
 
 ## Copyright
