@@ -1,0 +1,714 @@
+ticker,name,group,end,sales,tag,how,filed
+AEO,American Eagle,cotton,2017-04-29,761836000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-03-14
+AEO,American Eagle,cotton,2017-07-29,844557000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-03-14
+AEO,American Eagle,cotton,2017-10-28,960433000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-03-14
+AEO,American Eagle,cotton,2018-02-03,1228723000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-03-14
+AEO,American Eagle,cotton,2018-05-05,822961000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-12
+AEO,American Eagle,cotton,2018-08-04,964853000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-12
+AEO,American Eagle,cotton,2018-11-03,1003707000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-12
+AEO,American Eagle,cotton,2019-02-02,1244199000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-12
+AEO,American Eagle,cotton,2019-05-04,886290000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-06-04
+AEO,American Eagle,cotton,2019-08-03,1040879000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-09-09
+AEO,American Eagle,cotton,2019-11-02,1066412000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-12-03
+AEO,American Eagle,cotton,2020-02-01,1314631000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-12
+AEO,American Eagle,cotton,2020-05-02,551692000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-06-02
+AEO,American Eagle,cotton,2020-08-01,883510000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-09-02
+AEO,American Eagle,cotton,2020-10-31,1031617000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-11-23
+AEO,American Eagle,cotton,2021-01-30,1292294000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2023-03-13
+AEO,American Eagle,cotton,2021-05-01,1034614000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-05-26
+AEO,American Eagle,cotton,2021-07-31,1194156000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-09-07
+AEO,American Eagle,cotton,2021-10-30,1274078000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-11-23
+AEO,American Eagle,cotton,2022-01-29,1507937000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-03-15
+AEO,American Eagle,cotton,2022-04-30,1055037000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-05-25
+AEO,American Eagle,cotton,2022-07-30,1198124000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-09-06
+AEO,American Eagle,cotton,2022-10-29,1240583000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-11-21
+AEO,American Eagle,cotton,2023-01-28,1496089000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-03-20
+AEO,American Eagle,cotton,2023-04-29,1080926000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-05-30
+AEO,American Eagle,cotton,2023-07-29,1200879000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-08-29
+AEO,American Eagle,cotton,2023-10-28,1301055000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-12-04
+AEO,American Eagle,cotton,2024-02-03,1678910000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-30
+AEO,American Eagle,cotton,2024-05-04,1143867000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-06-05
+AEO,American Eagle,cotton,2024-08-03,1291058000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-09-09
+AEO,American Eagle,cotton,2024-11-02,1289094000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-12-09
+AEO,American Eagle,cotton,2025-02-01,1604633000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-30
+AEO,American Eagle,cotton,2025-05-03,1089599000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-06-03
+AEO,American Eagle,cotton,2025-08-02,1283675000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-09-10
+AEO,American Eagle,cotton,2025-11-01,1362701000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-12-04
+AEO,American Eagle,cotton,2026-01-31,1811261000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-30
+AEO,American Eagle,cotton,2026-05-02,1195285000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-06-03
+AEO,American Eagle,cotton,2026-08-01,1380375000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-09-10
+AEO,American Eagle,cotton,2026-10-31,1431126000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-12-04
+ANF,Abercrombie & Fitch,cotton,2018-05-05,730899000,Revenues,reported,2020-03-31
+ANF,Abercrombie & Fitch,cotton,2018-08-04,842414000,Revenues,reported,2020-03-31
+ANF,Abercrombie & Fitch,cotton,2018-11-03,861194000,Revenues,reported,2020-03-31
+ANF,Abercrombie & Fitch,cotton,2019-02-02,1155602000,Revenues,reported,2020-03-31
+ANF,Abercrombie & Fitch,cotton,2019-05-04,733972000,Revenues,reported,2020-06-10
+ANF,Abercrombie & Fitch,cotton,2019-08-03,841078000,Revenues,reported,2020-09-08
+ANF,Abercrombie & Fitch,cotton,2019-11-02,863472000,Revenues,reported,2020-12-07
+ANF,Abercrombie & Fitch,cotton,2020-02-01,1184551000,Revenues,reported,2020-03-31
+ANF,Abercrombie & Fitch,cotton,2020-05-02,485359000,Revenues,reported,2021-06-09
+ANF,Abercrombie & Fitch,cotton,2020-08-01,698328000,Revenues,reported,2021-09-08
+ANF,Abercrombie & Fitch,cotton,2020-10-31,819653000,Revenues,reported,2021-12-06
+ANF,Abercrombie & Fitch,cotton,2021-01-30,1122044000,Revenues,derived (fiscal year less three quarters),2023-03-27
+ANF,Abercrombie & Fitch,cotton,2021-05-01,781405000,Revenues,reported,2022-06-08
+ANF,Abercrombie & Fitch,cotton,2021-07-31,864850000,Revenues,reported,2022-09-07
+ANF,Abercrombie & Fitch,cotton,2021-10-30,905160000,Revenues,reported,2022-12-06
+ANF,Abercrombie & Fitch,cotton,2022-01-29,1161353000,Revenues,derived (fiscal year less three quarters),2024-04-01
+ANF,Abercrombie & Fitch,cotton,2022-04-30,812762000,Revenues,reported,2023-06-06
+ANF,Abercrombie & Fitch,cotton,2022-07-30,805091000,Revenues,reported,2023-09-01
+ANF,Abercrombie & Fitch,cotton,2022-10-29,880084000,Revenues,reported,2023-12-04
+ANF,Abercrombie & Fitch,cotton,2023-01-28,1199814000,Revenues,derived (fiscal year less three quarters),2025-03-31
+ANF,Abercrombie & Fitch,cotton,2023-04-29,835994000,Revenues,reported,2024-06-07
+ANF,Abercrombie & Fitch,cotton,2023-07-29,935345000,Revenues,reported,2024-09-06
+ANF,Abercrombie & Fitch,cotton,2023-10-28,1056431000,Revenues,reported,2024-12-06
+ANF,Abercrombie & Fitch,cotton,2024-02-03,1452907000,Revenues,derived (fiscal year less three quarters),2026-03-26
+ANF,Abercrombie & Fitch,cotton,2024-05-04,1020730000,Revenues,reported,2025-06-06
+ANF,Abercrombie & Fitch,cotton,2024-08-03,1133974000,Revenues,reported,2025-09-05
+ANF,Abercrombie & Fitch,cotton,2024-11-02,1208966000,Revenues,reported,2025-12-05
+ANF,Abercrombie & Fitch,cotton,2025-02-01,1584917000,Revenues,derived (fiscal year less three quarters),2026-03-26
+ANF,Abercrombie & Fitch,cotton,2025-05-03,1097311000,Revenues,reported,2026-06-05
+ANF,Abercrombie & Fitch,cotton,2025-08-02,1208560000,Revenues,reported,2026-09-04
+ANF,Abercrombie & Fitch,cotton,2025-11-01,1290619000,Revenues,reported,2026-12-04
+ANF,Abercrombie & Fitch,cotton,2026-01-31,1669802000,Revenues,derived (fiscal year less three quarters),2026-03-26
+ANF,Abercrombie & Fitch,cotton,2026-05-02,1113821000,Revenues,reported,2026-06-05
+ANF,Abercrombie & Fitch,cotton,2026-08-01,1266689000,Revenues,reported,2026-09-04
+ANF,Abercrombie & Fitch,cotton,2026-10-31,1435441000,Revenues,reported,2026-12-04
+BROS,Dutch Bros,coffee,2020-09-30,86658000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-11-12
+BROS,Dutch Bros,coffee,2021-03-31,98785000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-05-12
+BROS,Dutch Bros,coffee,2021-06-30,129208000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-08-11
+BROS,Dutch Bros,coffee,2021-09-30,129803000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-11-10
+BROS,Dutch Bros,coffee,2021-12-31,140080000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-02-23
+BROS,Dutch Bros,coffee,2022-03-31,152156000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-05-10
+BROS,Dutch Bros,coffee,2022-06-30,186381000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-08-09
+BROS,Dutch Bros,coffee,2022-09-30,198648000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-11-08
+BROS,Dutch Bros,coffee,2022-12-31,201827000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-02-13
+BROS,Dutch Bros,coffee,2023-03-31,197267000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-05-08
+BROS,Dutch Bros,coffee,2023-06-30,249879000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-08-08
+BROS,Dutch Bros,coffee,2023-09-30,264507000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-11-07
+BROS,Dutch Bros,coffee,2023-12-31,254123000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-13
+BROS,Dutch Bros,coffee,2024-03-31,275099000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-05-08
+BROS,Dutch Bros,coffee,2024-06-30,324918000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-08-07
+BROS,Dutch Bros,coffee,2024-09-30,338212000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-11-06
+BROS,Dutch Bros,coffee,2024-12-31,342786000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-13
+BROS,Dutch Bros,coffee,2025-03-31,355152000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-05-06
+BROS,Dutch Bros,coffee,2025-06-30,415813000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-08-06
+BROS,Dutch Bros,coffee,2025-09-30,423584000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-11-05
+BROS,Dutch Bros,coffee,2025-12-31,443610000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-13
+BROS,Dutch Bros,coffee,2026-03-31,464412000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-05-06
+BROS,Dutch Bros,coffee,2026-06-30,550851000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-08-06
+BROS,Dutch Bros,coffee,2026-09-30,549839000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-11-05
+CRI,Carter's,cotton,2017-04-01,732827000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-25
+CRI,Carter's,cotton,2017-07-01,691751000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-25
+CRI,Carter's,cotton,2017-09-30,948046000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-25
+CRI,Carter's,cotton,2017-12-30,1027880000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-25
+CRI,Carter's,cotton,2018-03-31,755786000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-24
+CRI,Carter's,cotton,2018-06-30,696197000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-24
+CRI,Carter's,cotton,2018-09-29,923907000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-24
+CRI,Carter's,cotton,2018-12-29,1086379000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-24
+CRI,Carter's,cotton,2019-03-30,741057000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-05-06
+CRI,Carter's,cotton,2019-06-29,734384000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-07-24
+CRI,Carter's,cotton,2019-09-28,943322000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-10-23
+CRI,Carter's,cotton,2019-12-28,1100523000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-24
+CRI,Carter's,cotton,2020-03-28,654473000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-04-30
+CRI,Carter's,cotton,2020-06-27,514885000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-07-30
+CRI,Carter's,cotton,2020-09-26,865080000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-10-29
+CRI,Carter's,cotton,2021-01-02,989896000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2023-02-24
+CRI,Carter's,cotton,2021-04-03,787361000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-04-29
+CRI,Carter's,cotton,2021-07-03,746400000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-07-29
+CRI,Carter's,cotton,2021-10-02,890586000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-10-28
+CRI,Carter's,cotton,2022-01-01,1062093000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-02-27
+CRI,Carter's,cotton,2022-04-02,781284000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-04-28
+CRI,Carter's,cotton,2022-07-02,700695000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-07-28
+CRI,Carter's,cotton,2022-10-01,818624000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-10-27
+CRI,Carter's,cotton,2022-12-31,912130000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-02-25
+CRI,Carter's,cotton,2023-04-01,695880000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-04-26
+CRI,Carter's,cotton,2023-07-01,600199000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-07-26
+CRI,Carter's,cotton,2023-09-30,791651000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-10-25
+CRI,Carter's,cotton,2023-12-30,857864000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-27
+CRI,Carter's,cotton,2024-03-30,661492000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-04-25
+CRI,Carter's,cotton,2024-06-29,564434000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-07-25
+CRI,Carter's,cotton,2024-09-28,758464000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-10-27
+CRI,Carter's,cotton,2024-12-28,859712000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-27
+CRI,Carter's,cotton,2025-03-29,629827000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-05-06
+CRI,Carter's,cotton,2025-06-28,585313000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-31
+CRI,Carter's,cotton,2025-09-27,757836000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-30
+CRI,Carter's,cotton,2026-01-03,925450000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-27
+CRI,Carter's,cotton,2026-04-04,681113000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-05-06
+CRI,Carter's,cotton,2026-07-04,615490000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-31
+CRI,Carter's,cotton,2026-10-03,752456000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-30
+GAP,Gap,cotton,2017-04-29,3440000000,Revenues,reported,2019-03-19
+GAP,Gap,cotton,2017-07-29,3799000000,Revenues,reported,2019-03-19
+GAP,Gap,cotton,2017-10-28,3838000000,Revenues,reported,2019-03-19
+GAP,Gap,cotton,2018-02-03,4778000000,Revenues,reported,2019-03-19
+GAP,Gap,cotton,2018-05-05,3783000000,Revenues,reported,2020-03-17
+GAP,Gap,cotton,2018-08-04,4085000000,Revenues,reported,2020-03-17
+GAP,Gap,cotton,2018-11-03,4089000000,Revenues,reported,2020-03-17
+GAP,Gap,cotton,2019-02-02,4623000000,Revenues,reported,2020-03-17
+GAP,Gap,cotton,2019-05-04,3706000000,Revenues,reported,2020-06-09
+GAP,Gap,cotton,2019-08-03,4005000000,Revenues,reported,2020-08-31
+GAP,Gap,cotton,2019-11-02,3998000000,Revenues,reported,2020-11-25
+GAP,Gap,cotton,2020-02-01,4674000000,Revenues,reported,2020-03-17
+GAP,Gap,cotton,2020-05-02,2107000000,Revenues,reported,2021-05-28
+GAP,Gap,cotton,2020-08-01,3275000000,Revenues,reported,2021-08-27
+GAP,Gap,cotton,2020-10-31,3994000000,Revenues,reported,2021-11-24
+GAP,Gap,cotton,2021-01-30,4424000000,Revenues,derived (fiscal year less three quarters),2023-03-14
+GAP,Gap,cotton,2021-05-01,3991000000,Revenues,reported,2022-05-27
+GAP,Gap,cotton,2021-07-31,4211000000,Revenues,reported,2022-08-26
+GAP,Gap,cotton,2021-10-30,3943000000,Revenues,reported,2022-11-22
+GAP,Gap,cotton,2022-01-29,4525000000,Revenues,derived (fiscal year less three quarters),2024-03-19
+GAP,Gap,cotton,2022-04-30,3477000000,Revenues,reported,2023-05-26
+GAP,Gap,cotton,2022-07-30,3857000000,Revenues,reported,2023-08-25
+GAP,Gap,cotton,2022-10-29,4039000000,Revenues,reported,2023-11-21
+GAP,Gap,cotton,2023-01-28,4243000000,Revenues,derived (fiscal year less three quarters),2025-03-18
+GAP,Gap,cotton,2023-04-29,3276000000,Revenues,reported,2024-05-31
+GAP,Gap,cotton,2023-07-29,3548000000,Revenues,reported,2024-08-30
+GAP,Gap,cotton,2023-10-28,3767000000,Revenues,reported,2024-11-26
+GAP,Gap,cotton,2024-02-03,4298000000,Revenues,derived (fiscal year less three quarters),2026-03-17
+GAP,Gap,cotton,2024-05-04,3388000000,Revenues,reported,2025-05-30
+GAP,Gap,cotton,2024-08-03,3720000000,Revenues,reported,2025-08-29
+GAP,Gap,cotton,2024-11-02,3829000000,Revenues,reported,2025-11-25
+GAP,Gap,cotton,2025-02-01,4149000000,Revenues,derived (fiscal year less three quarters),2026-03-17
+GAP,Gap,cotton,2025-05-03,3463000000,Revenues,reported,2026-05-29
+GAP,Gap,cotton,2025-08-02,3725000000,Revenues,reported,2026-08-28
+GAP,Gap,cotton,2025-11-01,3942000000,Revenues,reported,2026-11-24
+GAP,Gap,cotton,2026-01-31,4236000000,Revenues,derived (fiscal year less three quarters),2026-03-17
+GAP,Gap,cotton,2026-05-02,3497000000,Revenues,reported,2026-05-29
+GAP,Gap,cotton,2026-08-01,3651000000,Revenues,reported,2026-08-28
+GAP,Gap,cotton,2026-10-31,4011000000,Revenues,reported,2026-11-24
+HSY,Hershey,cocoa,2018-09-30,2079593000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-10-25
+HSY,Hershey,cocoa,2019-03-31,2016488000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-04-23
+HSY,Hershey,cocoa,2019-06-30,1767217000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-07-23
+HSY,Hershey,cocoa,2019-09-29,2134422000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-11-06
+HSY,Hershey,cocoa,2019-12-31,2068125000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2022-02-18
+HSY,Hershey,cocoa,2020-03-29,2037317000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-04-29
+HSY,Hershey,cocoa,2020-06-28,1707329000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-07-29
+HSY,Hershey,cocoa,2020-09-27,2219829000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-10-28
+HSY,Hershey,cocoa,2020-12-31,2185244000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2023-02-17
+HSY,Hershey,cocoa,2021-04-04,2295948000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-04-28
+HSY,Hershey,cocoa,2021-07-04,1989422000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-07-28
+HSY,Hershey,cocoa,2021-10-03,2359839000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-11-04
+HSY,Hershey,cocoa,2021-12-31,2326128000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-02-20
+HSY,Hershey,cocoa,2022-04-03,2666221000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-04-27
+HSY,Hershey,cocoa,2022-07-03,2372582000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-07-27
+HSY,Hershey,cocoa,2022-10-02,2728153000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-10-26
+HSY,Hershey,cocoa,2022-12-31,2652338000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-02-18
+HSY,Hershey,cocoa,2023-04-02,2987614000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-05-03
+HSY,Hershey,cocoa,2023-07-02,2490280000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-08-01
+HSY,Hershey,cocoa,2023-10-01,3029987000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-11-07
+HSY,Hershey,cocoa,2023-12-31,2657111000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-17
+HSY,Hershey,cocoa,2024-03-31,3252749000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-05-01
+HSY,Hershey,cocoa,2024-06-30,2074480000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-07-30
+HSY,Hershey,cocoa,2024-09-29,2987494000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-10-30
+HSY,Hershey,cocoa,2024-12-31,2887540000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-17
+HSY,Hershey,cocoa,2025-03-30,2805419000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-04-30
+HSY,Hershey,cocoa,2025-06-29,2614718000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-30
+HSY,Hershey,cocoa,2025-09-28,3181418000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-29
+HSY,Hershey,cocoa,2025-12-31,3091021000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-17
+HSY,Hershey,cocoa,2026-03-29,3104167000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-04-30
+HSY,Hershey,cocoa,2026-06-28,2787306000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-30
+HSY,Hershey,cocoa,2026-09-27,3275510000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-29
+KDP,Keurig Dr Pepper,coffee,2016-12-31,1213000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-28
+KDP,Keurig Dr Pepper,coffee,2017-03-31,968000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-28
+KDP,Keurig Dr Pepper,coffee,2017-06-30,948000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-28
+KDP,Keurig Dr Pepper,coffee,2017-09-30,1140000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-28
+KDP,Keurig Dr Pepper,coffee,2017-12-31,1170000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-27
+KDP,Keurig Dr Pepper,coffee,2018-03-31,948000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-27
+KDP,Keurig Dr Pepper,coffee,2018-06-30,949000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-27
+KDP,Keurig Dr Pepper,coffee,2018-09-30,2732000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-27
+KDP,Keurig Dr Pepper,coffee,2018-12-31,2813000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-27
+KDP,Keurig Dr Pepper,coffee,2019-03-31,2504000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-02-25
+KDP,Keurig Dr Pepper,coffee,2019-06-30,2812000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-02-25
+KDP,Keurig Dr Pepper,coffee,2019-09-30,2870000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-02-25
+KDP,Keurig Dr Pepper,coffee,2019-12-31,2934000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-02-25
+KDP,Keurig Dr Pepper,coffee,2020-03-31,2613000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-04-29
+KDP,Keurig Dr Pepper,coffee,2020-06-30,2864000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-07-29
+KDP,Keurig Dr Pepper,coffee,2020-09-30,3020000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-10-28
+KDP,Keurig Dr Pepper,coffee,2020-12-31,3121000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-02-25
+KDP,Keurig Dr Pepper,coffee,2021-03-31,2902000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-04-28
+KDP,Keurig Dr Pepper,coffee,2021-06-30,3140000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-07-28
+KDP,Keurig Dr Pepper,coffee,2021-09-30,3250000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-10-27
+KDP,Keurig Dr Pepper,coffee,2021-12-31,3391000000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-02-22
+KDP,Keurig Dr Pepper,coffee,2022-03-31,3078000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-04-27
+KDP,Keurig Dr Pepper,coffee,2022-06-30,3554000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-07-27
+KDP,Keurig Dr Pepper,coffee,2022-09-30,3622000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-10-26
+KDP,Keurig Dr Pepper,coffee,2022-12-31,3803000000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-02-25
+KDP,Keurig Dr Pepper,coffee,2023-03-31,3353000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-04-25
+KDP,Keurig Dr Pepper,coffee,2023-06-30,3789000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-07-25
+KDP,Keurig Dr Pepper,coffee,2023-09-30,3805000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-10-24
+KDP,Keurig Dr Pepper,coffee,2023-12-31,3867000000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-24
+KDP,Keurig Dr Pepper,coffee,2024-03-31,3468000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-04-24
+KDP,Keurig Dr Pepper,coffee,2024-06-30,3922000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-07-24
+KDP,Keurig Dr Pepper,coffee,2024-09-30,3891000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-10-28
+KDP,Keurig Dr Pepper,coffee,2024-12-31,4070000000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-24
+KDP,Keurig Dr Pepper,coffee,2025-03-31,3635000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-04-23
+KDP,Keurig Dr Pepper,coffee,2025-06-30,4163000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-08-10
+KDP,Keurig Dr Pepper,coffee,2025-09-30,4306000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-11-09
+KDP,Keurig Dr Pepper,coffee,2025-12-31,4499000000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-02-24
+KDP,Keurig Dr Pepper,coffee,2026-03-31,3976000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-04-23
+KDP,Keurig Dr Pepper,coffee,2026-06-30,7309000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-08-10
+KDP,Keurig Dr Pepper,coffee,2026-09-30,7344000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-11-09
+KTB,Kontoor Brands,cotton,2018-03-31,669663000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-06-20
+KTB,Kontoor Brands,cotton,2018-06-30,663856000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-08-13
+KTB,Kontoor Brands,cotton,2018-09-29,704246000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-11-12
+KTB,Kontoor Brands,cotton,2018-12-29,726233000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2021-03-03
+KTB,Kontoor Brands,cotton,2019-03-30,648344000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-05-08
+KTB,Kontoor Brands,cotton,2019-06-29,609746000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-08-07
+KTB,Kontoor Brands,cotton,2019-09-28,638138000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-11-06
+KTB,Kontoor Brands,cotton,2019-12-28,652611000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2022-03-02
+KTB,Kontoor Brands,cotton,2020-03-28,504498000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-05-12
+KTB,Kontoor Brands,cotton,2020-06-27,349254000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-08-09
+KTB,Kontoor Brands,cotton,2020-09-26,583222000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-11-08
+KTB,Kontoor Brands,cotton,2021-01-02,660865000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2023-03-01
+KTB,Kontoor Brands,cotton,2021-04-03,651762000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-05-09
+KTB,Kontoor Brands,cotton,2021-07-03,490765000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-08-08
+KTB,Kontoor Brands,cotton,2021-10-02,652298000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-11-04
+KTB,Kontoor Brands,cotton,2022-01-01,681091000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-02-28
+KTB,Kontoor Brands,cotton,2022-04-02,679743000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-05-04
+KTB,Kontoor Brands,cotton,2022-07-02,613572000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-08-03
+KTB,Kontoor Brands,cotton,2022-10-01,606521000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-11-08
+KTB,Kontoor Brands,cotton,2022-12-31,731608000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-02-25
+KTB,Kontoor Brands,cotton,2023-04-01,667123000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-05-02
+KTB,Kontoor Brands,cotton,2023-07-01,616009000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-08-01
+KTB,Kontoor Brands,cotton,2023-09-30,654540000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-10-31
+KTB,Kontoor Brands,cotton,2023-12-30,669800000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-04
+KTB,Kontoor Brands,cotton,2024-03-30,631202000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-05-06
+KTB,Kontoor Brands,cotton,2024-06-29,606898000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-08-07
+KTB,Kontoor Brands,cotton,2024-09-28,670194000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-11-03
+KTB,Kontoor Brands,cotton,2024-12-28,699284000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-04
+KTB,Kontoor Brands,cotton,2025-03-29,423001000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-05-14
+KTB,Kontoor Brands,cotton,2025-06-28,492632000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-08-12
+KTB,Kontoor Brands,cotton,2025-09-27,666472000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-11-05
+KTB,Kontoor Brands,cotton,2026-01-03,1570351000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-04
+KTB,Kontoor Brands,cotton,2026-04-04,613322000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-05-14
+KTB,Kontoor Brands,cotton,2026-07-04,584288000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-08-12
+KTB,Kontoor Brands,cotton,2026-10-03,685346000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-11-05
+LEVI,Levi Strauss,cotton,2018-02-25,1343685000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-01-30
+LEVI,Levi Strauss,cotton,2018-05-27,1245742000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-01-30
+LEVI,Levi Strauss,cotton,2018-08-26,1394153000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-01-30
+LEVI,Levi Strauss,cotton,2018-11-25,1591860000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-01-30
+LEVI,Levi Strauss,cotton,2019-02-24,1434458000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-01-27
+LEVI,Levi Strauss,cotton,2019-05-26,1312940000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-01-27
+LEVI,Levi Strauss,cotton,2019-08-25,1447081000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-01-27
+LEVI,Levi Strauss,cotton,2019-11-24,1568608000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-01-27
+LEVI,Levi Strauss,cotton,2020-02-23,1506126000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-04-08
+LEVI,Levi Strauss,cotton,2020-05-24,497542000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-07-08
+LEVI,Levi Strauss,cotton,2020-08-23,1063085000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-10-06
+LEVI,Levi Strauss,cotton,2020-11-29,1385856000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-01-27
+LEVI,Levi Strauss,cotton,2021-02-28,1305602000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-04-06
+LEVI,Levi Strauss,cotton,2021-05-30,1275971000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-07-07
+LEVI,Levi Strauss,cotton,2021-08-29,1497582000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-10-06
+LEVI,Levi Strauss,cotton,2021-11-28,1684745000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-01-25
+LEVI,Levi Strauss,cotton,2022-02-27,1591600000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-04-06
+LEVI,Levi Strauss,cotton,2022-05-29,1471100000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-07-06
+LEVI,Levi Strauss,cotton,2022-08-28,1517200000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-10-05
+LEVI,Levi Strauss,cotton,2022-11-27,1588700000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-01-29
+LEVI,Levi Strauss,cotton,2023-02-26,1688900000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-04-03
+LEVI,Levi Strauss,cotton,2023-05-28,1336800000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-06-26
+LEVI,Levi Strauss,cotton,2023-08-27,1511000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-10-02
+LEVI,Levi Strauss,cotton,2023-11-26,1305400000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-01-28
+LEVI,Levi Strauss,cotton,2024-02-25,1480200000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-04-07
+LEVI,Levi Strauss,cotton,2024-05-26,1358800000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-07-10
+LEVI,Levi Strauss,cotton,2024-08-25,1443100000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-10-09
+LEVI,Levi Strauss,cotton,2024-12-01,1749900000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-01-28
+LEVI,Levi Strauss,cotton,2025-03-02,1526800000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-04-07
+LEVI,Levi Strauss,cotton,2025-06-01,1446000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-08
+LEVI,Levi Strauss,cotton,2025-08-31,1543400000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-07
+LEVI,Levi Strauss,cotton,2025-11-30,1765800000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-01-28
+LEVI,Levi Strauss,cotton,2026-03-01,1742500000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-04-07
+LEVI,Levi Strauss,cotton,2026-05-31,1562000000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-08
+LEVI,Levi Strauss,cotton,2026-08-30,1609700000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-07
+MDLZ,Mondelez,cocoa,2008-06-30,10804000000,Revenues,reported,2009-08-05
+MDLZ,Mondelez,cocoa,2008-09-30,10401000000,Revenues,reported,2009-11-03
+MDLZ,Mondelez,cocoa,2009-03-31,8979000000,Revenues,reported,2010-05-07
+MDLZ,Mondelez,cocoa,2009-06-30,9781000000,Revenues,reported,2010-08-19
+MDLZ,Mondelez,cocoa,2009-09-30,9397000000,Revenues,reported,2010-11-05
+MDLZ,Mondelez,cocoa,2009-12-31,10597000000,Revenues,derived (fiscal year less three quarters),2012-02-27
+MDLZ,Mondelez,cocoa,2010-03-31,11318000000,Revenues,reported,2012-02-27
+MDLZ,Mondelez,cocoa,2010-06-30,12253000000,Revenues,reported,2012-02-27
+MDLZ,Mondelez,cocoa,2010-09-30,11863000000,Revenues,reported,2012-02-27
+MDLZ,Mondelez,cocoa,2010-12-31,13773000000,Revenues,reported,2012-02-27
+MDLZ,Mondelez,cocoa,2011-03-31,8190000000,Revenues,reported,2013-02-25
+MDLZ,Mondelez,cocoa,2011-06-30,9163000000,Revenues,reported,2013-02-25
+MDLZ,Mondelez,cocoa,2011-09-30,8778000000,Revenues,reported,2013-02-25
+MDLZ,Mondelez,cocoa,2011-12-31,9679000000,Revenues,reported,2013-02-25
+MDLZ,Mondelez,cocoa,2012-03-31,8667000000,Revenues,reported,2014-03-03
+MDLZ,Mondelez,cocoa,2012-06-30,8527000000,Revenues,reported,2014-03-03
+MDLZ,Mondelez,cocoa,2012-09-30,8326000000,Revenues,reported,2014-03-03
+MDLZ,Mondelez,cocoa,2012-12-31,9495000000,Revenues,reported,2014-03-03
+MDLZ,Mondelez,cocoa,2013-03-31,8744000000,Revenues,reported,2015-02-20
+MDLZ,Mondelez,cocoa,2013-06-30,8595000000,Revenues,reported,2015-02-20
+MDLZ,Mondelez,cocoa,2013-09-30,8472000000,Revenues,reported,2015-02-20
+MDLZ,Mondelez,cocoa,2013-12-31,9488000000,Revenues,reported,2015-02-20
+MDLZ,Mondelez,cocoa,2014-03-31,8641000000,Revenues,reported,2016-02-19
+MDLZ,Mondelez,cocoa,2014-06-30,8436000000,Revenues,reported,2016-02-19
+MDLZ,Mondelez,cocoa,2014-09-30,8337000000,Revenues,reported,2016-02-19
+MDLZ,Mondelez,cocoa,2014-12-31,8830000000,Revenues,reported,2016-02-19
+MDLZ,Mondelez,cocoa,2015-03-31,7762000000,Revenues,reported,2017-02-24
+MDLZ,Mondelez,cocoa,2015-06-30,7661000000,Revenues,reported,2017-02-24
+MDLZ,Mondelez,cocoa,2015-09-30,6849000000,Revenues,reported,2017-02-24
+MDLZ,Mondelez,cocoa,2015-12-31,7364000000,Revenues,reported,2017-02-24
+MDLZ,Mondelez,cocoa,2016-03-31,6455000000,Revenues,reported,2018-02-09
+MDLZ,Mondelez,cocoa,2016-06-30,6302000000,Revenues,reported,2018-02-09
+MDLZ,Mondelez,cocoa,2016-09-30,6396000000,Revenues,reported,2018-02-09
+MDLZ,Mondelez,cocoa,2016-12-31,6770000000,Revenues,reported,2018-02-09
+MDLZ,Mondelez,cocoa,2017-03-31,6414000000,Revenues,reported,2019-02-08
+MDLZ,Mondelez,cocoa,2017-06-30,5986000000,Revenues,reported,2019-02-08
+MDLZ,Mondelez,cocoa,2017-09-30,6530000000,Revenues,reported,2019-02-08
+MDLZ,Mondelez,cocoa,2017-12-31,6966000000,Revenues,reported,2019-02-08
+MDLZ,Mondelez,cocoa,2018-03-31,6765000000,Revenues,reported,2020-02-07
+MDLZ,Mondelez,cocoa,2018-06-30,6112000000,Revenues,reported,2020-02-07
+MDLZ,Mondelez,cocoa,2018-09-30,6288000000,Revenues,reported,2020-02-07
+MDLZ,Mondelez,cocoa,2018-12-31,6773000000,Revenues,reported,2020-02-07
+MDLZ,Mondelez,cocoa,2019-03-31,6538000000,Revenues,reported,2021-02-05
+MDLZ,Mondelez,cocoa,2019-06-30,6062000000,Revenues,reported,2021-02-05
+MDLZ,Mondelez,cocoa,2019-09-30,6355000000,Revenues,reported,2021-02-05
+MDLZ,Mondelez,cocoa,2019-12-31,6913000000,Revenues,reported,2021-02-05
+MDLZ,Mondelez,cocoa,2020-03-31,6707000000,Revenues,reported,2021-04-28
+MDLZ,Mondelez,cocoa,2020-06-30,5911000000,Revenues,reported,2021-07-27
+MDLZ,Mondelez,cocoa,2020-09-30,6665000000,Revenues,reported,2021-11-02
+MDLZ,Mondelez,cocoa,2020-12-31,7298000000,Revenues,reported,2021-02-05
+MDLZ,Mondelez,cocoa,2021-03-31,7238000000,Revenues,reported,2022-04-26
+MDLZ,Mondelez,cocoa,2021-06-30,6642000000,Revenues,reported,2022-07-26
+MDLZ,Mondelez,cocoa,2021-09-30,7182000000,Revenues,reported,2022-11-01
+MDLZ,Mondelez,cocoa,2021-12-31,7658000000,Revenues,derived (fiscal year less three quarters),2024-02-02
+MDLZ,Mondelez,cocoa,2022-03-31,7764000000,Revenues,reported,2023-04-27
+MDLZ,Mondelez,cocoa,2022-06-30,7274000000,Revenues,reported,2023-07-27
+MDLZ,Mondelez,cocoa,2022-09-30,7763000000,Revenues,reported,2023-11-01
+MDLZ,Mondelez,cocoa,2022-12-31,8695000000,Revenues,derived (fiscal year less three quarters),2025-02-05
+MDLZ,Mondelez,cocoa,2023-03-31,9166000000,Revenues,reported,2024-04-30
+MDLZ,Mondelez,cocoa,2023-06-30,8507000000,Revenues,reported,2024-07-30
+MDLZ,Mondelez,cocoa,2023-09-30,9029000000,Revenues,reported,2024-10-29
+MDLZ,Mondelez,cocoa,2023-12-31,9314000000,Revenues,derived (fiscal year less three quarters),2026-02-04
+MDLZ,Mondelez,cocoa,2024-03-31,9290000000,Revenues,reported,2025-04-29
+MDLZ,Mondelez,cocoa,2024-06-30,8343000000,Revenues,reported,2025-07-29
+MDLZ,Mondelez,cocoa,2024-09-30,9204000000,Revenues,reported,2025-10-28
+MDLZ,Mondelez,cocoa,2024-12-31,9604000000,Revenues,derived (fiscal year less three quarters),2026-02-04
+MDLZ,Mondelez,cocoa,2025-03-31,9313000000,Revenues,reported,2026-04-28
+MDLZ,Mondelez,cocoa,2025-06-30,8984000000,Revenues,reported,2026-07-28
+MDLZ,Mondelez,cocoa,2025-09-30,9744000000,Revenues,reported,2026-10-29
+MDLZ,Mondelez,cocoa,2025-12-31,10496000000,Revenues,derived (fiscal year less three quarters),2026-02-04
+MDLZ,Mondelez,cocoa,2026-03-31,10080000000,Revenues,reported,2026-04-28
+MDLZ,Mondelez,cocoa,2026-06-30,9355000000,Revenues,reported,2026-07-28
+MDLZ,Mondelez,cocoa,2026-09-30,9967000000,Revenues,reported,2026-10-29
+PVH,PVH,cotton,2017-07-30,2069900000,Revenues,reported,2018-09-07
+PVH,PVH,cotton,2017-10-29,2357000000,Revenues,reported,2018-12-10
+PVH,PVH,cotton,2018-05-06,2314600000,Revenues,reported,2019-06-10
+PVH,PVH,cotton,2018-08-05,2333700000,Revenues,reported,2019-09-06
+PVH,PVH,cotton,2018-11-04,2524500000,Revenues,reported,2019-12-09
+PVH,PVH,cotton,2019-02-03,2484000000,Revenues,derived (fiscal year less three quarters),2021-03-31
+PVH,PVH,cotton,2019-05-05,2356300000,Revenues,reported,2020-06-11
+PVH,PVH,cotton,2019-08-04,2364200000,Revenues,reported,2020-09-10
+PVH,PVH,cotton,2019-11-03,2587700000,Revenues,reported,2020-12-10
+PVH,PVH,cotton,2020-02-02,2600800000,Revenues,derived (fiscal year less three quarters),2022-03-30
+PVH,PVH,cotton,2020-05-03,1344000000,Revenues,reported,2021-06-10
+PVH,PVH,cotton,2020-08-02,1580700000,Revenues,reported,2021-09-09
+PVH,PVH,cotton,2020-11-01,2118100000,Revenues,reported,2021-12-08
+PVH,PVH,cotton,2021-01-31,2089800000,Revenues,derived (fiscal year less three quarters),2023-03-28
+PVH,PVH,cotton,2021-05-02,2079300000,Revenues,reported,2022-06-09
+PVH,PVH,cotton,2021-08-01,2313200000,Revenues,reported,2022-09-08
+PVH,PVH,cotton,2021-10-31,2332500000,Revenues,reported,2022-12-08
+PVH,PVH,cotton,2022-01-30,2429700000,Revenues,derived (fiscal year less three quarters),2024-04-02
+PVH,PVH,cotton,2022-05-01,2122700000,Revenues,reported,2023-06-08
+PVH,PVH,cotton,2022-07-31,2132000000,Revenues,reported,2023-09-07
+PVH,PVH,cotton,2022-10-30,2280800000,Revenues,reported,2023-12-07
+PVH,PVH,cotton,2023-01-29,2488700000,Revenues,derived (fiscal year less three quarters),2025-04-01
+PVH,PVH,cotton,2023-04-30,2157900000,Revenues,reported,2024-06-12
+PVH,PVH,cotton,2023-07-30,2207000000,Revenues,reported,2024-09-09
+PVH,PVH,cotton,2023-10-29,2362900000,Revenues,reported,2024-12-09
+PVH,PVH,cotton,2024-02-04,2489900000,Revenues,derived (fiscal year less three quarters),2026-03-31
+PVH,PVH,cotton,2024-05-05,1951900000,Revenues,reported,2025-06-04
+PVH,PVH,cotton,2024-08-04,2074300000,Revenues,reported,2025-09-05
+PVH,PVH,cotton,2024-11-03,2255100000,Revenues,reported,2025-12-08
+PVH,PVH,cotton,2025-02-02,2371600000,Revenues,derived (fiscal year less three quarters),2026-03-31
+PVH,PVH,cotton,2025-05-04,1983600000,Revenues,reported,2026-06-05
+PVH,PVH,cotton,2025-08-03,2167200000,Revenues,reported,2026-09-02
+PVH,PVH,cotton,2025-11-02,2294300000,Revenues,reported,2026-12-04
+PVH,PVH,cotton,2026-02-01,2505100000,Revenues,derived (fiscal year less three quarters),2026-03-31
+PVH,PVH,cotton,2026-05-03,2025100000,Revenues,reported,2026-06-05
+PVH,PVH,cotton,2026-08-02,2097000000,Revenues,reported,2026-09-02
+PVH,PVH,cotton,2026-11-01,2272500000,Revenues,reported,2026-12-04
+RL,Ralph Lauren,cotton,2017-07-01,1347100000,Revenues,reported,2018-08-03
+RL,Ralph Lauren,cotton,2017-09-30,1664200000,Revenues,reported,2018-11-08
+RL,Ralph Lauren,cotton,2017-12-30,1641800000,Revenues,reported,2019-02-07
+RL,Ralph Lauren,cotton,2018-03-31,1529200000,Revenues,derived (fiscal year less three quarters),2020-05-27
+RL,Ralph Lauren,cotton,2018-06-30,1390600000,Revenues,reported,2019-08-01
+RL,Ralph Lauren,cotton,2018-09-29,1690900000,Revenues,reported,2019-11-07
+RL,Ralph Lauren,cotton,2018-12-29,1725800000,Revenues,reported,2020-02-06
+RL,Ralph Lauren,cotton,2019-03-30,1505700000,Revenues,derived (fiscal year less three quarters),2021-05-20
+RL,Ralph Lauren,cotton,2019-06-29,1428800000,Revenues,reported,2020-08-04
+RL,Ralph Lauren,cotton,2019-09-28,1706200000,Revenues,reported,2020-11-05
+RL,Ralph Lauren,cotton,2019-12-28,1750700000,Revenues,reported,2021-02-04
+RL,Ralph Lauren,cotton,2020-03-28,1274100000,Revenues,derived (fiscal year less three quarters),2022-05-24
+RL,Ralph Lauren,cotton,2020-06-27,487500000,Revenues,reported,2021-08-03
+RL,Ralph Lauren,cotton,2020-09-26,1193500000,Revenues,reported,2021-11-03
+RL,Ralph Lauren,cotton,2020-12-26,1432800000,Revenues,reported,2022-02-03
+RL,Ralph Lauren,cotton,2021-03-27,1287000000,Revenues,derived (fiscal year less three quarters),2023-05-25
+RL,Ralph Lauren,cotton,2021-06-26,1376300000,Revenues,reported,2022-08-09
+RL,Ralph Lauren,cotton,2021-09-25,1504100000,Revenues,reported,2022-11-10
+RL,Ralph Lauren,cotton,2021-12-25,1815400000,Revenues,reported,2023-02-09
+RL,Ralph Lauren,cotton,2022-04-02,1522700000,Revenues,derived (fiscal year less three quarters),2024-05-23
+RL,Ralph Lauren,cotton,2022-07-02,1490600000,Revenues,reported,2023-08-10
+RL,Ralph Lauren,cotton,2022-10-01,1579900000,Revenues,reported,2023-11-08
+RL,Ralph Lauren,cotton,2022-12-31,1832300000,Revenues,reported,2024-02-08
+RL,Ralph Lauren,cotton,2023-04-01,1540800000,Revenues,derived (fiscal year less three quarters),2025-05-22
+RL,Ralph Lauren,cotton,2023-07-01,1496500000,Revenues,reported,2024-08-07
+RL,Ralph Lauren,cotton,2023-09-30,1633000000,Revenues,reported,2024-11-07
+RL,Ralph Lauren,cotton,2023-12-30,1934000000,Revenues,reported,2025-02-06
+RL,Ralph Lauren,cotton,2024-03-30,1567900000,Revenues,derived (fiscal year less three quarters),2026-05-21
+RL,Ralph Lauren,cotton,2024-06-29,1512200000,Revenues,reported,2025-08-07
+RL,Ralph Lauren,cotton,2024-09-28,1726000000,Revenues,reported,2025-11-06
+RL,Ralph Lauren,cotton,2024-12-28,2143500000,Revenues,reported,2026-02-05
+RL,Ralph Lauren,cotton,2025-03-29,1697300000,Revenues,derived (fiscal year less three quarters),2026-05-21
+RL,Ralph Lauren,cotton,2025-06-28,1719100000,Revenues,reported,2026-08-06
+RL,Ralph Lauren,cotton,2025-09-27,2010700000,Revenues,reported,2026-11-05
+RL,Ralph Lauren,cotton,2025-12-27,2406000000,Revenues,reported,2026-02-05
+RL,Ralph Lauren,cotton,2026-03-28,1978700000,Revenues,derived (fiscal year less three quarters),2026-05-21
+RL,Ralph Lauren,cotton,2026-06-27,1959800000,Revenues,reported,2026-08-06
+RL,Ralph Lauren,cotton,2026-09-26,2193300000,Revenues,reported,2026-11-05
+ROST,Ross Stores,cotton,2017-04-29,3306429000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-04-02
+ROST,Ross Stores,cotton,2017-07-29,3431603000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-04-02
+ROST,Ross Stores,cotton,2017-10-28,3328894000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-04-02
+ROST,Ross Stores,cotton,2018-02-03,4067806000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-04-02
+ROST,Ross Stores,cotton,2018-05-05,3588619000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-31
+ROST,Ross Stores,cotton,2018-08-04,3737926000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-31
+ROST,Ross Stores,cotton,2018-11-03,3549608000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-31
+ROST,Ross Stores,cotton,2019-02-02,4107388000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-03-31
+ROST,Ross Stores,cotton,2019-05-04,3796642000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-03-30
+ROST,Ross Stores,cotton,2019-08-03,3979869000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-03-30
+ROST,Ross Stores,cotton,2019-11-02,3849117000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-03-30
+ROST,Ross Stores,cotton,2020-02-01,4413445000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-03-30
+ROST,Ross Stores,cotton,2020-05-02,1842673000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-06-09
+ROST,Ross Stores,cotton,2020-08-01,2684712000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-09-08
+ROST,Ross Stores,cotton,2020-10-31,3754509000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-12-08
+ROST,Ross Stores,cotton,2021-01-30,4249671000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-03-30
+ROST,Ross Stores,cotton,2021-05-01,4516080000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-06-08
+ROST,Ross Stores,cotton,2021-07-31,4804974000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-09-07
+ROST,Ross Stores,cotton,2021-10-30,4574541000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-12-07
+ROST,Ross Stores,cotton,2022-01-29,5020649000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-04-02
+ROST,Ross Stores,cotton,2022-04-30,4333100000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-06-07
+ROST,Ross Stores,cotton,2022-07-30,4583009000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-09-06
+ROST,Ross Stores,cotton,2022-10-29,4565489000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-12-06
+ROST,Ross Stores,cotton,2023-01-28,5214231000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-04-01
+ROST,Ross Stores,cotton,2023-04-29,4494686000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-06-12
+ROST,Ross Stores,cotton,2023-07-29,4934905000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-09-11
+ROST,Ross Stores,cotton,2023-10-28,4924849000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-12-11
+ROST,Ross Stores,cotton,2024-02-03,6022501000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-31
+ROST,Ross Stores,cotton,2024-05-04,4858067000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-06-11
+ROST,Ross Stores,cotton,2024-08-03,5287519000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-09-10
+ROST,Ross Stores,cotton,2024-11-02,5071354000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-12-10
+ROST,Ross Stores,cotton,2025-02-01,5912279000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-31
+ROST,Ross Stores,cotton,2025-05-03,4984971000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-06-02
+ROST,Ross Stores,cotton,2025-08-02,5529152000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-09-01
+ROST,Ross Stores,cotton,2025-11-01,5600946000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-12-10
+ROST,Ross Stores,cotton,2026-01-31,6635490000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-03-31
+ROST,Ross Stores,cotton,2026-05-02,6010476000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-06-02
+ROST,Ross Stores,cotton,2026-08-01,6264886000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-09-01
+SBUX,Starbucks,coffee,2010-03-28,2534700000,Revenues,reported,2011-05-06
+SBUX,Starbucks,coffee,2010-06-27,2612000000,Revenues,reported,2011-08-05
+SBUX,Starbucks,coffee,2011-01-02,2950800000,Revenues,reported,2012-01-31
+SBUX,Starbucks,coffee,2011-04-03,2785700000,Revenues,reported,2012-05-02
+SBUX,Starbucks,coffee,2011-07-03,2932200000,Revenues,reported,2012-08-02
+SBUX,Starbucks,coffee,2011-10-02,3031700000,Revenues,derived (fiscal year less three quarters),2013-11-18
+SBUX,Starbucks,coffee,2012-01-01,3435900000,Revenues,reported,2013-01-29
+SBUX,Starbucks,coffee,2012-04-01,3195900000,Revenues,reported,2013-04-30
+SBUX,Starbucks,coffee,2012-07-01,3303600000,Revenues,reported,2013-07-30
+SBUX,Starbucks,coffee,2012-09-30,3341400000,Revenues,derived (fiscal year less three quarters),2014-01-28
+SBUX,Starbucks,coffee,2012-12-30,3793200000,Revenues,reported,2014-01-28
+SBUX,Starbucks,coffee,2013-03-31,3549600000,Revenues,reported,2014-01-28
+SBUX,Starbucks,coffee,2013-06-30,3735300000,Revenues,reported,2014-01-28
+SBUX,Starbucks,coffee,2013-09-29,3788800000,Revenues,reported,2014-01-28
+SBUX,Starbucks,coffee,2013-12-29,4239600000,Revenues,reported,2014-01-28
+SBUX,Starbucks,coffee,2017-01-01,5732900000,Revenues,reported,2018-11-16
+SBUX,Starbucks,coffee,2017-04-02,5294000000,Revenues,reported,2018-11-16
+SBUX,Starbucks,coffee,2017-07-02,5661500000,Revenues,reported,2018-11-16
+SBUX,Starbucks,coffee,2017-10-01,5698300000,Revenues,reported,2018-11-16
+SBUX,Starbucks,coffee,2017-12-31,6073700000,Revenues,reported,2019-11-15
+SBUX,Starbucks,coffee,2018-04-01,6031800000,Revenues,reported,2019-11-15
+SBUX,Starbucks,coffee,2018-07-01,6310300000,Revenues,reported,2019-11-15
+SBUX,Starbucks,coffee,2018-09-30,6303600000,Revenues,reported,2019-11-15
+SBUX,Starbucks,coffee,2018-12-30,6632700000,Revenues,reported,2020-11-12
+SBUX,Starbucks,coffee,2019-03-31,6305900000,Revenues,reported,2020-11-12
+SBUX,Starbucks,coffee,2019-06-30,6823000000,Revenues,reported,2020-11-12
+SBUX,Starbucks,coffee,2019-09-29,6747000000,Revenues,reported,2020-11-12
+SBUX,Starbucks,coffee,2019-12-29,7097100000,Revenues,reported,2021-01-26
+SBUX,Starbucks,coffee,2020-03-29,5995700000,Revenues,reported,2021-04-27
+SBUX,Starbucks,coffee,2020-06-28,4222100000,Revenues,reported,2021-07-27
+SBUX,Starbucks,coffee,2020-09-27,6203100000,Revenues,reported,2020-11-12
+SBUX,Starbucks,coffee,2020-12-27,6749400000,Revenues,reported,2022-02-01
+SBUX,Starbucks,coffee,2021-03-28,6668000000,Revenues,reported,2022-05-03
+SBUX,Starbucks,coffee,2021-06-27,7496500000,Revenues,reported,2022-08-02
+SBUX,Starbucks,coffee,2021-10-03,8146700000,Revenues,derived (fiscal year less three quarters),2023-11-17
+SBUX,Starbucks,coffee,2022-01-02,8050400000,Revenues,reported,2023-02-02
+SBUX,Starbucks,coffee,2022-04-03,7635600000,Revenues,reported,2023-05-02
+SBUX,Starbucks,coffee,2022-07-03,8150100000,Revenues,reported,2023-08-01
+SBUX,Starbucks,coffee,2022-10-02,8414200000,Revenues,derived (fiscal year less three quarters),2024-11-20
+SBUX,Starbucks,coffee,2023-01-01,8713900000,Revenues,reported,2024-01-30
+SBUX,Starbucks,coffee,2023-04-02,8719800000,Revenues,reported,2024-04-30
+SBUX,Starbucks,coffee,2023-07-02,9168300000,Revenues,reported,2024-07-30
+SBUX,Starbucks,coffee,2023-10-01,9373600000,Revenues,derived (fiscal year less three quarters),2025-11-14
+SBUX,Starbucks,coffee,2023-12-31,9425300000,Revenues,reported,2025-01-28
+SBUX,Starbucks,coffee,2024-03-31,8563000000,Revenues,reported,2025-04-29
+SBUX,Starbucks,coffee,2024-06-30,9113900000,Revenues,reported,2025-07-29
+SBUX,Starbucks,coffee,2024-09-29,9074000000,Revenues,derived (fiscal year less three quarters),2026-11-12
+SBUX,Starbucks,coffee,2024-12-29,9397800000,Revenues,reported,2026-01-28
+SBUX,Starbucks,coffee,2025-03-30,8761600000,Revenues,reported,2026-04-28
+SBUX,Starbucks,coffee,2025-06-29,9456000000,Revenues,reported,2026-07-29
+SBUX,Starbucks,coffee,2025-09-28,9569000000,Revenues,derived (fiscal year less three quarters),2026-11-12
+SBUX,Starbucks,coffee,2025-12-28,9915100000,Revenues,reported,2026-01-28
+SBUX,Starbucks,coffee,2026-03-29,9531500000,Revenues,reported,2026-04-28
+SBUX,Starbucks,coffee,2026-06-28,9322700000,Revenues,reported,2026-07-29
+SBUX,Starbucks,coffee,2026-09-27,9141300000,Revenues,derived (fiscal year less three quarters),2026-11-12
+SJM,J.M. Smucker,coffee,2017-07-31,1748900000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-06-17
+SJM,J.M. Smucker,coffee,2017-10-31,1923600000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-06-17
+SJM,J.M. Smucker,coffee,2018-01-31,1903300000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-06-17
+SJM,J.M. Smucker,coffee,2018-04-30,1781300000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-06-17
+SJM,J.M. Smucker,coffee,2018-07-31,1902500000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-06-19
+SJM,J.M. Smucker,coffee,2018-10-31,2021500000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-06-19
+SJM,J.M. Smucker,coffee,2019-01-31,2011900000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-06-19
+SJM,J.M. Smucker,coffee,2019-04-30,1902100000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-06-19
+SJM,J.M. Smucker,coffee,2019-07-31,1778900000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-08-25
+SJM,J.M. Smucker,coffee,2019-10-31,1957800000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-11-24
+SJM,J.M. Smucker,coffee,2020-01-31,1972300000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-02-25
+SJM,J.M. Smucker,coffee,2020-04-30,2092000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-06-19
+SJM,J.M. Smucker,coffee,2020-07-31,1971800000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-08-26
+SJM,J.M. Smucker,coffee,2020-10-31,2034000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-11-23
+SJM,J.M. Smucker,coffee,2021-01-31,2076700000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2022-03-01
+SJM,J.M. Smucker,coffee,2021-04-30,1920200000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2023-06-20
+SJM,J.M. Smucker,coffee,2021-07-31,1858000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2022-08-23
+SJM,J.M. Smucker,coffee,2021-10-31,2050000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2022-11-21
+SJM,J.M. Smucker,coffee,2022-01-31,2057100000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2023-02-28
+SJM,J.M. Smucker,coffee,2022-04-30,2033800000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2024-06-18
+SJM,J.M. Smucker,coffee,2022-07-31,1873000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2023-08-29
+SJM,J.M. Smucker,coffee,2022-10-31,2205100000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2023-12-05
+SJM,J.M. Smucker,coffee,2023-01-31,2216300000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2024-02-27
+SJM,J.M. Smucker,coffee,2023-04-30,2234800000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2025-06-18
+SJM,J.M. Smucker,coffee,2023-07-31,1805200000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2024-08-28
+SJM,J.M. Smucker,coffee,2023-10-31,1938600000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2024-11-26
+SJM,J.M. Smucker,coffee,2024-01-31,2229200000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2025-02-27
+SJM,J.M. Smucker,coffee,2024-04-30,2205700000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2026-06-09
+SJM,J.M. Smucker,coffee,2024-07-31,2125100000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2025-08-27
+SJM,J.M. Smucker,coffee,2024-10-31,2271200000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2025-11-25
+SJM,J.M. Smucker,coffee,2025-01-31,2186000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-02-26
+SJM,J.M. Smucker,coffee,2025-04-30,2143800000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2026-06-09
+SJM,J.M. Smucker,coffee,2025-07-31,2113300000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-08-26
+SJM,J.M. Smucker,coffee,2025-10-31,2330100000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-11-24
+SJM,J.M. Smucker,coffee,2026-01-31,2339400000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-02-26
+SJM,J.M. Smucker,coffee,2026-04-30,2268100000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2026-06-09
+SJM,J.M. Smucker,coffee,2026-07-31,2219300000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-08-26
+SJM,J.M. Smucker,coffee,2026-10-31,2283200000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-11-24
+TJX,TJX,cotton,2017-04-29,7784024000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-04-03
+TJX,TJX,cotton,2017-07-29,8357700000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-04-03
+TJX,TJX,cotton,2017-10-28,8762220000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-04-03
+TJX,TJX,cotton,2018-02-03,10960720000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2019-04-03
+TJX,TJX,cotton,2018-05-05,8688720000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-03-27
+TJX,TJX,cotton,2018-08-04,9331115000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-03-27
+TJX,TJX,cotton,2018-11-03,9825759000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-03-27
+TJX,TJX,cotton,2019-02-02,11127340000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2020-03-27
+TJX,TJX,cotton,2019-05-04,9277585000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-03-31
+TJX,TJX,cotton,2019-08-03,9781596000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-03-31
+TJX,TJX,cotton,2019-11-02,10451334000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-03-31
+TJX,TJX,cotton,2020-02-01,12206462000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-03-31
+TJX,TJX,cotton,2020-05-02,4408888000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-05-28
+TJX,TJX,cotton,2020-08-01,6667575000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-08-27
+TJX,TJX,cotton,2020-10-31,10117289000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-11-30
+TJX,TJX,cotton,2021-01-30,10943210000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2021-03-31
+TJX,TJX,cotton,2021-05-01,10086661000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2022-05-27
+TJX,TJX,cotton,2021-07-31,12077063000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2022-08-26
+TJX,TJX,cotton,2021-10-30,12531890000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2022-11-29
+TJX,TJX,cotton,2022-01-29,13854386000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2024-04-03
+TJX,TJX,cotton,2022-04-30,11406000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2023-05-26
+TJX,TJX,cotton,2022-07-30,11843000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2023-08-25
+TJX,TJX,cotton,2022-10-29,12167000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2023-11-29
+TJX,TJX,cotton,2023-01-28,14520000000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2025-04-02
+TJX,TJX,cotton,2023-04-29,11783000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2024-05-31
+TJX,TJX,cotton,2023-07-29,12758000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2024-08-30
+TJX,TJX,cotton,2023-10-28,13265000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2024-12-04
+TJX,TJX,cotton,2024-02-03,16411000000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2026-03-31
+TJX,TJX,cotton,2024-05-04,12479000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2025-05-30
+TJX,TJX,cotton,2024-08-03,13468000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2025-08-29
+TJX,TJX,cotton,2024-11-02,14063000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2025-12-02
+TJX,TJX,cotton,2025-02-01,16350000000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2026-03-31
+TJX,TJX,cotton,2025-05-03,13111000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-05-29
+TJX,TJX,cotton,2025-08-02,14401000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-08-28
+TJX,TJX,cotton,2025-11-01,15117000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-12-01
+TJX,TJX,cotton,2026-01-31,17743000000,RevenueFromContractWithCustomerIncludingAssessedTax,derived (fiscal year less three quarters),2026-03-31
+TJX,TJX,cotton,2026-05-02,14323000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-05-29
+TJX,TJX,cotton,2026-08-01,15180000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-08-28
+TJX,TJX,cotton,2026-10-31,15952000000,RevenueFromContractWithCustomerIncludingAssessedTax,reported,2026-12-01
+URBN,Urban Outfitters,cotton,2017-04-30,761190000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2018-06-11
+URBN,Urban Outfitters,cotton,2017-07-31,872931000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2018-09-10
+URBN,Urban Outfitters,cotton,2017-10-31,892774000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2018-12-10
+URBN,Urban Outfitters,cotton,2018-01-31,1089119000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2020-03-31
+URBN,Urban Outfitters,cotton,2018-04-30,855688000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-06-10
+URBN,Urban Outfitters,cotton,2018-07-31,992454000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-09-09
+URBN,Urban Outfitters,cotton,2018-10-31,973533000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-12-10
+URBN,Urban Outfitters,cotton,2019-01-31,1128948000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2021-04-01
+URBN,Urban Outfitters,cotton,2019-04-30,864413000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-06-29
+URBN,Urban Outfitters,cotton,2019-07-31,962329000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-09-09
+URBN,Urban Outfitters,cotton,2019-10-31,987469000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-12-10
+URBN,Urban Outfitters,cotton,2020-01-31,1169578000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2022-04-01
+URBN,Urban Outfitters,cotton,2020-04-30,588483000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-06-09
+URBN,Urban Outfitters,cotton,2020-07-31,803266000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-09-09
+URBN,Urban Outfitters,cotton,2020-10-31,969607000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-12-10
+URBN,Urban Outfitters,cotton,2021-01-31,1088393000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2023-04-03
+URBN,Urban Outfitters,cotton,2021-04-30,927415000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-06-09
+URBN,Urban Outfitters,cotton,2021-07-31,1157725000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-09-09
+URBN,Urban Outfitters,cotton,2021-10-31,1131424000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-12-12
+URBN,Urban Outfitters,cotton,2022-01-31,1332199000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-04-01
+URBN,Urban Outfitters,cotton,2022-04-30,1051934000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-06-09
+URBN,Urban Outfitters,cotton,2022-07-31,1183388000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-09-11
+URBN,Urban Outfitters,cotton,2022-10-31,1175349000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-12-11
+URBN,Urban Outfitters,cotton,2023-01-31,1384573000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-04-01
+URBN,Urban Outfitters,cotton,2023-04-30,1113674000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-06-10
+URBN,Urban Outfitters,cotton,2023-07-31,1272195000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-09-09
+URBN,Urban Outfitters,cotton,2023-10-31,1281174000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-12-10
+URBN,Urban Outfitters,cotton,2024-01-31,1486194000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-04-01
+URBN,Urban Outfitters,cotton,2024-04-30,1200732000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-06-09
+URBN,Urban Outfitters,cotton,2024-07-31,1351959000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-09-09
+URBN,Urban Outfitters,cotton,2024-10-31,1361855000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-12-10
+URBN,Urban Outfitters,cotton,2025-01-31,1636120000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-04-01
+URBN,Urban Outfitters,cotton,2025-04-30,1329501000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-06-09
+URBN,Urban Outfitters,cotton,2025-07-31,1504755000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-09-09
+URBN,Urban Outfitters,cotton,2025-10-31,1529350000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-12-10
+URBN,Urban Outfitters,cotton,2026-01-31,1801770000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-04-01
+URBN,Urban Outfitters,cotton,2026-04-30,1481345000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-06-09
+URBN,Urban Outfitters,cotton,2026-07-31,1661915000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-09-09
+URBN,Urban Outfitters,cotton,2026-10-31,1665083000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-12-10
+VFC,VF Corp,cotton,2017-07-01,2268620000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2018-08-09
+VFC,VF Corp,cotton,2017-09-30,3392934000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2018-10-31
+VFC,VF Corp,cotton,2017-12-30,3649283000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-02-04
+VFC,VF Corp,cotton,2018-03-31,2181546000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-05-27
+VFC,VF Corp,cotton,2018-06-30,2137135000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-08-08
+VFC,VF Corp,cotton,2018-09-29,3219390000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2019-10-31
+VFC,VF Corp,cotton,2018-12-29,3227712000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-02-04
+VFC,VF Corp,cotton,2019-03-30,1682650000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2021-05-27
+VFC,VF Corp,cotton,2019-06-29,2050654000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-08-04
+VFC,VF Corp,cotton,2019-09-28,3179758000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2020-10-28
+VFC,VF Corp,cotton,2019-12-28,3155723000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-02-02
+VFC,VF Corp,cotton,2020-03-28,2102421000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2022-05-26
+VFC,VF Corp,cotton,2020-06-27,1076293000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-08-06
+VFC,VF Corp,cotton,2020-09-26,2608324000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2021-11-03
+VFC,VF Corp,cotton,2020-12-26,2971541000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-01-28
+VFC,VF Corp,cotton,2021-04-03,2582672000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2023-05-25
+VFC,VF Corp,cotton,2021-07-03,2194557000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-08-05
+VFC,VF Corp,cotton,2021-10-02,3198235000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2022-11-02
+VFC,VF Corp,cotton,2022-01-01,3624384000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-02-08
+VFC,VF Corp,cotton,2022-04-02,2824664000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2024-05-23
+VFC,VF Corp,cotton,2022-07-02,2261595000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-08-03
+VFC,VF Corp,cotton,2022-10-01,3080600000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2023-11-03
+VFC,VF Corp,cotton,2022-12-31,3530667000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-02-07
+VFC,VF Corp,cotton,2023-04-01,2216497000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2025-05-22
+VFC,VF Corp,cotton,2023-07-01,2086336000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-08-07
+VFC,VF Corp,cotton,2023-09-30,2920123000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2024-10-30
+VFC,VF Corp,cotton,2023-12-30,2780194000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-01-29
+VFC,VF Corp,cotton,2024-03-30,2129025000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-05-20
+VFC,VF Corp,cotton,2024-06-29,1769060000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-07-30
+VFC,VF Corp,cotton,2024-09-28,2757948000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2025-10-28
+VFC,VF Corp,cotton,2024-12-28,2833912000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-01-28
+VFC,VF Corp,cotton,2025-03-29,2143771000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-05-20
+VFC,VF Corp,cotton,2025-06-28,1760666000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-29
+VFC,VF Corp,cotton,2025-09-27,2802706000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-28
+VFC,VF Corp,cotton,2025-12-27,2875801000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-01-28
+VFC,VF Corp,cotton,2026-03-28,2166034000,RevenueFromContractWithCustomerExcludingAssessedTax,derived (fiscal year less three quarters),2026-05-20
+VFC,VF Corp,cotton,2026-06-27,1669379000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-07-29
+VFC,VF Corp,cotton,2026-09-26,2695132000,RevenueFromContractWithCustomerExcludingAssessedTax,reported,2026-10-28
