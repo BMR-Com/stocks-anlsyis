@@ -1,5 +1,5 @@
 {
- "run": "2026-12-27T08:15Z",
+ "run": "2026-12-28T23:37Z",
  "n": 242,
  "errors": [],
  "coverage": {
@@ -18,12 +18,12 @@
   "Growth.epsg": 31,
   "Growth.rev_fwd": 242,
   "Growth.revg": 241,
-  "Momentum.mom12_1": 217,
-  "Momentum.mom6_1": 218,
+  "Momentum.mom12_1": 237,
+  "Momentum.mom6_1": 240,
   "Sentiment.beat_share": 241,
-  "Sentiment.rec_change3m": 223,
+  "Sentiment.rec_change3m": 224,
   "Sentiment.surprise4": 241,
-  "Risk.neg_vol": 218,
+  "Risk.neg_vol": 240,
   "Positioning.breadth": 223,
   "Positioning.neg_short_chg3m": 202,
   "Positioning.neg_short_float": 236
