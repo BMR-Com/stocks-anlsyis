@@ -1,0 +1,32 @@
+/* 2027 Outlook tab */
+#tab-outlook a{color:#7FC4F2;text-decoration:none}#tab-outlook a:hover{text-decoration:underline}
+.ol-h{font-size:17px;margin:26px 0 4px;letter-spacing:-.01em}.ol-sub{font-size:13px;line-height:1.55;color:var(--muted);max-width:900px;margin:0 0 12px}
+.ol-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.ol-pts{margin:0;padding-left:18px;font-size:14px;line-height:1.55}.ol-pts li{margin-bottom:9px}.ol-pts b{color:var(--txt)}
+.ol-top h3{font-size:13px;font-weight:600;color:var(--gold);margin:0 0 10px}
+.ol-rg{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;align-items:center;margin-bottom:15px}
+.ol-rg .n{font-size:12.5px}.ol-rg .n small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.ol-ax{position:relative;height:30px}.ol-ax::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--line)}
+.ol-ax i{position:absolute;top:5px;width:9px;height:9px;border-radius:50%;background:var(--brand);opacity:.62;transform:translateX(-50%)}
+.ol-ax u{position:absolute;top:0;width:2px;height:19px;background:var(--gold);transform:translateX(-50%)}
+.ol-ax em{position:absolute;top:18px;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ol-key{font-size:11.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}.ol-key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--k)}.ol-key .nowk::before{width:2px;height:12px;border-radius:0;vertical-align:-2px}
+.ol-wrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#olTbl{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:1720px;width:100%}
+#olTbl th,#olTbl td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line-soft);white-space:normal;font-family:var(--ui);line-height:1.38;text-transform:none;letter-spacing:0}
+#olTbl th:nth-child(2),#olTbl td:nth-child(2){min-width:92px}
+#olTbl thead th{position:sticky;top:0;z-index:2;background:var(--panel-2);font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+#olTbl tbody th{position:sticky;left:0;z-index:1;background:var(--panel);font-weight:600;font-size:13px;width:168px;min-width:168px;border-right:1px solid var(--line)}
+#olTbl thead th:first-child{left:0;z-index:3;border-right:1px solid var(--line)}
+#olTbl tbody th a{color:var(--txt)}#olTbl tr.g th{position:sticky;left:0;background:var(--panel-2);color:var(--gold);font-size:12px;border-right:none;padding:7px 10px}#olTbl tr.g td{background:var(--panel-2)}
+#olTbl td.p{background:rgba(52,194,137,.13)}#olTbl td.m{background:rgba(224,106,80,.15)}#olTbl td.e{background:rgba(210,169,63,.08)}#olTbl td.x{color:var(--faint)}
+#olTbl td b{font-weight:600;margin-right:4px}#olTbl td.p b{color:#4FD6A0}#olTbl td.m b{color:#F08B74}#olTbl td.e b{color:#E3BE5E}
+#olTbl tfoot td,#olTbl tfoot th{position:sticky;bottom:0;background:var(--panel-2);border-top:1px solid var(--line);border-bottom:none;font-family:var(--mono);font-size:11.5px;z-index:1}#olTbl tfoot th{left:0;z-index:3;font-family:var(--ui);font-size:12.5px;border-right:1px solid var(--line)}
+.ol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
+.ol-c{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;scroll-margin-top:112px}.ol-c.hit{border-color:var(--gold)}
+.ol-c h4{font-size:15px;margin:0}.ol-c .t{font-size:12.5px;color:var(--muted);margin:2px 0 9px;line-height:1.45}
+.ol-c p{font-size:13.5px;line-height:1.58;margin:0 0 9px}.ol-c .rk{color:var(--muted)}.ol-c .rk b{color:var(--txt);font-weight:600}
+.ol-c .f{font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ol-gh{font-size:13px;font-weight:600;color:var(--gold);margin:20px 0 9px}
+.ol-src{columns:3 280px;column-gap:28px;font-size:12.5px;line-height:1.5;padding:0;margin:0;list-style:none}.ol-src li{break-inside:avoid;margin-bottom:8px}.ol-src b{font-weight:600}
+@media(max-width:900px){.ol-top{grid-template-columns:minmax(0,1fr)}#olTbl tbody th,#olTbl thead th:first-child{width:116px;min-width:116px;font-size:12px}.ol-wrap{max-height:72vh}#olTbl{min-width:1560px}}

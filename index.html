@@ -16,6 +16,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="stylesheet" href="assets/pro.css?v=3">
 <link rel="stylesheet" href="assets/ideas.css?v=1">
+<link rel="stylesheet" href="assets/outlook.css?v=1">
 <script src="assets/core.js?v=3"></script>
 <script src="assets/prochart.js?v=3"></script>
 <script src="assets/season.js?v=3"></script>
@@ -33,6 +34,7 @@
 <script src="assets/india.js?v=13"></script>
 <script src="assets/themes.js?v=2"></script>
 <script src="assets/ideas.js?v=2"></script>
+<script src="assets/outlook.js?v=1"></script>
 <style>
   :root{--ink:#0E1512;--panel:#131C18;--panel-2:#0F1713;--line:#22302A;--line-soft:#1A2620;
     --txt:#E7EDE9;--muted:#8A9A92;--faint:#5F7169;--brand:#2FA36B;--up:#34C289;--down:#E06A50;
@@ -142,6 +144,7 @@
   <button data-tab="desk">Trade Desk</button>
   <button data-tab="india">India</button>
   <button data-tab="themes">Themes</button>
+  <button data-tab="outlook">2027 Outlook</button>
   <button data-tab="ideas">2027 Irrational Ideas</button>
   <button data-tab="scanner">Scanner</button>
   <button data-tab="optscan">Options Scanner</button>
@@ -188,6 +191,9 @@
 
   <!-- THEMES (assets/themes.js) -->
   <section class="tabpage" id="tab-themes"></section>
+
+  <!-- 2027 OUTLOOK (assets/outlook.js) -->
+  <section class="tabpage" id="tab-outlook"></section>
 
   <!-- 2027 IRRATIONAL IDEAS (assets/ideas.js) -->
   <section class="tabpage" id="tab-ideas"></section>
@@ -507,6 +513,7 @@ async function show(tab){
   if(tab==="india"){await INDIA.show();return;}
   if(tab==="picker"){await PICK.show();return;}
   if(tab==="themes"){await THEMES.show();return;}
+  if(tab==="outlook"){await OUTL.show();return;}
   if(tab==="ideas"){await IDEAS.show();return;}
   if(tab==="scanner"){renderScanner();return;}
   if(tab==="optscan"){renderOptScanner();return;}
@@ -527,7 +534,7 @@ window.BMR_PICK_OPEN=t=>{if(WATCH.includes(t)){document.getElementById("symSel")
   else{history.replaceState(null,"","#fin/"+t);show("fin").then(()=>FIN.go(t,"report"));}};
 window.BMR_OPEN=(tab,sym)=>{if(tab==="chart")chartSym=sym;if(tab==="season")seasSym=sym;show(tab);window.scrollTo(0,0);};
 window.BMR_FIN=t=>{history.replaceState(null,"","#fin/"+t);show("fin").then(()=>FIN.go(t,"report"));window.scrollTo(0,0);};
-function setHash(tab){if(tab==="ideas"){if(!location.hash.startsWith("#ideas"))history.replaceState(null,"","#ideas");return;}if(tab==="fin"){if(!location.hash.startsWith("#fin"))history.replaceState(null,"","#fin");return;}const sym=tab==="chart"?(chartSym||SYM):tab==="season"?(seasSym||SYM):null;
+function setHash(tab){if(tab==="outlook"){if(!location.hash.startsWith("#outlook"))history.replaceState(null,"","#outlook");return;}if(tab==="ideas"){if(!location.hash.startsWith("#ideas"))history.replaceState(null,"","#ideas");return;}if(tab==="fin"){if(!location.hash.startsWith("#fin"))history.replaceState(null,"","#fin");return;}const sym=tab==="chart"?(chartSym||SYM):tab==="season"?(seasSym||SYM):null;
   const h="#"+tab+(sym?"/"+encodeURIComponent(sym):"");if(location.hash!==h)history.replaceState(null,"",h);}
 function headerQuote(){
   const c=cache[SYM].chart.candles,last=c.at(-1),prev=c.at(-2)||last,chg=last.close-prev.close;

@@ -10,6 +10,9 @@ refreshed daily by a GitHub Action.
 - **Detail** (watchlist): per-symbol chart + signals, options (OI/volume by strike
   & expiry, GEX, most-active contracts, chain), fundamentals, and ownership.
 
+- **2027 Outlook** (`assets/outlook.js`, `data/outlook/outlook.json`): year-ahead views from banks, managers and
+  hedge funds in one asset-class table, with own-words summaries and links. Static text, no scheduled job.
+
 ## Layout
 ```
 index.html                          the dashboard (GitHub Pages)
