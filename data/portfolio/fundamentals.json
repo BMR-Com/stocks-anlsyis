@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-29",
  "frames_ok": true,
  "error": null,
  "coverage": {
-  "universe": 395,
-  "with_data": 303,
+  "universe": 397,
+  "with_data": 305,
   "sec_frames": 271,
-  "companyfacts_fallback": 32
+  "companyfacts_fallback": 34
  },
  "data": {
   "A": {
@@ -216,6 +216,12 @@
   "BE": {
    "gpa": 0.1336,
    "ag": 0.6545,
+   "fy": "CY2025",
+   "src": "sec-frames"
+  },
+  "BF-B": {
+   "gpa": 0.2864,
+   "ag": 0.0286,
    "fy": "CY2025",
    "src": "sec-frames"
   },
@@ -524,6 +530,13 @@
    "fy": "CY2025",
    "src": "sec-frames"
   },
+  "DUK": {
+   "gpa": 0.0843,
+   "ag": 0.0504,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
+  },
   "DXCM": {
    "gpa": 0.4419,
    "ag": -0.0223,
@@ -797,6 +810,13 @@
    "ag": 0.2017,
    "fy": "CY2025",
    "src": "sec-frames"
+  },
+  "HWM": {
+   "gpa": 0.2523,
+   "ag": 0.0627,
+   "fy": "FY2025",
+   "end": "2025-12-31",
+   "src": "sec-companyfacts"
   },
   "IBM": {
    "gpa": 0.2587,
@@ -1093,12 +1113,6 @@
   "MO": {
    "gpa": 0.4153,
    "ag": -0.0045,
-   "fy": "CY2025",
-   "src": "sec-frames"
-  },
-  "MOS": {
-   "gpa": 0.0777,
-   "ag": 0.0679,
    "fy": "CY2025",
    "src": "sec-frames"
   },
