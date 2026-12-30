@@ -1,5 +1,5 @@
 {
- "run": "2026-12-29T04:49Z",
+ "run": "2026-12-30T03:45Z",
  "errors": [],
  "n": 242,
  "unmapped_geo": {
@@ -251,7 +251,7 @@
   "EROC": "Machinery"
  },
  "inputs": {
-  "rf": 0.050360002517700196,
+  "rf": 0.05064000129699707,
   "mature_erp": 0.0446,
   "countries": 178,
   "regions": 10,
