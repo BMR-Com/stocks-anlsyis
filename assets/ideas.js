@@ -30,6 +30,7 @@ const IDEAS = (() => {
   const yr = () => ((J.live || {}).asOf || "").slice(0, 4) || "Year";
   const moved = () => J.live && J.live.asOf > J.list.added;               // true once a trading day has passed since the list
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const RK = ["Zero", "Very low", "Low", "Medium-low", "Medium", "Medium-high", "High", "Very high", "Extreme"];
   const his = r => [r.top ? "top pick" : "", r.side && r.side !== "long" ? r.side : "", r.hr ? r.hr.toLowerCase() + " risk" : "", r.hw ? r.hw.toLowerCase() + " reward" : "", r.hp ? "would he buy: " + r.hp.toLowerCase() : ""].filter(Boolean).join(" · ");
   const hasStock = t => J.stocks && J.stocks.rows.some(s => s.t === t);
 
@@ -54,9 +55,9 @@ const IDEAS = (() => {
   /* ---------- list ---------- */
   function score() {                                                       // how the list and our views have done since the list came out
     if (!moved()) return "";
-    const R = J.list.rows.filter(r => !r.out && ok(lv(r).since)), g = f => avg(R.filter(f).map(r => lv(r).since * (r.side === "short" ? -1 : 1))), b = J.live.bench || {};
+    const R = J.list.rows.filter(r => !r.out && ok(lv(r).since)), g = f => avg(R.filter(f).map(r => lv(r).since)), b = J.live.bench || {};
     const by = VO.filter(v => R.some(r => r.v === v)).map(v => `${esc(v)} ${pc(g(r => r.v === v), 1)}`).join(" · ");
-    return `<p class="id-intro" style="margin-top:8px"><b>Since the list (${day(J.list.added)}):</b> the average name ${pc(g(() => true), 1)}, chip fund SMH ${pc((b.SMH || {}).since, 1)}, S&amp;P 500 fund SPY ${pc((b.SPY || {}).since, 1)}.<br><b>By our view:</b> ${by}</p>`;
+    return `<p class="id-intro" style="margin-top:8px"><b>Since the list (${day(J.list.added)}):</b> the average name ${pc(g(() => true), 1)}, chip fund SMH ${pc((b.SMH || {}).since, 1)}, S&amp;P 500 fund SPY ${pc((b.SPY || {}).since, 1)}.<br><b>By our view:</b> ${by}${R.some(r => r.top) ? `<br><b>By his rating:</b> top picks ${pc(g(r => r.top), 1)} · names he would short or avoid ${pc(g(r => r.side && r.side !== "long"), 1)}` : ""}</p>`;
   }
   function list() {
     const L = J.list, cats = [...new Set(L.rows.map(r => r.p))], rated = L.rows.some(r => r.hp || r.top || r.hr);
@@ -64,10 +65,11 @@ const IDEAS = (() => {
     $("idBody").innerHTML = `
       <div class="panel"><h2>${esc(L.title)}</h2>
         <p class="id-intro">The ${L.rows.length} names on the 2027 list by <a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.src)}</a>, an engineer's newsletter on chip stocks that publishes every position. Open a name for its one-page note. <b>The views, scores and price cases are ours, not his.</b> ${esc(L.status || "")}</p>${score()}</div>
+      ${(L.take || []).length ? `<div class="panel"><h2>The final list between the lines</h2><div class="id-take">${L.take.map(x => `<div><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join("")}</div></div>` : ""}
       <div class="ctrls"><input class="id-in" id="idQ" placeholder="Search name or ticker" aria-label="Search name or ticker" value="${esc(q)}">
         <span id="idV" style="display:flex;gap:6px;flex-wrap:wrap">${["all", ...VO.filter(cnt)].map(v => `<button class="chip ${v === vf ? "on" : ""}" data-v="${esc(v)}">${v === "all" ? "All" : esc(v) + " " + cnt(v)}</button>`).join("")}</span>
         <select id="idP" aria-label="Category"><option value="all">All categories</option>${cats.map(c => `<option ${c === pf ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
-        ${rated ? `<select id="idH" aria-label="His rating">${[["all", "His rating: all"], ["top", "His top picks"], ["Yes", "He would buy"], ["Maybe", "Maybe or probably"], ["No", "He would not buy"], ["short", "His shorts"]].map(([k, l]) => `<option value="${k}" ${k === hf ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
+        ${rated ? `<select id="idH" aria-label="His rating">${[["all", "His rating: all"], ["top", "His top picks"], ["Yes", "He would buy"], ["Maybe", "Maybe or probably"], ["Unlikely", "Unlikely to buy"], ["No", "He would not buy"], ["short", "He would short or avoid"], ["inv", "His risk above reward"]].map(([k, l]) => `<option value="${k}" ${k === hf ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
       <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto"><table id="idTbl"></table></div></div>
       ${guide()}`;
     $("idQ").oninput = e => { q = e.target.value; table(); };
@@ -82,7 +84,7 @@ const IDEAS = (() => {
   };
   function table() {
     const s = q.trim().toLowerCase();
-    const rows = J.list.rows.filter(r => (vf === "all" || r.v === vf) && (pf === "all" || r.p === pf) && (hf === "all" || (hf === "top" ? r.top : hf === "short" ? r.side === "short" : hf === "Maybe" ? ["Maybe", "Probably"].includes(r.hp) : r.hp === hf)) && (!s || (r.name + " " + (r.t || "") + " " + r.x + " " + (r.s || "")).toLowerCase().includes(s)));
+    const rows = J.list.rows.filter(r => (vf === "all" || r.v === vf) && (pf === "all" || r.p === pf) && (hf === "all" || (hf === "top" ? r.top : hf === "short" ? r.side && r.side !== "long" : hf === "inv" ? RK.indexOf(r.hr) > RK.indexOf(r.hw) && r.hw : hf === "Maybe" ? ["Maybe", "Probably"].includes(r.hp) : r.hp === hf)) && (!s || (r.name + " " + (r.t || "") + " " + r.x + " " + (r.s || "")).toLowerCase().includes(s)));
     const g = COL[sort.k];
     rows.sort((a, b) => { const x = g(a), y = g(b); if (x == null) return 1; if (y == null) return -1; return sort.dir * (typeof x === "string" ? x.localeCompare(y) : x - y) || a.n - b.n; });
     const th = (k, l, c = "", tip = "") => `<th data-k="${k}" class="${c}" ${tip ? `title="${esc(tip)}"` : ""}>${l}${sort.k === k ? (sort.dir < 0 ? " ▼" : " ▲") : ""}</th>`;
@@ -97,7 +99,7 @@ const IDEAS = (() => {
       <span>${vt("Neutral")}</span><span>Good and bad roughly balance.</span>
       <span>${vt("Speculative")}</span><span>Could pay well, and could lose half or more. Small positions only.</span>
       <span>${vt("Avoid here")}</span><span>The price or the risks outweigh what we can see.</span></div>
-      <p class="id-intro" style="margin-top:12px"><b>Good and bad case</b> are 12 to 18 month values: a multiple on the highest or lowest analyst estimate, stated in each note. They are not forecasts, and the share can move outside them. <b>Growth needed</b> is the yearly sales growth over five years that a buyer needs at today's price to earn 10% a year. Prices, estimates and valuation come from Yahoo Finance; company facts from filings, results calls and news to 26 December 2026. Research, not investment advice.</p>
+      <p class="id-intro" style="margin-top:12px"><b>Good and bad case</b> are 12 to 18 month values: a multiple on the highest or lowest analyst estimate, stated in each note. They are not forecasts, and the share can move outside them. <b>Growth needed</b> is the yearly sales growth over five years that a buyer needs at today's price to earn 10% a year. Prices, estimates and valuation come from Yahoo Finance; company facts from filings, results calls and news to 31 December 2026. Research, not investment advice.</p>
       ${log()}</div>`;
   const log = () => J.log && J.log.rows ? `<p class="id-links" style="margin-top:8px">${J.log.rows.slice(0, 6).map(e => `${day(e.d)}: ${esc(e.x)}`).join("<br>")}</p>` : "";
 
@@ -190,10 +192,10 @@ const IDEAS = (() => {
 
   /* ---------- past lists ---------- */
   function lists() {
-    const P = J.past, X = P.lists.find(x => x.id === lid) || P.lists[0], L = ((J.live || {}).lists || {})[X.id] || { r: {}, b: {} };
+    const P = J.past, has = x => Object.values((((J.live || {}).lists || {})[x.id] || {}).r || {}).some(v => v), X = P.lists.find(x => x.id === lid) || P.lists.find(has) || P.lists[0], L = ((J.live || {}).lists || {})[X.id] || { r: {}, b: {} };
     const ret = r => L.r[r.t], B = L.b || {};
     const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, med = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
-    const G = [["Top picks", r => r.side === "long" && r.top], ["He planned to buy", r => r.side === "long" && !r.top && r.p === "Yes"], ["Probably or maybe", r => r.side === "long" && ["Maybe", "Probably"].includes(r.p)], ["Listed, but not for himself", r => r.side === "long" && (r.p === "No" || !r.p)], ["Shorts", r => r.side === "short"], ["Avoid", r => r.side === "avoid"]]
+    const G = [["Top picks", r => r.side === "long" && r.top], ["He planned to buy", r => r.side === "long" && !r.top && r.p === "Yes"], ["Probably or maybe", r => r.side === "long" && ["Maybe", "Probably"].includes(r.p)], ["Listed, but not for himself", r => r.side === "long" && !r.top && (["No", "Unlikely"].includes(r.p) || !r.p)], ["Shorts", r => r.side === "short"], ["Avoid", r => r.side === "avoid"]]
       .map(([n, f]) => { const v = X.rows.filter(f).map(ret).filter(ok); const inv = n === "Shorts" || n === "Avoid"; return { n, inv, k: v.length, m: mean(v), d: med(v), w: ok(B.SMH) && v.length ? v.filter(z => inv ? z < B.SMH : z > B.SMH).length : null }; }).filter(g => g.k);
     const own = X.rows.filter(r => r.side === "long" && (r.top || ["Yes", "Maybe", "Probably"].includes(r.p))).map(ret).filter(ok), no = X.rows.filter(r => r.side === "long" && !r.top && r.p === "No").map(ret).filter(ok);
     const srt = [...X.rows].sort((a, b) => (["long", "short", "avoid"].indexOf(a.side) - ["long", "short", "avoid"].indexOf(b.side)) || (ret(b) ?? -9) - (ret(a) ?? -9));

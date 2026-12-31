@@ -15,8 +15,8 @@ if bad:
 
 DAY = re.compile(r"^20\d\d-\d\d-\d\d$"); SLUG = re.compile(r"^[a-z0-9-]+$")
 VIEWS = {"Attractive", "Wait for lower", "Neutral", "Speculative", "Avoid here", "Cannot buy", "Not listed yet"}
-RATE = {None, "Very low", "Low", "Medium", "High", "Very high", "Extreme"}
-BUY = {None, "Yes", "Probably", "Maybe", "No"}
+RATE = {None, "Zero", "Very low", "Low", "Medium-low", "Medium", "Medium-high", "High", "Very high", "Extreme"}
+BUY = {None, "Yes", "Probably", "Maybe", "Unlikely", "No"}
 SAY = {"Bullish", "Bearish", "Mixed", "Neutral", "Cautious", "Cautious bull", "Process"}
 ACT = {"", "bought", "sold", "short", "covered"}
 def text(where, s, mx, mn=1):
@@ -60,6 +60,7 @@ for r in L["rows"]:
     if r.get("side", "long") not in ("long", "short", "avoid"): err(w, "side", r["side"])
     day(w, r["asof"])
 day("list added", L["added"]); day("list asof", L["asof"]); text("list status", L.get("status") or " ", 400)
+for x in L.get("take", []): text("list take", x[0], 70); text("list take " + x[0], x[1], 460)
 
 # ---- the Themes-tab basket must hold the same tickers
 try:
