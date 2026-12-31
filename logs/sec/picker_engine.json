@@ -1,5 +1,5 @@
 {
- "run": "2026-12-30T03:45Z",
+ "run": "2026-12-31T03:54Z",
  "n": 242,
  "errors": [],
  "coverage": {
@@ -14,7 +14,7 @@
   "Quality.neg_mscore": 193,
   "Quality.roe": 31,
   "Quality.roic": 161,
-  "Growth.eps_fwd": 240,
+  "Growth.eps_fwd": 239,
   "Growth.epsg": 31,
   "Growth.rev_fwd": 242,
   "Growth.revg": 241,
