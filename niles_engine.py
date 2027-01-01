@@ -67,7 +67,7 @@ def main():
             rel.append(q); ret[t] = r4(q.iloc[-1] - 1)
         q = pd.concat(rel, axis=1).mean(axis=1)
         bm = {m: r4(w[m].iloc[-1] / w[m].iloc[0] - 1) for m in BM}
-        done = y < last.year or (last.month == 12 and last.day >= 31)
+        done = y < last.year or (y == last.year and last.month == 12 and last.day >= 31)
         rec = {"y": y, "r": ret, "avg": r4(q.iloc[-1] - 1), "b": bm, "beat": sum(v is not None and v > bm["SPY"] for v in ret.values()),
                "n": len(ret), "dd": stats(q)["dd"] if len(q) > 2 else None, "done": bool(done), "from": b.strftime("%Y-%m-%d")}
         years.append(rec)

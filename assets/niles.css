@@ -1,0 +1,12 @@
+/* Dan Niles Top 5 tab */
+#tab-niles a{color:#7FC4F2;text-decoration:none}#tab-niles .panel{margin-bottom:14px}
+.nl-p{font-size:13px;line-height:1.6;color:var(--muted);max-width:900px;margin:0 0 12px}.nl-n{font-size:12px;line-height:1.55;color:var(--muted);margin:6px 0;max-width:900px}
+.nl-kp{display:flex;flex-wrap:wrap;gap:12px 34px;margin:6px 0 14px}.nl-kp small{display:block;font-size:11.5px;color:var(--muted)}.nl-kp b{font-family:var(--mono);font-size:19px;font-weight:600}.nl-kp b.s{font-size:14px;line-height:25px}
+.nl-sc{overflow-x:auto;margin:12px 0}.nl-t{width:100%;border-collapse:collapse;font-size:13px}.nl-t th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.nl-t td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-family:var(--mono);white-space:nowrap}.nl-t th:first-child,.nl-t td:first-child{text-align:left;font-family:inherit}.nl-t td small{color:var(--muted)}
+.nl-t td.w{white-space:normal;min-width:300px;text-align:left;font-family:inherit;font-size:12.5px}.nl-t th:last-child{white-space:nowrap}.nl-t td.w span{display:inline-block;margin-right:12px;color:var(--muted)}.nl-t td.w span span{margin:0}.nl-r{max-width:560px}
+.nl-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 28px;margin-top:10px}.nl-w h3{font-size:14px;margin:0 0 4px}.nl-w p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 4px}.nl-w p b{color:var(--txt);font-weight:500}
+.nl-v{font-size:14px;line-height:1.55;margin:16px 0 0;max-width:900px}
+.nl-ch{position:relative;max-width:900px}.nl-ch svg{width:100%;height:auto;display:block;touch-action:pan-y}.nl-ch text{font-size:11px;fill:var(--muted)}.nl-ch .g{stroke:var(--line);stroke-width:1}.nl-ch .h{stroke:var(--muted);stroke-dasharray:3 3}
+.nl-tip{display:none;position:absolute;top:8px;background:var(--panel,#16201c);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.5;pointer-events:none}
+@media(max-width:600px){.nl-ch text{font-size:17px}.nl-kp{gap:10px 22px}}

@@ -63,6 +63,10 @@ Note: this commits ~one small file per ticker (a few thousand files, ~8 KB each)
 repo gets too large over time, reduce the scanner `INCLUDE` universe or trim `MAX_HIST_BARS`.
 
 
+## Dan Niles Top 5 tab
+His public yearly Top 5 lists since 2020, scored equal weight with no changes during the year, dividends included, and a tracker for
+this year's list. `data/niles/picks.json` (lists, notes), `niles_engine.py` -> `data/niles/live.json`, `assets/niles.js`, `assets/niles.css`.
+
 ## 2027 Irrational Ideas tab
 One-page notes on the names in the 2027 list by the newsletter Irrational Analysis, plus his views
 by theme and by stock and the results of his past lists. Summaries are in our own words and link to
