@@ -7,6 +7,7 @@ for delisted names that Yahoo no longer serves.
 """
 import json, os, datetime as dt
 import numpy as np, pandas as pd, yfinance as yf
+import tv_closes as TVC
 
 ROOT = "data/niles"
 P = lambda f: os.path.join(ROOT, f)
@@ -26,6 +27,9 @@ def load(tick, start):
                     break
             except Exception as e:
                 print("retry", t, e)
+    late = TVC.fill({t: pd.DataFrame({"Close": s}) for t, s in out.items()})   # Yahoo withdraws the newest close overnight
+    for t, b in late.items():
+        out[t] = pd.concat([out[t], b["Close"]])
     return pd.DataFrame(out).sort_index()
 
 

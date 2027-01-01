@@ -1,11 +1,204 @@
-{"name":"Dan Niles","asof":"2026-12-31",
-"lists":[
-{"y":2020,"t":["AMD","DIS","META","LITE","NVDA"],"n":["AMD","Disney","Facebook (Meta)","Lumentum","Nvidia"],"src":"https://twitter.com/DanielTNiles/status/1211791674755567617"},
-{"y":2021,"t":["XLE","JPM","ORCL","MGA","GAN"],"n":["Energy fund XLE","JPMorgan","Oracle","Magna","GAN (online betting)"],"note":"On 19 January 2021 he swapped GAN for the betting fund BETZ. The table keeps GAN, as in his own no-changes rule.","src":"https://seekingalpha.com/news/3647963-dan-niles-names-top-picks-for-2021-banking-and-energy-sectors-taking-spots"},
-{"y":2022,"t":["USO","KRE","META","GOOGL","BIL"],"n":["Oil fund USO","Regional banks KRE","Facebook (Meta)","Alphabet","Cash"],"note":"He dropped Alphabet on 13 July 2022 and said to hold cash. The table keeps it for the full year.","src":"https://x.com/DanielTNiles/status/1483169842505023491"},
-{"y":2023,"t":["META","MUFG","URA","XLV","BIL"],"n":["Meta","Mitsubishi UFJ","Uranium fund URA","Health care fund XLV","Cash (T-bills)"],"src":"https://x.com/DanielTNiles/status/1742572782276563434"},
-{"y":2024,"t":["AMZN","META","TXN","XBI","KWEB"],"n":["Amazon","Meta","Texas Instruments","Biotech fund XBI","China internet KWEB"],"src":"https://x.com/DanielTNiles/status/1742572782276563434"},
-{"y":2025,"t":["CSCO","ADTN","KBWB","IJJ","BIL"],"n":["Cisco","Adtran","Banks fund KBWB","Mid-cap value IJJ","Cash"],"src":"https://x.com/DanielTNiles/status/1876276523751088280"},
-{"y":2026,"t":["CSCO","BA","NKE","AAPL","PI"],"n":["Cisco","Boeing","Nike","Apple","Impinj"],"src":"https://x.com/DanielTNiles/status/2006806598132576579"},
-{"y":2027,"t":["BIL","GOOGL","AAPL","AMZN","META"],"n":["3-month T-bills","Alphabet","Apple","Amazon","Meta"],"src":"https://www.cnbc.com/2026/12/31/investor-dan-niles-likes-these-stocks-in-2027-and-cash-heres-why.html"}],
-"typed":{}}
+{
+ "name": "Dan Niles",
+ "asof": "2026-12-31",
+ "lists": [
+  {
+   "y": 2020,
+   "t": [
+    "AMD",
+    "DIS",
+    "META",
+    "LITE",
+    "NVDA"
+   ],
+   "n": [
+    "AMD",
+    "Disney",
+    "Facebook (Meta)",
+    "Lumentum",
+    "Nvidia"
+   ],
+   "src": "https://twitter.com/DanielTNiles/status/1211791674755567617"
+  },
+  {
+   "y": 2021,
+   "t": [
+    "XLE",
+    "JPM",
+    "ORCL",
+    "MGA",
+    "GAN"
+   ],
+   "n": [
+    "Energy fund XLE",
+    "JPMorgan",
+    "Oracle",
+    "Magna",
+    "GAN (online betting)"
+   ],
+   "note": "GAN has left the exchange; its 2021 result (from $20.28 to $9.19) is typed by hand. He swapped it for the betting fund BETZ on 19 January 2021, but his own record assumes no changes during a year.",
+   "src": "https://seekingalpha.com/news/3647963-dan-niles-names-top-picks-for-2021-banking-and-energy-sectors-taking-spots"
+  },
+  {
+   "y": 2022,
+   "t": [
+    "USO",
+    "KRE",
+    "META",
+    "GOOGL",
+    "BIL"
+   ],
+   "n": [
+    "Oil fund USO",
+    "Regional banks KRE",
+    "Facebook (Meta)",
+    "Alphabet",
+    "Cash"
+   ],
+   "note": "He dropped Alphabet on 13 July 2022 and said to hold cash. The table keeps it for the full year.",
+   "src": "https://x.com/DanielTNiles/status/1483169842505023491"
+  },
+  {
+   "y": 2023,
+   "t": [
+    "META",
+    "MUFG",
+    "URA",
+    "XLV",
+    "BIL"
+   ],
+   "n": [
+    "Meta",
+    "Mitsubishi UFJ",
+    "Uranium fund URA",
+    "Health care fund XLV",
+    "Cash (T-bills)"
+   ],
+   "src": "https://x.com/DanielTNiles/status/1742572782276563434"
+  },
+  {
+   "y": 2024,
+   "t": [
+    "AMZN",
+    "META",
+    "TXN",
+    "XBI",
+    "KWEB"
+   ],
+   "n": [
+    "Amazon",
+    "Meta",
+    "Texas Instruments",
+    "Biotech fund XBI",
+    "China internet KWEB"
+   ],
+   "src": "https://x.com/DanielTNiles/status/1742572782276563434"
+  },
+  {
+   "y": 2025,
+   "t": [
+    "CSCO",
+    "ADTN",
+    "KBWB",
+    "IJJ",
+    "BIL"
+   ],
+   "n": [
+    "Cisco",
+    "Adtran",
+    "Banks fund KBWB",
+    "Mid-cap value IJJ",
+    "Cash"
+   ],
+   "src": "https://x.com/DanielTNiles/status/1876276523751088280"
+  },
+  {
+   "y": 2026,
+   "t": [
+    "CSCO",
+    "BA",
+    "NKE",
+    "AAPL",
+    "PI"
+   ],
+   "n": [
+    "Cisco",
+    "Boeing",
+    "Nike",
+    "Apple",
+    "Impinj"
+   ],
+   "src": "https://x.com/DanielTNiles/status/2006806598132576579"
+  },
+  {
+   "y": 2027,
+   "t": [
+    "BIL",
+    "GOOGL",
+    "AAPL",
+    "AMZN",
+    "META"
+   ],
+   "n": [
+    "3-month T-bills",
+    "Alphabet",
+    "Apple",
+    "Amazon",
+    "Meta"
+   ],
+   "src": "https://www.cnbc.com/2026/12/31/investor-dan-niles-likes-these-stocks-in-2027-and-cash-heres-why.html"
+  }
+ ],
+ "typed": {
+  "2021:GAN": -0.5468
+ },
+ "points": [
+  [
+   "His record checks out",
+   "We rebuilt all seven lists from prices. They return about 21% a year against 14% for the S&P 500, and beat it in five of seven years, as he says. It is a real public record: each list was published before its year began or in its first days."
+  ],
+  [
+   "But two years made it",
+   "2020 (+60%, Nvidia and AMD) and 2023 (+55%, Meta) did the work. In the other five years together his lists trailed the S&P 500. Three of the five wins were by less than three points."
+  ],
+  [
+   "More risk, not less",
+   "He hopes for a smoother ride than the market. So far the lists have swung more than the S&P 500 and fell about as far at the worst point. The Nasdaq-100 fund QQQ, the closer match for what he picks, returned about 17% a year."
+  ],
+  [
+   "2022 is the warning for this list",
+   "In 2022 he also named Meta, Alphabet and cash, with the Fed raising rates. Meta lost 64% and Alphabet 39%; oil and cash saved the list. He again expects rate rises early in 2027."
+  ],
+  [
+   "He does not plan to buy it all now",
+   "On television the same day he said he expects a weak first quarter, may be net short in it, and sees these names as buys during the March quarter. The list is scored from 31 December, but his own timing points to buying in steps."
+  ],
+  [
+   "One bet, not five",
+   "Earlier lists mixed banks, oil, health care or industrials. This one is four giant AI spenders plus 20% in T-bills. He expects them to gain if AI spending cools, because chips get cheaper. Yet Amazon and Alphabet also rent computing to the AI labs that would be cutting back."
+  ]
+ ],
+ "why": {
+  "BIL": [
+   "Guard against a Fed mistake or an AI bust.",
+   "Earns the T-bill rate and keeps money ready. It lags in any strong year: four stocks must beat the market by enough to make up for it."
+  ],
+  "GOOGL": [
+   "Better at turning AI into sales; cloud growth.",
+   "The cheapest starting point: well below its high and under its 200-day average. That also means the market still doubts that AI answers pay as well as search ads."
+  ],
+  "AAPL": [
+   "Late to AI, but a foldable iPhone is coming.",
+   "The same reason as on his 2026 list, after a good year. The highest price for earnings of the four, so the phone has to deliver."
+  ],
+  "AMZN": [
+   "Robots in the warehouses, AI agents for AWS.",
+   "Two separate profit drivers, and close to its high. AWS has AI labs among its largest customers, so a bust would hurt here first."
+  ],
+  "META": [
+   "AI makes its ads work better, and it gains from an AI bust.",
+   "It sells no computing, so cheaper chips are a pure saving. But it has already run up in December, and it was his worst pick in 2022 (-64%)."
+  ]
+ },
+ "view": "Our view: a sound defensive list, not a bold one. Alphabet has the best odds at today's price and Apple the thinnest. Buying in three steps through March fits what he says himself better than buying everything on day one."
+}
