@@ -32,6 +32,10 @@ jobs:
         run: python ideas_engine.py
         continue-on-error: true
         timeout-minutes: 10
+      - name: Dan Niles Top 5 tab (yearly lists and this year's tracker)
+        run: python niles_engine.py
+        continue-on-error: true
+        timeout-minutes: 5
       - name: Options chains and analytics
         run: python options_engine.py
         continue-on-error: true
