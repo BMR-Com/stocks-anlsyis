@@ -22,7 +22,7 @@ const NILES = (() => {
     const step = Math.max(1, Math.ceil(n / 7));
     return `<div class="nl-ch" data-id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lines.map(l => l[1]).join(", "))}">
       ${tk.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}
-      ${dates.map((d, i) => i % step ? "" : `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${d.length > 7 ? day(d).replace(/ \d{4}$/, "") : d.slice(0, 4)}</text>`).join("")}
+      ${dates.map((d, i) => (d.length > 7 ? i % step : !d.endsWith("-01")) ? "" : `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${d.length > 7 ? day(d).replace(/ \d{4}$/, "") : d.slice(0, 4)}</text>`).join("")}
       ${lines.map(l => `<polyline fill="none" stroke="${C[l[0]]}" stroke-width="${l[0] === "p" ? 2.4 : 1.6}" points="${l[2].map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`).join("")}
       ${lab.map(x => `<circle cx="${W - R + 9}" cy="${x[2]}" r="4" fill="${C[x[0]]}"/><text x="${W - R + 17}" y="${x[2] + 4}" class="l">${x[1]}</text>`).join("")}
       <line class="h" y1="${T}" y2="${H - B}" x1="-9" x2="-9"/></svg><div class="nl-tip"></div></div>`;
@@ -60,7 +60,7 @@ const NILES = (() => {
         <div class="nl-kp"><div><small>His lists, a year</small><b>${pc(T.p.yr)}</b></div><div><small>S&amp;P 500, a year</small><b>${pc(T.SPY.yr)}</b></div><div><small>Nasdaq-100, a year</small><b>${pc(T.QQQ.yr)}</b></div><div><small>Years ahead of the S&amp;P</small><b>${wins} of ${fin.length}</b></div><div><small>Picks ahead of the S&amp;P</small><b>${hits} of ${cnt}</b></div></div>
         ${chart("b", D.hist.d, b, v => "$" + (v % 1 ? v.toFixed(1) : v), true)}
         <p class="nl-n">Value of $1 from the end of 2019, equal weight, reset each New Year, before costs and tax. Each step up is an equal percentage.</p>
-        <div class="nl-sc"><table class="nl-t"><thead><tr><th>Year</th><th>His list</th><th>S&amp;P 500</th><th>Ahead</th><th>Nasdaq-100</th><th>Worst fall</th><th>The five picks</th></tr></thead><tbody>
+        <div class="nl-sc"><table class="nl-t"><thead><tr><th>Year</th><th>His list</th><th>S&amp;P 500</th><th>Ahead</th><th>Nasdaq-100</th><th>Worst fall</th><th class="w">The five picks</th></tr></thead><tbody>
         ${fin.slice().reverse().map(x => { const l = K.lists.find(z => z.y === x.y); return `<tr><td><a href="${esc(l.src)}" target="_blank" rel="noopener">${x.y}</a></td><td><b>${pc(x.avg)}</b></td><td>${pc(x.b.SPY)}</td><td>${pc(x.avg - x.b.SPY)}</td><td>${pc(x.b.QQQ)}</td><td>${pc(x.dd, 0)}</td><td class="w">${l.t.map((t, i) => `<span>${nm(l, i)} ${pc(x.r[t], 0)}</span>`).join("")}</td></tr>`; }).join("")}</tbody></table></div>
         <div class="nl-sc"><table class="nl-t nl-r"><thead><tr><th>Risk</th><th>His lists</th><th>S&amp;P 500</th><th>Nasdaq-100</th></tr></thead><tbody>
         <tr><td>Yearly swing (volatility)</td>${["p", "SPY", "QQQ"].map(k => `<td>${(T[k].vol * 100).toFixed(0)}%</td>`).join("")}</tr><tr><td>Deepest fall</td>${["p", "SPY", "QQQ"].map(k => `<td>${pc(T[k].dd, 0)}</td>`).join("")}</tr><tr><td>Total gain</td>${["p", "SPY", "QQQ"].map(k => `<td>${pc(T[k].tot, 0)}</td>`).join("")}</tr></tbody></table></div>
