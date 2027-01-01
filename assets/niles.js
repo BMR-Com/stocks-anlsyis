@@ -12,7 +12,7 @@ const NILES = (() => {
 
   // one-axis line chart; lines = [[key, label, values]]
   function chart(id, dates, lines, fmt, log) {
-    const W = 760, H = 250, L = 46, R = 92, T = 12, B = 24, f = log ? Math.log : x => x;
+    const W = 760, H = 250, L = 46, R = 104, T = 12, B = 24, f = log ? Math.log : x => x;
     const all = lines.flatMap(l => l[2]).filter(ok), pad = (f(Math.max(...all)) - f(Math.min(...all))) * .06 || .01;
     const lo = f(Math.min(...all)) - pad, hi = f(Math.max(...all)) + pad, n = dates.length;
     const X = i => L + (W - L - R) * (n > 1 ? i / (n - 1) : 0), Y = v => T + (H - T - B) * (1 - (f(v) - lo) / (hi - lo));
@@ -31,8 +31,8 @@ const NILES = (() => {
     const box = root.querySelector(`[data-id="${id}"]`); if (!box) return;
     const sv = box.querySelector("svg"), h = box.querySelector(".h"), tip = box.querySelector(".nl-tip");
     sv.onpointermove = e => {
-      const r = sv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 760, i = Math.max(0, Math.min(dates.length - 1, Math.round((x - 46) / (760 - 138) * (dates.length - 1))));
-      const px = 46 + 622 * (dates.length > 1 ? i / (dates.length - 1) : 0); h.setAttribute("x1", px); h.setAttribute("x2", px);
+      const r = sv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 760, i = Math.max(0, Math.min(dates.length - 1, Math.round((x - 46) / (760 - 150) * (dates.length - 1))));
+      const px = 46 + 610 * (dates.length > 1 ? i / (dates.length - 1) : 0); h.setAttribute("x1", px); h.setAttribute("x2", px);
       tip.innerHTML = `<b>${day(dates[i])}</b>` + lines.map(l => `<br>${l[1]}: ${fmt(l[2][i])}`).join(""); tip.style.display = "block";
       tip.style.left = Math.min(px / 760 * r.width + 10, r.width - 150) + "px";
     };

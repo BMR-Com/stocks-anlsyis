@@ -9,4 +9,4 @@
 .nl-v{font-size:14px;line-height:1.55;margin:16px 0 0;max-width:900px}
 .nl-ch{position:relative;max-width:900px}.nl-ch svg{width:100%;height:auto;display:block;touch-action:pan-y}.nl-ch text{font-size:11px;fill:var(--muted)}.nl-ch .g{stroke:var(--line);stroke-width:1}.nl-ch .h{stroke:var(--muted);stroke-dasharray:3 3}
 .nl-tip{display:none;position:absolute;top:8px;background:var(--panel,#16201c);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.5;pointer-events:none}
-@media(max-width:600px){.nl-ch text{font-size:15px}.nl-kp{gap:10px 22px}}
+@media(max-width:600px){.nl-ch text{font-size:13px}.nl-kp{gap:10px 22px}}
