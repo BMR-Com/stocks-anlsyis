@@ -1,0 +1,131 @@
+{
+ "title": "Max upside picks",
+ "added": "2027-01-02",
+ "from": "2026-12-31",
+ "src": "https://x.com/fi56622380/status/2139315522089185791",
+ "intro": "Ten stocks we chose on 2 January 2027 to fit the view in an article on where AI chips go next: chip design gets cheaper and more common, while links between chips, testing, packaging, power and cooling stay scarce. The author did not name these as picks. The choice and the order are ours.",
+ "label": {
+  "yes": "Match",
+  "part": "Part match",
+  "no": "Listed, he would not buy",
+  "held": "He owns it",
+  "old": "Older positive view",
+  "none": "No view found"
+ },
+ "take": [
+  [
+   "How much he agrees",
+   "Seven of the ten are on his list, but only Semtech is a name he plainly wants to buy. Credo, TTM and MaxLinear are maybes. He would pass on FormFactor, Flex and Hon Precision."
+  ],
+  [
+   "Where he and we differ",
+   "He judges the engineering first; our order starts from price against profit estimates. FormFactor shows the gap: it looks cheap to us, and he thinks its high-speed probes are weak."
+  ],
+  [
+   "Timing",
+   "He fears a weak first quarter and held 69% cash in his long-only account at year end. That argues for buying in steps rather than all at once."
+  ],
+  [
+   "The shared risk",
+   "These stocks tend to move together. If the large cloud companies cut spending, most of the list falls at once, and agreement between the two lists does not protect you."
+  ]
+ ],
+ "rows": [
+  {
+   "t": "CRDO",
+   "name": "Credo",
+   "p0": 87.68,
+   "cur": "USD",
+   "m": "part",
+   "why": "Chip-to-chip links become the limit when memory is short, and Credo sells the cables and chips that join them.",
+   "his": "On his list as a maybe: low risk, medium reward. He rates the technology highly, but sees copper cables facing about three suppliers and nothing to lift the share before the second half of 2027."
+  },
+  {
+   "t": "TTMI",
+   "name": "TTM Technologies",
+   "p0": 66.14,
+   "cur": "USD",
+   "m": "part",
+   "why": "Faster, hotter AI systems need more complex circuit boards, which are hard to copy.",
+   "his": "On his list as a maybe: low risk, medium-high reward. He called his own 2026 purchase a value trap, but would place a low bid after the fall."
+  },
+  {
+   "t": "MXL",
+   "name": "MaxLinear",
+   "p0": 42.98,
+   "cur": "USD",
+   "m": "part",
+   "why": "Optical links need signal chips, and the leaders are short of supply.",
+   "his": "On his list as a maybe: very high risk, very high reward. He rates the technology poorly; the supply shortage is the whole case."
+  },
+  {
+   "t": "SMTC",
+   "name": "Semtech",
+   "p0": 106.19,
+   "cur": "USD",
+   "m": "yes",
+   "why": "Simple low-power link chips save power at every connection.",
+   "his": "His first top pick: medium-low risk, very high reward. He cut his holding in December and waits to buy much more near $85."
+  },
+  {
+   "t": "7769.TW",
+   "name": "Hon Precision",
+   "p0": 2510,
+   "cur": "TWD",
+   "m": "no",
+   "why": "Cheaper chip design means more chips, and each one must be tested.",
+   "his": "On his list, but he would not buy: too little public technical information to form a view."
+  },
+  {
+   "t": "FORM",
+   "name": "FormFactor",
+   "p0": 69.6,
+   "cur": "USD",
+   "m": "no",
+   "why": "Each new chip design needs its own probe card, the tool that tests it.",
+   "his": "On his list, but he would not buy: medium risk, low reward. He thinks its high-speed probes are weak and prefers Teradyne."
+  },
+  {
+   "t": "FLEX",
+   "name": "Flex",
+   "p0": 85.97,
+   "cur": "USD",
+   "m": "no",
+   "why": "Power and cooling limit how fast AI data centers can be built.",
+   "his": "On his list, but unrated and he would not buy. He likes the people and the habit of spinning off divisions."
+  },
+  {
+   "t": "TSM",
+   "name": "TSMC",
+   "p0": 339.09,
+   "cur": "USD",
+   "m": "held",
+   "why": "Whoever wins in chip design, the chip still has to be made and packaged.",
+   "his": "Not on his 2027 list, yet it is the largest holding in his long-only account, at 9.7% on 31 December.",
+   "tgt": 592,
+   "td": "Nov and Dec 2026"
+  },
+  {
+   "t": "VRT",
+   "name": "Vertiv",
+   "p0": 176.13,
+   "cur": "USD",
+   "m": "none",
+   "why": "Cooling and power equipment, one of the places where extra spending still pays most.",
+   "his": "Not on his list. We found no view on it in his articles.",
+   "tgt": 307,
+   "td": "Dec 2026"
+  },
+  {
+   "t": "3661.TW",
+   "name": "Alchip",
+   "p0": 3965,
+   "cur": "TWD",
+   "m": "old",
+   "why": "Helps cloud companies build their own chips. If design becomes cheap, its own fees could shrink.",
+   "his": "Not on his 2027 list. He was positive in September 2025, for its work on Amazon's chips.",
+   "tgt": 5525,
+   "td": "Nov 2026"
+  }
+ ]
+}

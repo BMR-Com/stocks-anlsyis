@@ -74,6 +74,7 @@ his articles; no article text is stored here.
 - `data/ideas/list.json`, `themes.json`, `stocks.json`, `past.json`, `log.json`: written notes, updated weekly.
 - `ideas_engine.py`: prices, valuation and list results, run by the nightly research-data workflow
   (`data/ideas/live.json`, `px.json`).
+- `data/ideas/picks.json`: our own "Max upside picks", tracked from the 31 Dec 2026 close and compared with his list.
 - `assets/ideas.js`, `assets/ideas.css`: the page.
 
 ---

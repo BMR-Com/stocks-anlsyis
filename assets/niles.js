@@ -8,7 +8,7 @@ const NILES = (() => {
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = d => { const [y, m, x] = (d || "").split("-"); return y ? `${x ? +x + " " : ""}${MON[m - 1]} ${y}` : "—"; };
   let K = null, D = null;
-  const C = { p: "var(--brand)", SPY: "#7FC4F2", QQQ: "#D8B25C" };
+  const C = { p: "var(--brand)", SPY: "#7FC4F2", QQQ: "#D8B25C", SMH: "#D8B25C", top: "#A99BF0" };
 
   // one-axis line chart; lines = [[key, label, values]]
   function chart(id, dates, lines, fmt, log) {
@@ -77,5 +77,5 @@ const NILES = (() => {
       render();
     } catch (e) { K = null; el.innerHTML = `<div class="panel">This tab could not load its data. Please reload the page.</div>`; }
   }
-  return { show };
+  return { show, chart, hover };
 })();

@@ -5,6 +5,7 @@ Reads the static files written with each research update:
   data/ideas/past.json   earlier yearly lists, scored from the day they were published
 Writes
   live.json   last price, returns, trend and a few valuation figures per ticker; past-list results
+  (live.json "ours" holds the tracker of data/ideas/picks.json, our own picks compared with his)
   px.json     daily closes since the end of last year, for the small chart in each note
 Results of a finished yearly list are computed once and then kept.
 """
@@ -13,6 +14,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 import themes_engine as TE
+import tv_closes as TVC
 
 ROOT = "data/ideas"
 P = lambda f: os.path.join(ROOT, f)
@@ -80,17 +82,80 @@ def valuation(t, old):
     return {k: v for k, v in (old or {}).items() if k in VAL.values()}
 
 
+# Shares split off after we started tracking: parent -> (new share, first trading day, last close before the split).
+# One new share per old one, so parent + new share keeps the holding whole.
+SPIN = {"FLEX": ("AXM", "2027-01-04", 85.97)}
+
+
+def join_spins(px):
+    for t, (new, d0, p0) in SPIN.items():
+        if t not in px:
+            continue
+        d0 = pd.Timestamp(d0)
+        s = px[t].dropna()
+        old, cur = s[s.index < d0], s[s.index >= d0]
+        if not len(old) or not len(cur):
+            continue
+        if abs(old.iloc[-1] / p0 - 1) > 0.02 and old.index[-1] >= d0 - pd.Timedelta(days=5):
+            old = old * (p0 / old.iloc[-1])      # Yahoo has scaled the old prices for the split: undo it
+        add = px[new].dropna() if new in px else pd.Series(dtype=float)
+        both = (cur + add.reindex(cur.index)).dropna()   # a day without the new share's price is left out
+        px[t] = pd.concat([old, both]).reindex(px.index)
+        print("joined", t, new, len(both), "days")
+    return px
+
+
+def late_bars(px):
+    """Yahoo withdraws the newest US close overnight: take it from TradingView if it is missing."""
+    f = {t: pd.DataFrame({"Close": px[t].dropna()}) for t in px if "." not in t and px[t].notna().any()}
+    for t, b in TVC.fill(f).items():
+        px.loc[b.index[0], t] = float(b["Close"].iloc[0])
+    return px.sort_index()
+
+
+def ours(px, L, val_old):
+    """Our own picks, equal weight from the close in picks.json, against his list and the chip fund."""
+    K = read("picks.json")
+    if not K:
+        return None
+    d0 = pd.Timestamp(K["from"])
+    days = px.index[(px.index > d0) & px["SPY"].notna()]
+
+    def rel(t):
+        s = px[t].dropna() if t in px else pd.Series(dtype=float)
+        b = s[s.index <= d0]
+        if not len(b) or (d0 - b.index[-1]).days > 7:
+            return None
+        return pd.concat([pd.Series([1.0], index=[d0]), (s / b.iloc[-1]).reindex(s.index.union(days)).ffill().reindex(days).fillna(1.0)])
+    grp = {"p": [r["t"] for r in K["rows"]], "top": [r["t"] for r in L["rows"] if r.get("top") and r.get("side", "long") in (None, "long")],
+           "SMH": ["SMH"], "SPY": ["SPY"]}
+    R = {t: rel(t) for g in grp.values() for t in g}
+    last = lambda q: None if q is None else TE.num(q.iloc[-1] - 1)
+    cur = {k: pd.concat([R[t] for t in g if R[t] is not None], axis=1).mean(axis=1) for k, g in grp.items() if any(R[t] is not None for t in g)}
+    m = {}
+    for k in {r["m"] for r in K["rows"]}:
+        v = [R[r["t"]] for r in K["rows"] if r["m"] == k and R[r["t"]] is not None]
+        m[k] = last(pd.concat(v, axis=1).mean(axis=1)) if v else None
+    have = {r["t"] for r in L["rows"] if r.get("t")}
+    st = {t: {**(TE.stock_stats(px[t], None) or {}), **valuation(t, val_old.get(t))} for t in grp["p"] if t not in have and t in px}
+    return {"from": K["from"], "asOf": (days[-1] if len(days) else d0).strftime("%Y-%m-%d"), "r": {t: last(R[t]) for t in grp["p"]},
+            "g": {k: last(q) for k, q in cur.items()}, "m": m, "px": st,
+            "d": [d.strftime("%Y-%m-%d") for d in [d0, *days]], "c": {k: [TE.num(x) for x in q] for k, q in cur.items()}}
+
+
 def main():
     L, past, old = read("list.json"), read("past.json", {"lists": []}), read("live.json", {}) or {}
     tick = [r["t"] for r in L["rows"] if r.get("t")]
     bench = L.get("bench", ["SPY", "SMH"])
     live26 = [r["t"] for x in past["lists"] if not x.get("d1") for r in x["rows"]]
-    allt = sorted(set(tick) | set(bench) | set(live26))
+    mine = [r["t"] for r in (read("picks.json") or {"rows": []})["rows"]]
+    allt = sorted(set(tick) | set(bench) | set(live26) | set(mine) | ({v[0] for t, v in SPIN.items() if pd.Timestamp.now() >= pd.Timestamp(v[1])}))
     px, hi, lo = TE.download(allt)
     px = px.loc[:, px.notna().any()]
     miss = [t for t in allt if t not in px]
     if len(miss) > len(allt) * 0.4:
         raise SystemExit(f"too many missing prices ({len(miss)}), keeping the last file")
+    px = join_spins(late_bars(px))
     print(f"prices {len(allt) - len(miss)}/{len(allt)}; missing {miss}")
 
     O = old.get("px", {})
@@ -121,7 +186,8 @@ def main():
 
     live = {"updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
             "asOf": px["SPY"].dropna().index[-1].strftime("%Y-%m-%d") if "SPY" in px else None,
-            "bench": bst, "px": out, "lists": res}
+            "bench": bst, "px": out, "lists": res,
+            "ours": ours(px, L, (old.get("ours") or {}).get("px", {}))}
     if old and {k: v for k, v in old.items() if k != "updated"} == {k: v for k, v in live.items() if k != "updated"}:
         print("nothing new"); return
     write("live.json", live)

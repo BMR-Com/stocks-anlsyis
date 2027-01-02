@@ -42,11 +42,11 @@ const IDEAS = (() => {
     const p = location.hash.slice(1).split("/").slice(1).map(decodeURIComponent);
     cur = null; open = p[1] || null;
     if (!p[0]) view = "list";
-    else if (["themes", "stocks", "lists"].includes(p[0])) view = p[0];
+    else if (["picks", "themes", "stocks", "lists"].includes(p[0])) view = p[0];
     else { cur = J.list.rows.find(r => key(r) === p[0] || String(r.n) === p[0]); view = cur ? "note" : "list"; }
   }
   function tabs() {
-    const T = [["", "2027 list"], ["themes", "By theme"], ["stocks", "By stock"], ["lists", "Past lists and holdings"]];
+    const T = [["", "2027 list"], ["picks", "Max upside picks"], ["themes", "By theme"], ["stocks", "By stock"], ["lists", "Past lists and holdings"]];
     const on = view === "note" || view === "list" ? "" : view;
     $("idTabs").innerHTML = T.map(([k, l]) => `<a class="chip ${k === on ? "on" : ""}" href="#ideas${k ? "/" + k : ""}">${l}</a>`).join("") +
       `<span class="srcbadge">${J.live && J.live.asOf ? `Prices to ${day(J.live.asOf)}` : ""}</span>`;
@@ -190,6 +190,27 @@ const IDEAS = (() => {
       <div><p>${esc(r.x)}</p><div class="id-more">${r.n ? `<a href="#ideas/${encodeURIComponent(r.t === "Altera" ? "63" : r.t)}" style="margin-right:14px">Our 2027 note</a>` : ""}${r.log.length ? `<details style="display:inline"><summary>How it changed (${r.log.length})</summary><div class="id-log">${r.log.map(e => `<a href="${SUB}${esc(e[1])}" target="_blank" rel="noopener">${day(e[0])}</a><span class="t">${esc({ bull: "Positive", bear: "Negative", mixed: "Mixed", neutral: "Neutral" }[e[2]] || e[2])}${e[3] ? ", " + esc(e[3]) : ""}</span><span>${esc(e[4])}</span>`).join("")}</div></details>` : ""}</div></div></div>`).join("") || `<div class="flat" style="padding:18px">No company matches this search.</div>`;
   }
 
+  /* ---------- our own picks, tracked and compared with his list ---------- */
+  function picks() {
+    const K = J.picks, O = (J.live || {}).ours || { r: {}, g: {}, m: {}, px: {}, d: [], c: {} }, MC = { yes: "g", held: "g", part: "y", old: "y", no: "r", none: "" };
+    const inL = t => J.list.rows.find(r => r.t === t), P = K.rows.map((k, i) => { const l = inL(k.t), v = l ? lv(l) : O.px[k.t] || {}, p = v.px ?? k.p0; return { ...k, i: i + 1, l, v, p, g: l ? up(l, "good") : (v.tgt || k.tgt) / p - 1, b: l ? up(l, "bad") : null }; });
+    const g = O.g, run = O.d.length > 1, n = k => P.filter(r => r.m === k).length, both = P.filter(r => r.l).length;
+    const tag = m => `<span class="id-t ${MC[m]}">${esc(K.label[m])}</span>`, link = r => r.l ? `#ideas/${encodeURIComponent(r.t)}` : hasStock(r.t) ? `#ideas/stocks/${encodeURIComponent(r.t)}` : "";
+    const lines = [["p", "These picks", O.c.p], ["top", "His top picks", O.c.top], ["SMH", "Chip fund SMH", O.c.SMH], ["SPY", "S&amp;P 500", O.c.SPY]].filter(x => x[2]), pct = v => `${v >= 1 ? "+" : "−"}${Math.abs((v - 1) * 100).toFixed(1)}%`;
+    const z = v => run ? pc(v, 1) : `<span class="flat">0.0%</span>`;
+    $("idBody").innerHTML = `<div class="panel"><h2>${esc(K.title)}</h2><p class="id-intro">${esc(K.intro)} <a href="${esc(K.src)}" target="_blank" rel="noopener">The article</a></p>
+        <div class="nl-kp" style="margin-top:12px"><div><small>These picks</small><b>${z(g.p)}</b></div><div><small>His top picks</small><b>${z(g.top)}</b></div><div><small>Chip fund SMH</small><b>${z(g.SMH)}</b></div><div><small>S&amp;P 500 fund SPY</small><b>${z(g.SPY)}</b></div><div><small>Also on his list</small><b>${both} of ${P.length}</b></div></div>
+        ${run ? NILES.chart("ours", O.d, lines, pct) : `<p class="id-intro">Tracking starts at the ${day(K.from)} close. The first result and the chart appear after the next trading day.</p>`}
+        <p class="id-intro">Equal weight, no changes, before costs, in local currency.</p></div>
+      <div class="panel" style="padding:0;overflow:hidden"><div style="overflow:auto"><table id="idTbl"><thead><tr><th class="hs">#</th><th class="l">Name</th><th class="l">Match with his list</th><th class="hs">Start</th><th>Last</th><th>Since start</th><th>Good case</th><th>Bad case</th><th class="hm">From high</th></tr></thead><tbody>
+        ${P.map(r => `<tr><td class="flat hs">${r.i}</td><td class="nm l">${link(r) ? `<a href="${link(r)}">${esc(r.name)}</a>` : `<b>${esc(r.name)}</b>`}<span class="sm">${esc(r.t)}</span></td><td class="l">${tag(r.m)}</td><td class="hs">${money(r.p0, r.cur)}</td><td>${money(r.p, r.cur)}</td><td>${z(O.r[r.t])}</td><td>${pc(r.g)}${r.l ? "" : "*"}</td><td>${pc(r.b)}</td><td class="hm">${pc(r.v.h52)}</td></tr>`).join("")}</tbody></table></div>
+        <p class="id-intro" style="padding:10px 15px">Good and bad cases are ours and come from each one-page note; the good case uses the highest profit estimate, so read it as a ceiling. * No case of our own: this is the distance to the analysts' average target. Flex splits off Axiom on 4 January 2027, one Axiom share for each Flex share, so its price here is the two together.</p></div>
+      <div class="panel"><h2>How they match his list</h2><div class="id-take">${K.take.map(x => `<div><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join("")}</div></div>
+      <div class="panel" style="padding:0">${P.map(r => `<div class="id-row"><div class="nm"><b>${esc(r.name)}</b><small>${esc(r.t)}</small>${tag(r.m)}</div><div><p><b>Why it fits the article:</b> ${esc(r.why)}</p><p><b>What Irrational Analysis thinks:</b> ${esc(r.his)}</p>${link(r) ? `<div class="id-more"><a href="${link(r)}">${r.l ? "Our one-page note" : "His record on this stock"}</a></div>` : ""}</div></div>`).join("")}</div>
+      <p class="id-intro">His ratings are as of his final list of 31 December 2026. Research only, not investment advice.</p>`;
+    if (run) NILES.hover($("idBody"), "ours", O.d, lines, pct);
+  }
+
   /* ---------- past lists ---------- */
   function lists() {
     const P = J.past, has = x => Object.values((((J.live || {}).lists || {})[x.id] || {}).r || {}).some(v => v), X = P.lists.find(x => x.id === lid) || P.lists.find(has) || P.lists[0], L = ((J.live || {}).lists || {})[X.id] || { r: {}, b: {} };
@@ -214,6 +235,7 @@ const IDEAS = (() => {
     try {
       if (view === "list") list();
       if (view === "note") { await Promise.all([get("px").catch(() => null), get("stocks").catch(() => null)]); note(); }
+      if (view === "picks") { await Promise.all([get("picks"), get("stocks")]); picks(); }
       if (view === "themes") { await Promise.all([get("themes"), get("stocks")]); themes(); }
       if (view === "stocks") { await get("stocks"); stocks(); }
       if (view === "lists") { await Promise.all([get("past"), get("stocks")]); lists(); }
