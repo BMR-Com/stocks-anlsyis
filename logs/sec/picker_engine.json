@@ -1,5 +1,5 @@
 {
- "run": "2027-01-01T03:58Z",
+ "run": "2027-01-02T03:39Z",
  "n": 242,
  "errors": [],
  "coverage": {
@@ -21,7 +21,7 @@
   "Momentum.mom12_1": 237,
   "Momentum.mom6_1": 240,
   "Sentiment.beat_share": 241,
-  "Sentiment.rec_change3m": 67,
+  "Sentiment.rec_change3m": 7,
   "Sentiment.surprise4": 241,
   "Risk.neg_vol": 240,
   "Positioning.breadth": 223,
